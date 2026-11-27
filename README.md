@@ -35,15 +35,84 @@ puts money in real terms with the HM Treasury GDP deflator,
 out one measure for chosen authorities, `sh_define()` gives the statutory
 basis of common terms, and `sh_cite()` gives the citation for a table.
 
-## Installation
+## Getting started
+
+You do not need to download any data first. These steps start from a
+computer that has R and nothing else.
+
+**1. Install the package.** Plots need ggplot2 and maps need sf; install
+them now if you want either.
 
 ```r
-# install.packages("remotes")
+install.packages("remotes")
 remotes::install_github("nefemanuel/socialhousingR")
+install.packages(c("ggplot2", "sf"))   # optional: plots and maps
 ```
 
-The repository is private while the package is being developed, so this
-needs access to it.
+The repository is private while the package is being developed, so the
+second line needs access to it.
+
+**2. Load it.**
+
+```r
+library(socialhousingR)
+```
+
+**3. Find what you want.** `sh_find()` searches every source by plain
+words and tells you which function holds each measure.
+
+```r
+sh_find("waiting list")
+sh_find("repairs")
+sh_sources()     # every data set, its coverage and its GOV.UK page
+```
+
+**4. Ask for it.** The first call for a data set downloads the current
+file from GOV.UK and says so. This needs an internet connection and takes
+from a few seconds to about a minute, depending on the file.
+
+```r
+stock <- sh_lahs(c("a1a", "cc1a"))
+#> Downloading "Local Authority Housing Statistics open data" from GOV.UK.
+```
+
+**5. Use it.** Every table has the same first columns: area code, area
+name, financial year and reporting period.
+
+```r
+sh_areas(stock, la = c("Hackney", "Islington"))
+sh_plot(stock, la = c("Hackney", "Islington"), measure = "a1a")
+```
+
+**6. Call it again whenever you like.** The file is kept on your computer,
+so later calls do not download anything and work offline.
+
+```r
+sh_cache_dir()       # where the files are kept
+sh_cache_info()      # what has been downloaded, and when
+sh_lahs("a1a", refresh = TRUE)   # fetch the latest release
+sh_cache_clear()     # delete the downloaded files
+```
+
+Each data set is downloaded only when you first ask for it:
+
+| Function | Downloads | Size |
+|---|---|---|
+| `sh_lahs()` | LAHS open data | 39 MB |
+| `sh_revenue()`, `sh_housing_finance()` | Revenue outturn multi-year file | 16 MB |
+| `sh_capital()`, `sh_housing_finance()` | Capital outturn time series | 24 MB |
+| `sh_live_table()`, `sh_stock()`, `sh_rents()`, `sh_waiting_lists()` | One live table each | under 1 MB |
+| `sh_sales()` | Sales and demolitions open data | 4 MB |
+| `sh_map()` | Local authority boundaries, from the ONS | under 1 MB |
+| `sh_finance_workbooks(download = TRUE)` | 51 annual finance workbooks (optional) | 110 MB |
+
+**If the download fails** (no connection, or a network that blocks it),
+download the file in a browser from the page listed by `sh_sources()` and
+hand it to the same function:
+
+```r
+sh_lahs("a1a", file = "C:/Downloads/LAHS_open_data_1978-79_to_2024-25.csv")
+```
 
 ## Examples
 
