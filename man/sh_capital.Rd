@@ -14,6 +14,7 @@ sh_capital(
   format = c("wide", "long"),
   drop = c("not_applicable", "none", "missing"),
   totals = FALSE,
+  names = c("auto", "plain", "code"),
   file = NULL,
   refresh = FALSE
 )
@@ -51,6 +52,12 @@ out every row with no value.}
 
 \item{totals}{Keep the publisher's England and class total rows.
 Requires \code{geography = "as_published"}.}
+
+\item{names}{How measures are named in the result. \code{"auto"} (default)
+keeps what you typed, and uses plain names when you ask for
+everything or for a section. \code{"plain"} always uses plain names and
+\code{"code"} always uses the publisher's codes. Either way,
+\code{\link[=sh_notes]{sh_notes()}} gives the meaning and code of every measure returned.}
 
 \item{file}{Optional path to a copy of the time series CSV.}
 

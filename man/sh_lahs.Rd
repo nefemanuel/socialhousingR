@@ -11,6 +11,7 @@ sh_lahs(
   geography = c("as_published", "current"),
   format = c("wide", "long"),
   drop = c("not_applicable", "none", "missing"),
+  names = c("auto", "plain", "code"),
   file = NULL,
   refresh = FALSE
 )
@@ -39,6 +40,12 @@ missing-value markers.}
 leaves out rows the publisher marked \verb{[z]}, which is about four
 fifths of the LAHS file. \code{"none"} keeps every row. \code{"missing"} leaves
 out every row with no value.}
+
+\item{names}{How measures are named in the result. \code{"auto"} (default)
+keeps what you typed, and uses plain names when you ask for
+everything or for a section. \code{"plain"} always uses plain names and
+\code{"code"} always uses the publisher's codes. Either way,
+\code{\link[=sh_notes]{sh_notes()}} gives the meaning and code of every measure returned.}
 
 \item{file}{Optional path to a copy of the LAHS open data CSV. When
 \code{NULL} the file is downloaded and cached.}
@@ -98,6 +105,9 @@ has a missing value the total is \code{NA}.
 sh_lahs(section = "a", years = 2010:2024, geography = "current")
 
 # One variable, keeping missing-value markers
-sh_lahs("a1a", format = "long")
+sh_lahs("council_stock", format = "long")
+
+# What each column means, with the publisher's code in brackets
+sh_notes(sh_lahs(c("council_stock", "waiting_list")))
 }
 }
