@@ -482,7 +482,7 @@ finance_file_name <- function(url, file) {
 #' GOV.UK page that publishes it. With `download = TRUE` the workbooks are
 #' fetched and kept in the cache.
 #'
-#' @param download Download the workbooks. They total about 60 MB.
+#' @param download Download the workbooks. They total about 110 MB.
 #' @param refresh Download again even if cached copies exist.
 #'
 #' @details
