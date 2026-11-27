@@ -1,377 +1,377 @@
-"la_code","la_name","current_code","current_name","vintage","first_year","last_year"
-"E06000001","Hartlepool","E06000001","Hartlepool","LAD24",1978,2024
-"E06000002","Middlesbrough","E06000002","Middlesbrough","LAD24",1978,2024
-"E06000003","Redcar and Cleveland","E06000003","Redcar and Cleveland","LAD24",1978,2024
-"E06000004","Stockton-on-Tees","E06000004","Stockton-on-Tees","LAD24",1978,2024
-"E06000005","Darlington","E06000005","Darlington","LAD24",1978,2024
-"E06000006","Halton","E06000006","Halton","LAD24",1978,2024
-"E06000007","Warrington","E06000007","Warrington","LAD24",1978,2024
-"E06000008","Blackburn with Darwen","E06000008","Blackburn with Darwen","LAD24",1978,2024
-"E06000009","Blackpool","E06000009","Blackpool","LAD24",1978,2024
-"E06000010","Kingston upon Hull","E06000010","Kingston upon Hull","LAD24",1978,2024
-"E06000011","East Riding of Yorkshire","E06000011","East Riding of Yorkshire","LAD24",1978,2024
-"E06000012","North East Lincolnshire","E06000012","North East Lincolnshire","LAD24",1978,2024
-"E06000013","North Lincolnshire","E06000013","North Lincolnshire","LAD24",1978,2024
-"E06000014","York","E06000014","York","LAD24",1978,2024
-"E06000015","Derby","E06000015","Derby","LAD24",1978,2024
-"E06000016","Leicester","E06000016","Leicester","LAD24",1978,2024
-"E06000017","Rutland","E06000017","Rutland","LAD24",1978,2024
-"E06000018","Nottingham","E06000018","Nottingham","LAD24",1978,2024
-"E06000019","Herefordshire","E06000019","Herefordshire","LAD24",1978,2024
-"E06000020","Telford and Wrekin","E06000020","Telford and Wrekin","LAD24",1978,2024
-"E06000021","Stoke-on-Trent","E06000021","Stoke-on-Trent","LAD24",1978,2024
-"E06000022","Bath and North East Somerset","E06000022","Bath and North East Somerset","LAD24",1978,2024
-"E06000023","Bristol","E06000023","Bristol","LAD24",1978,2024
-"E06000024","North Somerset","E06000024","North Somerset","LAD24",1978,2024
-"E06000025","South Gloucestershire","E06000025","South Gloucestershire","LAD24",1978,2024
-"E06000026","Plymouth","E06000026","Plymouth","LAD24",1978,2024
-"E06000027","Torbay","E06000027","Torbay","LAD24",1978,2024
-"E06000028","Bournemouth","E06000058","Bournemouth, Christchurch and Poole","LAD24",1978,2018
-"E06000029","Poole","E06000058","Bournemouth, Christchurch and Poole","LAD24",1978,2018
-"E06000030","Swindon","E06000030","Swindon","LAD24",1978,2024
-"E06000031","Peterborough","E06000031","Peterborough","LAD24",1978,2024
-"E06000032","Luton","E06000032","Luton","LAD24",1978,2024
-"E06000033","Southend-on-Sea","E06000033","Southend-on-Sea","LAD24",1978,2024
-"E06000034","Thurrock","E06000034","Thurrock","LAD24",1978,2024
-"E06000035","Medway","E06000035","Medway","LAD24",1978,2024
-"E06000036","Bracknell Forest","E06000036","Bracknell Forest","LAD24",1978,2024
-"E06000037","West Berkshire","E06000037","West Berkshire","LAD24",1978,2024
-"E06000038","Reading","E06000038","Reading","LAD24",1978,2024
-"E06000039","Slough","E06000039","Slough","LAD24",1978,2024
-"E06000040","Windsor and Maidenhead","E06000040","Windsor and Maidenhead","LAD24",1978,2024
-"E06000041","Wokingham","E06000041","Wokingham","LAD24",1978,2024
-"E06000042","Milton Keynes","E06000042","Milton Keynes","LAD24",1978,2024
-"E06000043","Brighton and Hove","E06000043","Brighton and Hove","LAD24",1978,2024
-"E06000044","Portsmouth","E06000044","Portsmouth","LAD24",1978,2024
-"E06000045","Southampton","E06000045","Southampton","LAD24",1978,2024
-"E06000046","Isle of Wight","E06000046","Isle of Wight","LAD24",1978,2024
-"E06000047","County Durham","E06000047","County Durham","LAD24",2009,2024
-"E06000049","Cheshire East","E06000049","Cheshire East","LAD24",2009,2024
-"E06000050","Cheshire West and Chester","E06000050","Cheshire West and Chester","LAD24",2009,2024
-"E06000051","Shropshire","E06000051","Shropshire","LAD24",2009,2024
-"E06000052","Cornwall","E06000052","Cornwall","LAD24",2009,2024
-"E06000053","Isles of Scilly","E06000053","Isles of Scilly","LAD24",2009,2024
-"E06000054","Wiltshire","E06000054","Wiltshire","LAD24",2009,2024
-"E06000055","Bedford","E06000055","Bedford","LAD24",2009,2024
-"E06000056","Central Bedfordshire","E06000056","Central Bedfordshire","LAD24",2009,2024
-"E06000057","Northumberland","E06000057","Northumberland","LAD24",2009,2024
-"E06000058","Bournemouth, Christchurch and Poole","E06000058","Bournemouth, Christchurch and Poole","LAD24",2019,2024
-"E06000059","Dorset","E06000059","Dorset","LAD24",2019,2024
-"E06000060","Buckinghamshire","E06000060","Buckinghamshire","LAD24",2020,2024
-"E06000061","North Northamptonshire","E06000061","North Northamptonshire","LAD24",2021,2024
-"E06000062","West Northamptonshire","E06000062","West Northamptonshire","LAD24",2021,2024
-"E06000063","Cumberland","E06000063","Cumberland","LAD24",2023,2024
-"E06000064","Westmorland and Furness","E06000064","Westmorland and Furness","LAD24",2023,2024
-"E06000065","North Yorkshire","E06000065","North Yorkshire","LAD24",2023,2024
-"E06000066","Somerset","E06000066","Somerset","LAD24",2023,2024
-"E07000001","Mid Bedfordshire","E06000056","Central Bedfordshire","LAD24",1978,2008
-"E07000002","Bedford","E06000055","Bedford","LAD24",1978,2008
-"E07000003","South Bedfordshire","E06000056","Central Bedfordshire","LAD24",1978,2008
-"E07000004","Aylesbury Vale","E06000060","Buckinghamshire","LAD24",1978,2019
-"E07000005","Chiltern","E06000060","Buckinghamshire","LAD24",1978,2019
-"E07000006","South Bucks","E06000060","Buckinghamshire","LAD24",1978,2019
-"E07000007","Wycombe","E06000060","Buckinghamshire","LAD24",1978,2019
-"E07000008","Cambridge","E07000008","Cambridge","LAD24",1978,2024
-"E07000009","East Cambridgeshire","E07000009","East Cambridgeshire","LAD24",1978,2024
-"E07000010","Fenland","E07000010","Fenland","LAD24",1978,2024
-"E07000011","Huntingdonshire","E07000011","Huntingdonshire","LAD24",1978,2024
-"E07000012","South Cambridgeshire","E07000012","South Cambridgeshire","LAD24",1978,2024
-"E07000013","Chester","E06000050","Cheshire West and Chester","LAD24",1978,2008
-"E07000014","Congleton","E06000049","Cheshire East","LAD24",1978,2008
-"E07000015","Crewe and Nantwich","E06000049","Cheshire East","LAD24",1978,2008
-"E07000016","Ellesmere Port & Neston","E06000050","Cheshire West and Chester","LAD24",1978,2008
-"E07000017","Macclesfield","E06000049","Cheshire East","LAD24",1978,2008
-"E07000018","Vale Royal","E06000050","Cheshire West and Chester","LAD24",1978,2008
-"E07000019","Caradon","E06000052","Cornwall","LAD24",1978,2008
-"E07000020","Carrick","E06000052","Cornwall","LAD24",1978,2008
-"E07000021","Kerrier","E06000052","Cornwall","LAD24",1978,2008
-"E07000022","North Cornwall","E06000052","Cornwall","LAD24",1978,2008
-"E07000023","Penwith","E06000052","Cornwall","LAD24",1978,2008
-"E07000024","Restormel","E06000052","Cornwall","LAD24",1978,2008
-"E07000025","Isles of Scilly","E06000053","Isles of Scilly","LAD24",1978,2008
-"E07000026","Allerdale","E06000063","Cumberland","LAD24",1978,2022
-"E07000027","Barrow-in-Furness","E06000064","Westmorland and Furness","LAD24",1978,2022
-"E07000028","Carlisle","E06000063","Cumberland","LAD24",1978,2022
-"E07000029","Copeland","E06000063","Cumberland","LAD24",1978,2022
-"E07000030","Eden","E06000064","Westmorland and Furness","LAD24",1978,2022
-"E07000031","South Lakeland","E06000064","Westmorland and Furness","LAD24",1978,2022
-"E07000032","Amber Valley","E07000032","Amber Valley","LAD24",1978,2024
-"E07000033","Bolsover","E07000033","Bolsover","LAD24",1978,2024
-"E07000034","Chesterfield","E07000034","Chesterfield","LAD24",1978,2024
-"E07000035","Derbyshire Dales","E07000035","Derbyshire Dales","LAD24",1978,2024
-"E07000036","Erewash","E07000036","Erewash","LAD24",1978,2024
-"E07000037","High Peak","E07000037","High Peak","LAD24",1978,2024
-"E07000038","North East Derbyshire","E07000038","North East Derbyshire","LAD24",1978,2024
-"E07000039","South Derbyshire","E07000039","South Derbyshire","LAD24",1978,2024
-"E07000040","East Devon","E07000040","East Devon","LAD24",1978,2024
-"E07000041","Exeter","E07000041","Exeter","LAD24",1978,2024
-"E07000042","Mid Devon","E07000042","Mid Devon","LAD24",1978,2024
-"E07000043","North Devon","E07000043","North Devon","LAD24",1978,2024
-"E07000044","South Hams","E07000044","South Hams","LAD24",1978,2024
-"E07000045","Teignbridge","E07000045","Teignbridge","LAD24",1978,2024
-"E07000046","Torridge","E07000046","Torridge","LAD24",1978,2024
-"E07000047","West Devon","E07000047","West Devon","LAD24",1978,2024
-"E07000048","Christchurch","E06000058","Bournemouth, Christchurch and Poole","LAD24",1978,2018
-"E07000049","East Dorset","E06000059","Dorset","LAD24",1978,2018
-"E07000050","North Dorset","E06000059","Dorset","LAD24",1978,2018
-"E07000051","Purbeck","E06000059","Dorset","LAD24",1978,2018
-"E07000052","West Dorset","E06000059","Dorset","LAD24",1978,2018
-"E07000053","Weymouth and Portland","E06000059","Dorset","LAD24",1978,2018
-"E07000054","Chester-le-Street","E06000047","County Durham","LAD24",1978,2008
-"E07000055","Derwentside","E06000047","County Durham","LAD24",1978,2008
-"E07000056","Durham","E06000047","County Durham","LAD24",1978,2008
-"E07000057","Easington","E06000047","County Durham","LAD24",1978,2008
-"E07000058","Sedgefield","E06000047","County Durham","LAD24",1978,2008
-"E07000059","Teesdale","E06000047","County Durham","LAD24",1978,2008
-"E07000060","Wear Valley","E06000047","County Durham","LAD24",1978,2008
-"E07000061","Eastbourne","E07000061","Eastbourne","LAD24",1978,2024
-"E07000062","Hastings","E07000062","Hastings","LAD24",1978,2024
-"E07000063","Lewes","E07000063","Lewes","LAD24",1978,2024
-"E07000064","Rother","E07000064","Rother","LAD24",1978,2024
-"E07000065","Wealden","E07000065","Wealden","LAD24",1978,2024
-"E07000066","Basildon","E07000066","Basildon","LAD24",1978,2024
-"E07000067","Braintree","E07000067","Braintree","LAD24",1978,2024
-"E07000068","Brentwood","E07000068","Brentwood","LAD24",1978,2024
-"E07000069","Castle Point","E07000069","Castle Point","LAD24",1978,2024
-"E07000070","Chelmsford","E07000070","Chelmsford","LAD24",1978,2024
-"E07000071","Colchester","E07000071","Colchester","LAD24",1978,2024
-"E07000072","Epping Forest","E07000072","Epping Forest","LAD24",1978,2024
-"E07000073","Harlow","E07000073","Harlow","LAD24",1978,2024
-"E07000074","Maldon","E07000074","Maldon","LAD24",1978,2024
-"E07000075","Rochford","E07000075","Rochford","LAD24",1978,2024
-"E07000076","Tendring","E07000076","Tendring","LAD24",1978,2024
-"E07000077","Uttlesford","E07000077","Uttlesford","LAD24",1978,2024
-"E07000078","Cheltenham","E07000078","Cheltenham","LAD24",1978,2024
-"E07000079","Cotswold","E07000079","Cotswold","LAD24",1978,2024
-"E07000080","Forest of Dean","E07000080","Forest of Dean","LAD24",1978,2024
-"E07000081","Gloucester","E07000081","Gloucester","LAD24",1978,2024
-"E07000082","Stroud","E07000082","Stroud","LAD24",1978,2024
-"E07000083","Tewkesbury","E07000083","Tewkesbury","LAD24",1978,2024
-"E07000084","Basingstoke and Deane","E07000084","Basingstoke and Deane","LAD24",1978,2024
-"E07000085","East Hampshire","E07000085","East Hampshire","LAD24",1978,2024
-"E07000086","Eastleigh","E07000086","Eastleigh","LAD24",1978,2024
-"E07000087","Fareham","E07000087","Fareham","LAD24",1978,2024
-"E07000088","Gosport","E07000088","Gosport","LAD24",1978,2024
-"E07000089","Hart","E07000089","Hart","LAD24",1978,2024
-"E07000090","Havant","E07000090","Havant","LAD24",1978,2024
-"E07000091","New Forest","E07000091","New Forest","LAD24",1978,2024
-"E07000092","Rushmoor","E07000092","Rushmoor","LAD24",1978,2024
-"E07000093","Test Valley","E07000093","Test Valley","LAD24",1978,2024
-"E07000094","Winchester","E07000094","Winchester","LAD24",1978,2024
-"E07000095","Broxbourne","E07000095","Broxbourne","LAD24",1978,2024
-"E07000096","Dacorum","E07000096","Dacorum","LAD24",1978,2024
-"E07000098","Hertsmere","E07000098","Hertsmere","LAD24",1978,2024
-"E07000099","North Hertfordshire","E07000099","North Hertfordshire","LAD24",1978,2024
-"E07000102","Three Rivers","E07000102","Three Rivers","LAD24",1978,2024
-"E07000103","Watford","E07000103","Watford","LAD24",1978,2024
-"E07000105","Ashford","E07000105","Ashford","LAD24",1978,2024
-"E07000106","Canterbury","E07000106","Canterbury","LAD24",1978,2024
-"E07000107","Dartford","E07000107","Dartford","LAD24",1978,2024
-"E07000108","Dover","E07000108","Dover","LAD24",1978,2024
-"E07000109","Gravesham","E07000109","Gravesham","LAD24",1978,2024
-"E07000110","Maidstone","E07000110","Maidstone","LAD24",1978,2024
-"E07000111","Sevenoaks","E07000111","Sevenoaks","LAD24",1978,2024
-"E07000112","Folkestone and Hythe","E07000112","Folkestone and Hythe","LAD24",1978,2024
-"E07000113","Swale","E07000113","Swale","LAD24",1978,2024
-"E07000114","Thanet","E07000114","Thanet","LAD24",1978,2024
-"E07000115","Tonbridge and Malling","E07000115","Tonbridge and Malling","LAD24",1978,2024
-"E07000116","Tunbridge Wells","E07000116","Tunbridge Wells","LAD24",1978,2024
-"E07000117","Burnley","E07000117","Burnley","LAD24",1978,2024
-"E07000118","Chorley","E07000118","Chorley","LAD24",1978,2024
-"E07000119","Fylde","E07000119","Fylde","LAD24",1978,2024
-"E07000120","Hyndburn","E07000120","Hyndburn","LAD24",1978,2024
-"E07000121","Lancaster","E07000121","Lancaster","LAD24",1978,2024
-"E07000122","Pendle","E07000122","Pendle","LAD24",1978,2024
-"E07000123","Preston","E07000123","Preston","LAD24",1978,2024
-"E07000124","Ribble Valley","E07000124","Ribble Valley","LAD24",1978,2024
-"E07000125","Rossendale","E07000125","Rossendale","LAD24",1978,2024
-"E07000126","South Ribble","E07000126","South Ribble","LAD24",1978,2024
-"E07000127","West Lancashire","E07000127","West Lancashire","LAD24",1978,2024
-"E07000128","Wyre","E07000128","Wyre","LAD24",1978,2024
-"E07000129","Blaby","E07000129","Blaby","LAD24",1978,2024
-"E07000130","Charnwood","E07000130","Charnwood","LAD24",1978,2024
-"E07000131","Harborough","E07000131","Harborough","LAD24",1978,2024
-"E07000132","Hinckley and Bosworth","E07000132","Hinckley and Bosworth","LAD24",1978,2024
-"E07000133","Melton","E07000133","Melton","LAD24",1978,2024
-"E07000134","North West Leicestershire","E07000134","North West Leicestershire","LAD24",1978,2024
-"E07000135","Oadby and Wigston","E07000135","Oadby and Wigston","LAD24",1978,2024
-"E07000136","Boston","E07000136","Boston","LAD24",1978,2024
-"E07000137","East Lindsey","E07000137","East Lindsey","LAD24",1978,2024
-"E07000138","Lincoln","E07000138","Lincoln","LAD24",1978,2024
-"E07000139","North Kesteven","E07000139","North Kesteven","LAD24",1978,2024
-"E07000140","South Holland","E07000140","South Holland","LAD24",1978,2024
-"E07000141","South Kesteven","E07000141","South Kesteven","LAD24",1978,2024
-"E07000142","West Lindsey","E07000142","West Lindsey","LAD24",1978,2024
-"E07000143","Breckland","E07000143","Breckland","LAD24",1978,2024
-"E07000144","Broadland","E07000144","Broadland","LAD24",1978,2024
-"E07000145","Great Yarmouth","E07000145","Great Yarmouth","LAD24",1978,2024
-"E07000146","King's Lynn and West Norfolk","E07000146","King's Lynn and West Norfolk","LAD24",1978,2024
-"E07000147","North Norfolk","E07000147","North Norfolk","LAD24",1978,2024
-"E07000148","Norwich","E07000148","Norwich","LAD24",1978,2024
-"E07000149","South Norfolk","E07000149","South Norfolk","LAD24",1978,2024
-"E07000150","Corby","E06000061","North Northamptonshire","LAD24",1978,2020
-"E07000151","Daventry","E06000062","West Northamptonshire","LAD24",1978,2020
-"E07000152","East Northamptonshire","E06000061","North Northamptonshire","LAD24",1978,2020
-"E07000153","Kettering","E06000061","North Northamptonshire","LAD24",1978,2020
-"E07000154","Northampton","E06000062","West Northamptonshire","LAD24",1978,2020
-"E07000155","South Northamptonshire","E06000062","West Northamptonshire","LAD24",1978,2020
-"E07000156","Wellingborough","E06000061","North Northamptonshire","LAD24",1978,2020
-"E07000157","Alnwick","E06000057","Northumberland","LAD24",1978,2008
-"E07000158","Berwick-upon-Tweed","E06000057","Northumberland","LAD24",1978,2008
-"E07000159","Blyth Valley","E06000057","Northumberland","LAD24",1978,2008
-"E07000160","Castle Morpeth","E06000057","Northumberland","LAD24",1978,2008
-"E07000161","Tynedale","E06000057","Northumberland","LAD24",1978,2008
-"E07000162","Wansbeck","E06000057","Northumberland","LAD24",1978,2008
-"E07000163","Craven","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000164","Hambleton","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000165","Harrogate","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000166","Richmondshire","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000167","Ryedale","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000168","Scarborough","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000169","Selby","E06000065","North Yorkshire","LAD24",1978,2022
-"E07000170","Ashfield","E07000170","Ashfield","LAD24",1978,2024
-"E07000171","Bassetlaw","E07000171","Bassetlaw","LAD24",1978,2024
-"E07000172","Broxtowe","E07000172","Broxtowe","LAD24",1978,2024
-"E07000173","Gedling","E07000173","Gedling","LAD24",1978,2024
-"E07000174","Mansfield","E07000174","Mansfield","LAD24",1978,2024
-"E07000175","Newark and Sherwood","E07000175","Newark and Sherwood","LAD24",1978,2024
-"E07000176","Rushcliffe","E07000176","Rushcliffe","LAD24",1978,2024
-"E07000177","Cherwell","E07000177","Cherwell","LAD24",1978,2024
-"E07000178","Oxford","E07000178","Oxford","LAD24",1978,2024
-"E07000179","South Oxfordshire","E07000179","South Oxfordshire","LAD24",1978,2024
-"E07000180","Vale of White Horse","E07000180","Vale of White Horse","LAD24",1978,2024
-"E07000181","West Oxfordshire","E07000181","West Oxfordshire","LAD24",1978,2024
-"E07000182","Bridgnorth","E06000051","Shropshire","LAD24",1978,2008
-"E07000183","North Shropshire","E06000051","Shropshire","LAD24",1978,2008
-"E07000184","Oswestry","E06000051","Shropshire","LAD24",1978,2008
-"E07000185","Shrewsbury and Atcham","E06000051","Shropshire","LAD24",1978,2008
-"E07000186","South Shropshire","E06000051","Shropshire","LAD24",1978,2008
-"E07000187","Mendip","E06000066","Somerset","LAD24",1978,2022
-"E07000188","Sedgemoor","E06000066","Somerset","LAD24",1978,2022
-"E07000189","South Somerset","E06000066","Somerset","LAD24",1978,2022
-"E07000190","Taunton Deane","E06000066","Somerset","LAD24",1978,2018
-"E07000191","West Somerset","E06000066","Somerset","LAD24",1978,2018
-"E07000192","Cannock Chase","E07000192","Cannock Chase","LAD24",1978,2024
-"E07000193","East Staffordshire","E07000193","East Staffordshire","LAD24",1978,2024
-"E07000194","Lichfield","E07000194","Lichfield","LAD24",1978,2024
-"E07000195","Newcastle-under-Lyme","E07000195","Newcastle-under-Lyme","LAD24",1978,2024
-"E07000196","South Staffordshire","E07000196","South Staffordshire","LAD24",1978,2024
-"E07000197","Stafford","E07000197","Stafford","LAD24",1978,2024
-"E07000198","Staffordshire Moorlands","E07000198","Staffordshire Moorlands","LAD24",1978,2024
-"E07000199","Tamworth","E07000199","Tamworth","LAD24",1978,2024
-"E07000200","Babergh","E07000200","Babergh","LAD24",1978,2024
-"E07000201","Forest Heath","E07000245","West Suffolk","LAD24",1978,2018
-"E07000202","Ipswich","E07000202","Ipswich","LAD24",1978,2024
-"E07000203","Mid Suffolk","E07000203","Mid Suffolk","LAD24",1978,2024
-"E07000204","St Edmundsbury","E07000245","West Suffolk","LAD24",1978,2018
-"E07000205","Suffolk Coastal","E07000244","East Suffolk","LAD24",1978,2018
-"E07000206","Waveney","E07000244","East Suffolk","LAD24",1978,2018
-"E07000207","Elmbridge","E07000207","Elmbridge","LAD24",1978,2024
-"E07000208","Epsom and Ewell","E07000208","Epsom and Ewell","LAD24",1978,2024
-"E07000209","Guildford","E07000209","Guildford","LAD24",1978,2024
-"E07000210","Mole Valley","E07000210","Mole Valley","LAD24",1978,2024
-"E07000211","Reigate and Banstead","E07000211","Reigate and Banstead","LAD24",1978,2024
-"E07000212","Runnymede","E07000212","Runnymede","LAD24",1978,2024
-"E07000213","Spelthorne","E07000213","Spelthorne","LAD24",1978,2024
-"E07000214","Surrey Heath","E07000214","Surrey Heath","LAD24",1978,2024
-"E07000215","Tandridge","E07000215","Tandridge","LAD24",1978,2024
-"E07000216","Waverley","E07000216","Waverley","LAD24",1978,2024
-"E07000217","Woking","E07000217","Woking","LAD24",1978,2024
-"E07000218","North Warwickshire","E07000218","North Warwickshire","LAD24",1978,2024
-"E07000219","Nuneaton and Bedworth","E07000219","Nuneaton and Bedworth","LAD24",1978,2024
-"E07000220","Rugby","E07000220","Rugby","LAD24",1978,2024
-"E07000221","Stratford-on-Avon","E07000221","Stratford-on-Avon","LAD24",1978,2024
-"E07000222","Warwick","E07000222","Warwick","LAD24",1978,2024
-"E07000223","Adur","E07000223","Adur","LAD24",1978,2024
-"E07000224","Arun","E07000224","Arun","LAD24",1978,2024
-"E07000225","Chichester","E07000225","Chichester","LAD24",1978,2024
-"E07000226","Crawley","E07000226","Crawley","LAD24",1978,2024
-"E07000227","Horsham","E07000227","Horsham","LAD24",1978,2024
-"E07000228","Mid Sussex","E07000228","Mid Sussex","LAD24",1978,2024
-"E07000229","Worthing","E07000229","Worthing","LAD24",1978,2024
-"E07000230","Kennet","E06000054","Wiltshire","LAD24",1978,2008
-"E07000231","North Wiltshire","E06000054","Wiltshire","LAD24",1978,2008
-"E07000232","Salisbury","E06000054","Wiltshire","LAD24",1978,2008
-"E07000233","West Wiltshire","E06000054","Wiltshire","LAD24",1978,2008
-"E07000234","Bromsgrove","E07000234","Bromsgrove","LAD24",1978,2024
-"E07000235","Malvern Hills","E07000235","Malvern Hills","LAD24",1978,2024
-"E07000236","Redditch","E07000236","Redditch","LAD24",1978,2024
-"E07000237","Worcester","E07000237","Worcester","LAD24",1978,2024
-"E07000238","Wychavon","E07000238","Wychavon","LAD24",1978,2024
-"E07000239","Wyre Forest","E07000239","Wyre Forest","LAD24",1978,2024
-"E07000240","St Albans","E07000240","St Albans","LAD24",1978,2024
-"E07000241","Welwyn Hatfield","E07000241","Welwyn Hatfield","LAD24",1978,2024
-"E07000242","East Hertfordshire","E07000242","East Hertfordshire","LAD24",1978,2024
-"E07000243","Stevenage","E07000243","Stevenage","LAD24",1978,2024
-"E07000244","East Suffolk","E07000244","East Suffolk","LAD24",2019,2024
-"E07000245","West Suffolk","E07000245","West Suffolk","LAD24",2019,2024
-"E07000246","Somerset West and Taunton","E06000066","Somerset","LAD24",2019,2022
-"E08000001","Bolton","E08000001","Bolton","LAD24",1978,2024
-"E08000002","Bury","E08000002","Bury","LAD24",1978,2024
-"E08000003","Manchester","E08000003","Manchester","LAD24",1978,2024
-"E08000004","Oldham","E08000004","Oldham","LAD24",1978,2024
-"E08000005","Rochdale","E08000005","Rochdale","LAD24",1978,2024
-"E08000006","Salford","E08000006","Salford","LAD24",1978,2024
-"E08000007","Stockport","E08000007","Stockport","LAD24",1978,2024
-"E08000008","Tameside","E08000008","Tameside","LAD24",1978,2024
-"E08000009","Trafford","E08000009","Trafford","LAD24",1978,2024
-"E08000010","Wigan","E08000010","Wigan","LAD24",1978,2024
-"E08000011","Knowsley","E08000011","Knowsley","LAD24",1978,2024
-"E08000012","Liverpool","E08000012","Liverpool","LAD24",1978,2024
-"E08000013","St. Helens","E08000013","St. Helens","LAD24",1978,2024
-"E08000014","Sefton","E08000014","Sefton","LAD24",1978,2024
-"E08000015","Wirral","E08000015","Wirral","LAD24",1978,2024
-"E08000016","Barnsley","E08000038","Barnsley","LAD24",1978,2024
-"E08000017","Doncaster","E08000017","Doncaster","LAD24",1978,2024
-"E08000018","Rotherham","E08000018","Rotherham","LAD24",1978,2024
-"E08000019","Sheffield","E08000039","Sheffield","LAD24",1978,2024
-"E08000021","Newcastle upon Tyne","E08000021","Newcastle upon Tyne","LAD24",1978,2024
-"E08000022","North Tyneside","E08000022","North Tyneside","LAD24",1978,2024
-"E08000023","South Tyneside","E08000023","South Tyneside","LAD24",1978,2024
-"E08000024","Sunderland","E08000024","Sunderland","LAD24",1978,2024
-"E08000025","Birmingham","E08000025","Birmingham","LAD24",1978,2024
-"E08000026","Coventry","E08000026","Coventry","LAD24",1978,2024
-"E08000027","Dudley","E08000027","Dudley","LAD24",1978,2024
-"E08000028","Sandwell","E08000028","Sandwell","LAD24",1978,2024
-"E08000029","Solihull","E08000029","Solihull","LAD24",1978,2024
-"E08000030","Walsall","E08000030","Walsall","LAD24",1978,2024
-"E08000031","Wolverhampton","E08000031","Wolverhampton","LAD24",1978,2024
-"E08000032","Bradford","E08000032","Bradford","LAD24",1978,2024
-"E08000033","Calderdale","E08000033","Calderdale","LAD24",1978,2024
-"E08000034","Kirklees","E08000034","Kirklees","LAD24",1978,2024
-"E08000035","Leeds","E08000035","Leeds","LAD24",1978,2024
-"E08000036","Wakefield","E08000036","Wakefield","LAD24",1978,2024
-"E08000037","Gateshead","E08000037","Gateshead","LAD24",1978,2024
-"E09000001","City of London","E09000001","City of London","LAD24",1978,2024
-"E09000002","Barking and Dagenham","E09000002","Barking and Dagenham","LAD24",1978,2024
-"E09000003","Barnet","E09000003","Barnet","LAD24",1978,2024
-"E09000004","Bexley","E09000004","Bexley","LAD24",1978,2024
-"E09000005","Brent","E09000005","Brent","LAD24",1978,2024
-"E09000006","Bromley","E09000006","Bromley","LAD24",1978,2024
-"E09000007","Camden","E09000007","Camden","LAD24",1978,2024
-"E09000008","Croydon","E09000008","Croydon","LAD24",1978,2024
-"E09000009","Ealing","E09000009","Ealing","LAD24",1978,2024
-"E09000010","Enfield","E09000010","Enfield","LAD24",1978,2024
-"E09000011","Greenwich","E09000011","Greenwich","LAD24",1978,2024
-"E09000012","Hackney","E09000012","Hackney","LAD24",1978,2024
-"E09000013","Hammersmith and Fulham","E09000013","Hammersmith and Fulham","LAD24",1978,2024
-"E09000014","Haringey","E09000014","Haringey","LAD24",1978,2024
-"E09000015","Harrow","E09000015","Harrow","LAD24",1978,2024
-"E09000016","Havering","E09000016","Havering","LAD24",1978,2024
-"E09000017","Hillingdon","E09000017","Hillingdon","LAD24",1978,2024
-"E09000018","Hounslow","E09000018","Hounslow","LAD24",1978,2024
-"E09000019","Islington","E09000019","Islington","LAD24",1978,2024
-"E09000020","Kensington and Chelsea","E09000020","Kensington and Chelsea","LAD24",1978,2024
-"E09000021","Kingston upon Thames","E09000021","Kingston upon Thames","LAD24",1978,2024
-"E09000022","Lambeth","E09000022","Lambeth","LAD24",1978,2024
-"E09000023","Lewisham","E09000023","Lewisham","LAD24",1978,2024
-"E09000024","Merton","E09000024","Merton","LAD24",1978,2024
-"E09000025","Newham","E09000025","Newham","LAD24",1978,2024
-"E09000026","Redbridge","E09000026","Redbridge","LAD24",1978,2024
-"E09000027","Richmond upon Thames","E09000027","Richmond upon Thames","LAD24",1978,2024
-"E09000028","Southwark","E09000028","Southwark","LAD24",1978,2024
-"E09000029","Sutton","E09000029","Sutton","LAD24",1978,2024
-"E09000030","Tower Hamlets","E09000030","Tower Hamlets","LAD24",1978,2024
-"E09000031","Waltham Forest","E09000031","Waltham Forest","LAD24",1978,2024
-"E09000032","Wandsworth","E09000032","Wandsworth","LAD24",1978,2024
-"E09000033","Westminster","E09000033","Westminster","LAD24",1978,2024
+"la_code","la_name","current_code","current_name","vintage","first_year","last_year","region_code","region_name"
+"E06000001","Hartlepool","E06000001","Hartlepool","LAD24","1978","2024","E12000001","North East"
+"E06000002","Middlesbrough","E06000002","Middlesbrough","LAD24","1978","2024","E12000001","North East"
+"E06000003","Redcar and Cleveland","E06000003","Redcar and Cleveland","LAD24","1978","2024","E12000001","North East"
+"E06000004","Stockton-on-Tees","E06000004","Stockton-on-Tees","LAD24","1978","2024","E12000001","North East"
+"E06000005","Darlington","E06000005","Darlington","LAD24","1978","2024","E12000001","North East"
+"E06000006","Halton","E06000006","Halton","LAD24","1978","2024","E12000002","North West"
+"E06000007","Warrington","E06000007","Warrington","LAD24","1978","2024","E12000002","North West"
+"E06000008","Blackburn with Darwen","E06000008","Blackburn with Darwen","LAD24","1978","2024","E12000002","North West"
+"E06000009","Blackpool","E06000009","Blackpool","LAD24","1978","2024","E12000002","North West"
+"E06000010","Kingston upon Hull","E06000010","Kingston upon Hull","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E06000011","East Riding of Yorkshire","E06000011","East Riding of Yorkshire","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E06000012","North East Lincolnshire","E06000012","North East Lincolnshire","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E06000013","North Lincolnshire","E06000013","North Lincolnshire","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E06000014","York","E06000014","York","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E06000015","Derby","E06000015","Derby","LAD24","1978","2024","E12000004","East Midlands"
+"E06000016","Leicester","E06000016","Leicester","LAD24","1978","2024","E12000004","East Midlands"
+"E06000017","Rutland","E06000017","Rutland","LAD24","1978","2024","E12000004","East Midlands"
+"E06000018","Nottingham","E06000018","Nottingham","LAD24","1978","2024","E12000004","East Midlands"
+"E06000019","Herefordshire","E06000019","Herefordshire","LAD24","1978","2024","E12000005","West Midlands"
+"E06000020","Telford and Wrekin","E06000020","Telford and Wrekin","LAD24","1978","2024","E12000005","West Midlands"
+"E06000021","Stoke-on-Trent","E06000021","Stoke-on-Trent","LAD24","1978","2024","E12000005","West Midlands"
+"E06000022","Bath and North East Somerset","E06000022","Bath and North East Somerset","LAD24","1978","2024","E12000009","South West"
+"E06000023","Bristol","E06000023","Bristol","LAD24","1978","2024","E12000009","South West"
+"E06000024","North Somerset","E06000024","North Somerset","LAD24","1978","2024","E12000009","South West"
+"E06000025","South Gloucestershire","E06000025","South Gloucestershire","LAD24","1978","2024","E12000009","South West"
+"E06000026","Plymouth","E06000026","Plymouth","LAD24","1978","2024","E12000009","South West"
+"E06000027","Torbay","E06000027","Torbay","LAD24","1978","2024","E12000009","South West"
+"E06000028","Bournemouth","E06000058","Bournemouth, Christchurch and Poole","LAD24","1978","2018","E12000009","South West"
+"E06000029","Poole","E06000058","Bournemouth, Christchurch and Poole","LAD24","1978","2018","E12000009","South West"
+"E06000030","Swindon","E06000030","Swindon","LAD24","1978","2024","E12000009","South West"
+"E06000031","Peterborough","E06000031","Peterborough","LAD24","1978","2024","E12000006","East of England"
+"E06000032","Luton","E06000032","Luton","LAD24","1978","2024","E12000006","East of England"
+"E06000033","Southend-on-Sea","E06000033","Southend-on-Sea","LAD24","1978","2024","E12000006","East of England"
+"E06000034","Thurrock","E06000034","Thurrock","LAD24","1978","2024","E12000006","East of England"
+"E06000035","Medway","E06000035","Medway","LAD24","1978","2024","E12000008","South East"
+"E06000036","Bracknell Forest","E06000036","Bracknell Forest","LAD24","1978","2024","E12000008","South East"
+"E06000037","West Berkshire","E06000037","West Berkshire","LAD24","1978","2024","E12000008","South East"
+"E06000038","Reading","E06000038","Reading","LAD24","1978","2024","E12000008","South East"
+"E06000039","Slough","E06000039","Slough","LAD24","1978","2024","E12000008","South East"
+"E06000040","Windsor and Maidenhead","E06000040","Windsor and Maidenhead","LAD24","1978","2024","E12000008","South East"
+"E06000041","Wokingham","E06000041","Wokingham","LAD24","1978","2024","E12000008","South East"
+"E06000042","Milton Keynes","E06000042","Milton Keynes","LAD24","1978","2024","E12000008","South East"
+"E06000043","Brighton and Hove","E06000043","Brighton and Hove","LAD24","1978","2024","E12000008","South East"
+"E06000044","Portsmouth","E06000044","Portsmouth","LAD24","1978","2024","E12000008","South East"
+"E06000045","Southampton","E06000045","Southampton","LAD24","1978","2024","E12000008","South East"
+"E06000046","Isle of Wight","E06000046","Isle of Wight","LAD24","1978","2024","E12000008","South East"
+"E06000047","County Durham","E06000047","County Durham","LAD24","2009","2024","E12000001","North East"
+"E06000049","Cheshire East","E06000049","Cheshire East","LAD24","2009","2024","E12000002","North West"
+"E06000050","Cheshire West and Chester","E06000050","Cheshire West and Chester","LAD24","2009","2024","E12000002","North West"
+"E06000051","Shropshire","E06000051","Shropshire","LAD24","2009","2024","E12000005","West Midlands"
+"E06000052","Cornwall","E06000052","Cornwall","LAD24","2009","2024","E12000009","South West"
+"E06000053","Isles of Scilly","E06000053","Isles of Scilly","LAD24","2009","2024","E12000009","South West"
+"E06000054","Wiltshire","E06000054","Wiltshire","LAD24","2009","2024","E12000009","South West"
+"E06000055","Bedford","E06000055","Bedford","LAD24","2009","2024","E12000006","East of England"
+"E06000056","Central Bedfordshire","E06000056","Central Bedfordshire","LAD24","2009","2024","E12000006","East of England"
+"E06000057","Northumberland","E06000057","Northumberland","LAD24","2009","2024","E12000001","North East"
+"E06000058","Bournemouth, Christchurch and Poole","E06000058","Bournemouth, Christchurch and Poole","LAD24","2019","2024","E12000009","South West"
+"E06000059","Dorset","E06000059","Dorset","LAD24","2019","2024","E12000009","South West"
+"E06000060","Buckinghamshire","E06000060","Buckinghamshire","LAD24","2020","2024","E12000008","South East"
+"E06000061","North Northamptonshire","E06000061","North Northamptonshire","LAD24","2021","2024","E12000004","East Midlands"
+"E06000062","West Northamptonshire","E06000062","West Northamptonshire","LAD24","2021","2024","E12000004","East Midlands"
+"E06000063","Cumberland","E06000063","Cumberland","LAD24","2023","2024","E12000002","North West"
+"E06000064","Westmorland and Furness","E06000064","Westmorland and Furness","LAD24","2023","2024","E12000002","North West"
+"E06000065","North Yorkshire","E06000065","North Yorkshire","LAD24","2023","2024","E12000003","Yorkshire and The Humber"
+"E06000066","Somerset","E06000066","Somerset","LAD24","2023","2024","E12000009","South West"
+"E07000001","Mid Bedfordshire","E06000056","Central Bedfordshire","LAD24","1978","2008","E12000006","East of England"
+"E07000002","Bedford","E06000055","Bedford","LAD24","1978","2008","E12000006","East of England"
+"E07000003","South Bedfordshire","E06000056","Central Bedfordshire","LAD24","1978","2008","E12000006","East of England"
+"E07000004","Aylesbury Vale","E06000060","Buckinghamshire","LAD24","1978","2019","E12000008","South East"
+"E07000005","Chiltern","E06000060","Buckinghamshire","LAD24","1978","2019","E12000008","South East"
+"E07000006","South Bucks","E06000060","Buckinghamshire","LAD24","1978","2019","E12000008","South East"
+"E07000007","Wycombe","E06000060","Buckinghamshire","LAD24","1978","2019","E12000008","South East"
+"E07000008","Cambridge","E07000008","Cambridge","LAD24","1978","2024","E12000006","East of England"
+"E07000009","East Cambridgeshire","E07000009","East Cambridgeshire","LAD24","1978","2024","E12000006","East of England"
+"E07000010","Fenland","E07000010","Fenland","LAD24","1978","2024","E12000006","East of England"
+"E07000011","Huntingdonshire","E07000011","Huntingdonshire","LAD24","1978","2024","E12000006","East of England"
+"E07000012","South Cambridgeshire","E07000012","South Cambridgeshire","LAD24","1978","2024","E12000006","East of England"
+"E07000013","Chester","E06000050","Cheshire West and Chester","LAD24","1978","2008","E12000002","North West"
+"E07000014","Congleton","E06000049","Cheshire East","LAD24","1978","2008","E12000002","North West"
+"E07000015","Crewe and Nantwich","E06000049","Cheshire East","LAD24","1978","2008","E12000002","North West"
+"E07000016","Ellesmere Port & Neston","E06000050","Cheshire West and Chester","LAD24","1978","2008","E12000002","North West"
+"E07000017","Macclesfield","E06000049","Cheshire East","LAD24","1978","2008","E12000002","North West"
+"E07000018","Vale Royal","E06000050","Cheshire West and Chester","LAD24","1978","2008","E12000002","North West"
+"E07000019","Caradon","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000020","Carrick","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000021","Kerrier","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000022","North Cornwall","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000023","Penwith","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000024","Restormel","E06000052","Cornwall","LAD24","1978","2008","E12000009","South West"
+"E07000025","Isles of Scilly","E06000053","Isles of Scilly","LAD24","1978","2008","E12000009","South West"
+"E07000026","Allerdale","E06000063","Cumberland","LAD24","1978","2022","E12000002","North West"
+"E07000027","Barrow-in-Furness","E06000064","Westmorland and Furness","LAD24","1978","2022","E12000002","North West"
+"E07000028","Carlisle","E06000063","Cumberland","LAD24","1978","2022","E12000002","North West"
+"E07000029","Copeland","E06000063","Cumberland","LAD24","1978","2022","E12000002","North West"
+"E07000030","Eden","E06000064","Westmorland and Furness","LAD24","1978","2022","E12000002","North West"
+"E07000031","South Lakeland","E06000064","Westmorland and Furness","LAD24","1978","2022","E12000002","North West"
+"E07000032","Amber Valley","E07000032","Amber Valley","LAD24","1978","2024","E12000004","East Midlands"
+"E07000033","Bolsover","E07000033","Bolsover","LAD24","1978","2024","E12000004","East Midlands"
+"E07000034","Chesterfield","E07000034","Chesterfield","LAD24","1978","2024","E12000004","East Midlands"
+"E07000035","Derbyshire Dales","E07000035","Derbyshire Dales","LAD24","1978","2024","E12000004","East Midlands"
+"E07000036","Erewash","E07000036","Erewash","LAD24","1978","2024","E12000004","East Midlands"
+"E07000037","High Peak","E07000037","High Peak","LAD24","1978","2024","E12000004","East Midlands"
+"E07000038","North East Derbyshire","E07000038","North East Derbyshire","LAD24","1978","2024","E12000004","East Midlands"
+"E07000039","South Derbyshire","E07000039","South Derbyshire","LAD24","1978","2024","E12000004","East Midlands"
+"E07000040","East Devon","E07000040","East Devon","LAD24","1978","2024","E12000009","South West"
+"E07000041","Exeter","E07000041","Exeter","LAD24","1978","2024","E12000009","South West"
+"E07000042","Mid Devon","E07000042","Mid Devon","LAD24","1978","2024","E12000009","South West"
+"E07000043","North Devon","E07000043","North Devon","LAD24","1978","2024","E12000009","South West"
+"E07000044","South Hams","E07000044","South Hams","LAD24","1978","2024","E12000009","South West"
+"E07000045","Teignbridge","E07000045","Teignbridge","LAD24","1978","2024","E12000009","South West"
+"E07000046","Torridge","E07000046","Torridge","LAD24","1978","2024","E12000009","South West"
+"E07000047","West Devon","E07000047","West Devon","LAD24","1978","2024","E12000009","South West"
+"E07000048","Christchurch","E06000058","Bournemouth, Christchurch and Poole","LAD24","1978","2018","E12000009","South West"
+"E07000049","East Dorset","E06000059","Dorset","LAD24","1978","2018","E12000009","South West"
+"E07000050","North Dorset","E06000059","Dorset","LAD24","1978","2018","E12000009","South West"
+"E07000051","Purbeck","E06000059","Dorset","LAD24","1978","2018","E12000009","South West"
+"E07000052","West Dorset","E06000059","Dorset","LAD24","1978","2018","E12000009","South West"
+"E07000053","Weymouth and Portland","E06000059","Dorset","LAD24","1978","2018","E12000009","South West"
+"E07000054","Chester-le-Street","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000055","Derwentside","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000056","Durham","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000057","Easington","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000058","Sedgefield","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000059","Teesdale","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000060","Wear Valley","E06000047","County Durham","LAD24","1978","2008","E12000001","North East"
+"E07000061","Eastbourne","E07000061","Eastbourne","LAD24","1978","2024","E12000008","South East"
+"E07000062","Hastings","E07000062","Hastings","LAD24","1978","2024","E12000008","South East"
+"E07000063","Lewes","E07000063","Lewes","LAD24","1978","2024","E12000008","South East"
+"E07000064","Rother","E07000064","Rother","LAD24","1978","2024","E12000008","South East"
+"E07000065","Wealden","E07000065","Wealden","LAD24","1978","2024","E12000008","South East"
+"E07000066","Basildon","E07000066","Basildon","LAD24","1978","2024","E12000006","East of England"
+"E07000067","Braintree","E07000067","Braintree","LAD24","1978","2024","E12000006","East of England"
+"E07000068","Brentwood","E07000068","Brentwood","LAD24","1978","2024","E12000006","East of England"
+"E07000069","Castle Point","E07000069","Castle Point","LAD24","1978","2024","E12000006","East of England"
+"E07000070","Chelmsford","E07000070","Chelmsford","LAD24","1978","2024","E12000006","East of England"
+"E07000071","Colchester","E07000071","Colchester","LAD24","1978","2024","E12000006","East of England"
+"E07000072","Epping Forest","E07000072","Epping Forest","LAD24","1978","2024","E12000006","East of England"
+"E07000073","Harlow","E07000073","Harlow","LAD24","1978","2024","E12000006","East of England"
+"E07000074","Maldon","E07000074","Maldon","LAD24","1978","2024","E12000006","East of England"
+"E07000075","Rochford","E07000075","Rochford","LAD24","1978","2024","E12000006","East of England"
+"E07000076","Tendring","E07000076","Tendring","LAD24","1978","2024","E12000006","East of England"
+"E07000077","Uttlesford","E07000077","Uttlesford","LAD24","1978","2024","E12000006","East of England"
+"E07000078","Cheltenham","E07000078","Cheltenham","LAD24","1978","2024","E12000009","South West"
+"E07000079","Cotswold","E07000079","Cotswold","LAD24","1978","2024","E12000009","South West"
+"E07000080","Forest of Dean","E07000080","Forest of Dean","LAD24","1978","2024","E12000009","South West"
+"E07000081","Gloucester","E07000081","Gloucester","LAD24","1978","2024","E12000009","South West"
+"E07000082","Stroud","E07000082","Stroud","LAD24","1978","2024","E12000009","South West"
+"E07000083","Tewkesbury","E07000083","Tewkesbury","LAD24","1978","2024","E12000009","South West"
+"E07000084","Basingstoke and Deane","E07000084","Basingstoke and Deane","LAD24","1978","2024","E12000008","South East"
+"E07000085","East Hampshire","E07000085","East Hampshire","LAD24","1978","2024","E12000008","South East"
+"E07000086","Eastleigh","E07000086","Eastleigh","LAD24","1978","2024","E12000008","South East"
+"E07000087","Fareham","E07000087","Fareham","LAD24","1978","2024","E12000008","South East"
+"E07000088","Gosport","E07000088","Gosport","LAD24","1978","2024","E12000008","South East"
+"E07000089","Hart","E07000089","Hart","LAD24","1978","2024","E12000008","South East"
+"E07000090","Havant","E07000090","Havant","LAD24","1978","2024","E12000008","South East"
+"E07000091","New Forest","E07000091","New Forest","LAD24","1978","2024","E12000008","South East"
+"E07000092","Rushmoor","E07000092","Rushmoor","LAD24","1978","2024","E12000008","South East"
+"E07000093","Test Valley","E07000093","Test Valley","LAD24","1978","2024","E12000008","South East"
+"E07000094","Winchester","E07000094","Winchester","LAD24","1978","2024","E12000008","South East"
+"E07000095","Broxbourne","E07000095","Broxbourne","LAD24","1978","2024","E12000006","East of England"
+"E07000096","Dacorum","E07000096","Dacorum","LAD24","1978","2024","E12000006","East of England"
+"E07000098","Hertsmere","E07000098","Hertsmere","LAD24","1978","2024","E12000006","East of England"
+"E07000099","North Hertfordshire","E07000099","North Hertfordshire","LAD24","1978","2024","E12000006","East of England"
+"E07000102","Three Rivers","E07000102","Three Rivers","LAD24","1978","2024","E12000006","East of England"
+"E07000103","Watford","E07000103","Watford","LAD24","1978","2024","E12000006","East of England"
+"E07000105","Ashford","E07000105","Ashford","LAD24","1978","2024","E12000008","South East"
+"E07000106","Canterbury","E07000106","Canterbury","LAD24","1978","2024","E12000008","South East"
+"E07000107","Dartford","E07000107","Dartford","LAD24","1978","2024","E12000008","South East"
+"E07000108","Dover","E07000108","Dover","LAD24","1978","2024","E12000008","South East"
+"E07000109","Gravesham","E07000109","Gravesham","LAD24","1978","2024","E12000008","South East"
+"E07000110","Maidstone","E07000110","Maidstone","LAD24","1978","2024","E12000008","South East"
+"E07000111","Sevenoaks","E07000111","Sevenoaks","LAD24","1978","2024","E12000008","South East"
+"E07000112","Folkestone and Hythe","E07000112","Folkestone and Hythe","LAD24","1978","2024","E12000008","South East"
+"E07000113","Swale","E07000113","Swale","LAD24","1978","2024","E12000008","South East"
+"E07000114","Thanet","E07000114","Thanet","LAD24","1978","2024","E12000008","South East"
+"E07000115","Tonbridge and Malling","E07000115","Tonbridge and Malling","LAD24","1978","2024","E12000008","South East"
+"E07000116","Tunbridge Wells","E07000116","Tunbridge Wells","LAD24","1978","2024","E12000008","South East"
+"E07000117","Burnley","E07000117","Burnley","LAD24","1978","2024","E12000002","North West"
+"E07000118","Chorley","E07000118","Chorley","LAD24","1978","2024","E12000002","North West"
+"E07000119","Fylde","E07000119","Fylde","LAD24","1978","2024","E12000002","North West"
+"E07000120","Hyndburn","E07000120","Hyndburn","LAD24","1978","2024","E12000002","North West"
+"E07000121","Lancaster","E07000121","Lancaster","LAD24","1978","2024","E12000002","North West"
+"E07000122","Pendle","E07000122","Pendle","LAD24","1978","2024","E12000002","North West"
+"E07000123","Preston","E07000123","Preston","LAD24","1978","2024","E12000002","North West"
+"E07000124","Ribble Valley","E07000124","Ribble Valley","LAD24","1978","2024","E12000002","North West"
+"E07000125","Rossendale","E07000125","Rossendale","LAD24","1978","2024","E12000002","North West"
+"E07000126","South Ribble","E07000126","South Ribble","LAD24","1978","2024","E12000002","North West"
+"E07000127","West Lancashire","E07000127","West Lancashire","LAD24","1978","2024","E12000002","North West"
+"E07000128","Wyre","E07000128","Wyre","LAD24","1978","2024","E12000002","North West"
+"E07000129","Blaby","E07000129","Blaby","LAD24","1978","2024","E12000004","East Midlands"
+"E07000130","Charnwood","E07000130","Charnwood","LAD24","1978","2024","E12000004","East Midlands"
+"E07000131","Harborough","E07000131","Harborough","LAD24","1978","2024","E12000004","East Midlands"
+"E07000132","Hinckley and Bosworth","E07000132","Hinckley and Bosworth","LAD24","1978","2024","E12000004","East Midlands"
+"E07000133","Melton","E07000133","Melton","LAD24","1978","2024","E12000004","East Midlands"
+"E07000134","North West Leicestershire","E07000134","North West Leicestershire","LAD24","1978","2024","E12000004","East Midlands"
+"E07000135","Oadby and Wigston","E07000135","Oadby and Wigston","LAD24","1978","2024","E12000004","East Midlands"
+"E07000136","Boston","E07000136","Boston","LAD24","1978","2024","E12000004","East Midlands"
+"E07000137","East Lindsey","E07000137","East Lindsey","LAD24","1978","2024","E12000004","East Midlands"
+"E07000138","Lincoln","E07000138","Lincoln","LAD24","1978","2024","E12000004","East Midlands"
+"E07000139","North Kesteven","E07000139","North Kesteven","LAD24","1978","2024","E12000004","East Midlands"
+"E07000140","South Holland","E07000140","South Holland","LAD24","1978","2024","E12000004","East Midlands"
+"E07000141","South Kesteven","E07000141","South Kesteven","LAD24","1978","2024","E12000004","East Midlands"
+"E07000142","West Lindsey","E07000142","West Lindsey","LAD24","1978","2024","E12000004","East Midlands"
+"E07000143","Breckland","E07000143","Breckland","LAD24","1978","2024","E12000006","East of England"
+"E07000144","Broadland","E07000144","Broadland","LAD24","1978","2024","E12000006","East of England"
+"E07000145","Great Yarmouth","E07000145","Great Yarmouth","LAD24","1978","2024","E12000006","East of England"
+"E07000146","King's Lynn and West Norfolk","E07000146","King's Lynn and West Norfolk","LAD24","1978","2024","E12000006","East of England"
+"E07000147","North Norfolk","E07000147","North Norfolk","LAD24","1978","2024","E12000006","East of England"
+"E07000148","Norwich","E07000148","Norwich","LAD24","1978","2024","E12000006","East of England"
+"E07000149","South Norfolk","E07000149","South Norfolk","LAD24","1978","2024","E12000006","East of England"
+"E07000150","Corby","E06000061","North Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000151","Daventry","E06000062","West Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000152","East Northamptonshire","E06000061","North Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000153","Kettering","E06000061","North Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000154","Northampton","E06000062","West Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000155","South Northamptonshire","E06000062","West Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000156","Wellingborough","E06000061","North Northamptonshire","LAD24","1978","2020","E12000004","East Midlands"
+"E07000157","Alnwick","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000158","Berwick-upon-Tweed","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000159","Blyth Valley","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000160","Castle Morpeth","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000161","Tynedale","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000162","Wansbeck","E06000057","Northumberland","LAD24","1978","2008","E12000001","North East"
+"E07000163","Craven","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000164","Hambleton","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000165","Harrogate","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000166","Richmondshire","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000167","Ryedale","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000168","Scarborough","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000169","Selby","E06000065","North Yorkshire","LAD24","1978","2022","E12000003","Yorkshire and The Humber"
+"E07000170","Ashfield","E07000170","Ashfield","LAD24","1978","2024","E12000004","East Midlands"
+"E07000171","Bassetlaw","E07000171","Bassetlaw","LAD24","1978","2024","E12000004","East Midlands"
+"E07000172","Broxtowe","E07000172","Broxtowe","LAD24","1978","2024","E12000004","East Midlands"
+"E07000173","Gedling","E07000173","Gedling","LAD24","1978","2024","E12000004","East Midlands"
+"E07000174","Mansfield","E07000174","Mansfield","LAD24","1978","2024","E12000004","East Midlands"
+"E07000175","Newark and Sherwood","E07000175","Newark and Sherwood","LAD24","1978","2024","E12000004","East Midlands"
+"E07000176","Rushcliffe","E07000176","Rushcliffe","LAD24","1978","2024","E12000004","East Midlands"
+"E07000177","Cherwell","E07000177","Cherwell","LAD24","1978","2024","E12000008","South East"
+"E07000178","Oxford","E07000178","Oxford","LAD24","1978","2024","E12000008","South East"
+"E07000179","South Oxfordshire","E07000179","South Oxfordshire","LAD24","1978","2024","E12000008","South East"
+"E07000180","Vale of White Horse","E07000180","Vale of White Horse","LAD24","1978","2024","E12000008","South East"
+"E07000181","West Oxfordshire","E07000181","West Oxfordshire","LAD24","1978","2024","E12000008","South East"
+"E07000182","Bridgnorth","E06000051","Shropshire","LAD24","1978","2008","E12000005","West Midlands"
+"E07000183","North Shropshire","E06000051","Shropshire","LAD24","1978","2008","E12000005","West Midlands"
+"E07000184","Oswestry","E06000051","Shropshire","LAD24","1978","2008","E12000005","West Midlands"
+"E07000185","Shrewsbury and Atcham","E06000051","Shropshire","LAD24","1978","2008","E12000005","West Midlands"
+"E07000186","South Shropshire","E06000051","Shropshire","LAD24","1978","2008","E12000005","West Midlands"
+"E07000187","Mendip","E06000066","Somerset","LAD24","1978","2022","E12000009","South West"
+"E07000188","Sedgemoor","E06000066","Somerset","LAD24","1978","2022","E12000009","South West"
+"E07000189","South Somerset","E06000066","Somerset","LAD24","1978","2022","E12000009","South West"
+"E07000190","Taunton Deane","E06000066","Somerset","LAD24","1978","2018","E12000009","South West"
+"E07000191","West Somerset","E06000066","Somerset","LAD24","1978","2018","E12000009","South West"
+"E07000192","Cannock Chase","E07000192","Cannock Chase","LAD24","1978","2024","E12000005","West Midlands"
+"E07000193","East Staffordshire","E07000193","East Staffordshire","LAD24","1978","2024","E12000005","West Midlands"
+"E07000194","Lichfield","E07000194","Lichfield","LAD24","1978","2024","E12000005","West Midlands"
+"E07000195","Newcastle-under-Lyme","E07000195","Newcastle-under-Lyme","LAD24","1978","2024","E12000005","West Midlands"
+"E07000196","South Staffordshire","E07000196","South Staffordshire","LAD24","1978","2024","E12000005","West Midlands"
+"E07000197","Stafford","E07000197","Stafford","LAD24","1978","2024","E12000005","West Midlands"
+"E07000198","Staffordshire Moorlands","E07000198","Staffordshire Moorlands","LAD24","1978","2024","E12000005","West Midlands"
+"E07000199","Tamworth","E07000199","Tamworth","LAD24","1978","2024","E12000005","West Midlands"
+"E07000200","Babergh","E07000200","Babergh","LAD24","1978","2024","E12000006","East of England"
+"E07000201","Forest Heath","E07000245","West Suffolk","LAD24","1978","2018","E12000006","East of England"
+"E07000202","Ipswich","E07000202","Ipswich","LAD24","1978","2024","E12000006","East of England"
+"E07000203","Mid Suffolk","E07000203","Mid Suffolk","LAD24","1978","2024","E12000006","East of England"
+"E07000204","St Edmundsbury","E07000245","West Suffolk","LAD24","1978","2018","E12000006","East of England"
+"E07000205","Suffolk Coastal","E07000244","East Suffolk","LAD24","1978","2018","E12000006","East of England"
+"E07000206","Waveney","E07000244","East Suffolk","LAD24","1978","2018","E12000006","East of England"
+"E07000207","Elmbridge","E07000207","Elmbridge","LAD24","1978","2024","E12000008","South East"
+"E07000208","Epsom and Ewell","E07000208","Epsom and Ewell","LAD24","1978","2024","E12000008","South East"
+"E07000209","Guildford","E07000209","Guildford","LAD24","1978","2024","E12000008","South East"
+"E07000210","Mole Valley","E07000210","Mole Valley","LAD24","1978","2024","E12000008","South East"
+"E07000211","Reigate and Banstead","E07000211","Reigate and Banstead","LAD24","1978","2024","E12000008","South East"
+"E07000212","Runnymede","E07000212","Runnymede","LAD24","1978","2024","E12000008","South East"
+"E07000213","Spelthorne","E07000213","Spelthorne","LAD24","1978","2024","E12000008","South East"
+"E07000214","Surrey Heath","E07000214","Surrey Heath","LAD24","1978","2024","E12000008","South East"
+"E07000215","Tandridge","E07000215","Tandridge","LAD24","1978","2024","E12000008","South East"
+"E07000216","Waverley","E07000216","Waverley","LAD24","1978","2024","E12000008","South East"
+"E07000217","Woking","E07000217","Woking","LAD24","1978","2024","E12000008","South East"
+"E07000218","North Warwickshire","E07000218","North Warwickshire","LAD24","1978","2024","E12000005","West Midlands"
+"E07000219","Nuneaton and Bedworth","E07000219","Nuneaton and Bedworth","LAD24","1978","2024","E12000005","West Midlands"
+"E07000220","Rugby","E07000220","Rugby","LAD24","1978","2024","E12000005","West Midlands"
+"E07000221","Stratford-on-Avon","E07000221","Stratford-on-Avon","LAD24","1978","2024","E12000005","West Midlands"
+"E07000222","Warwick","E07000222","Warwick","LAD24","1978","2024","E12000005","West Midlands"
+"E07000223","Adur","E07000223","Adur","LAD24","1978","2024","E12000008","South East"
+"E07000224","Arun","E07000224","Arun","LAD24","1978","2024","E12000008","South East"
+"E07000225","Chichester","E07000225","Chichester","LAD24","1978","2024","E12000008","South East"
+"E07000226","Crawley","E07000226","Crawley","LAD24","1978","2024","E12000008","South East"
+"E07000227","Horsham","E07000227","Horsham","LAD24","1978","2024","E12000008","South East"
+"E07000228","Mid Sussex","E07000228","Mid Sussex","LAD24","1978","2024","E12000008","South East"
+"E07000229","Worthing","E07000229","Worthing","LAD24","1978","2024","E12000008","South East"
+"E07000230","Kennet","E06000054","Wiltshire","LAD24","1978","2008","E12000009","South West"
+"E07000231","North Wiltshire","E06000054","Wiltshire","LAD24","1978","2008","E12000009","South West"
+"E07000232","Salisbury","E06000054","Wiltshire","LAD24","1978","2008","E12000009","South West"
+"E07000233","West Wiltshire","E06000054","Wiltshire","LAD24","1978","2008","E12000009","South West"
+"E07000234","Bromsgrove","E07000234","Bromsgrove","LAD24","1978","2024","E12000005","West Midlands"
+"E07000235","Malvern Hills","E07000235","Malvern Hills","LAD24","1978","2024","E12000005","West Midlands"
+"E07000236","Redditch","E07000236","Redditch","LAD24","1978","2024","E12000005","West Midlands"
+"E07000237","Worcester","E07000237","Worcester","LAD24","1978","2024","E12000005","West Midlands"
+"E07000238","Wychavon","E07000238","Wychavon","LAD24","1978","2024","E12000005","West Midlands"
+"E07000239","Wyre Forest","E07000239","Wyre Forest","LAD24","1978","2024","E12000005","West Midlands"
+"E07000240","St Albans","E07000240","St Albans","LAD24","1978","2024","E12000006","East of England"
+"E07000241","Welwyn Hatfield","E07000241","Welwyn Hatfield","LAD24","1978","2024","E12000006","East of England"
+"E07000242","East Hertfordshire","E07000242","East Hertfordshire","LAD24","1978","2024","E12000006","East of England"
+"E07000243","Stevenage","E07000243","Stevenage","LAD24","1978","2024","E12000006","East of England"
+"E07000244","East Suffolk","E07000244","East Suffolk","LAD24","2019","2024","E12000006","East of England"
+"E07000245","West Suffolk","E07000245","West Suffolk","LAD24","2019","2024","E12000006","East of England"
+"E07000246","Somerset West and Taunton","E06000066","Somerset","LAD24","2019","2022","E12000009","South West"
+"E08000001","Bolton","E08000001","Bolton","LAD24","1978","2024","E12000002","North West"
+"E08000002","Bury","E08000002","Bury","LAD24","1978","2024","E12000002","North West"
+"E08000003","Manchester","E08000003","Manchester","LAD24","1978","2024","E12000002","North West"
+"E08000004","Oldham","E08000004","Oldham","LAD24","1978","2024","E12000002","North West"
+"E08000005","Rochdale","E08000005","Rochdale","LAD24","1978","2024","E12000002","North West"
+"E08000006","Salford","E08000006","Salford","LAD24","1978","2024","E12000002","North West"
+"E08000007","Stockport","E08000007","Stockport","LAD24","1978","2024","E12000002","North West"
+"E08000008","Tameside","E08000008","Tameside","LAD24","1978","2024","E12000002","North West"
+"E08000009","Trafford","E08000009","Trafford","LAD24","1978","2024","E12000002","North West"
+"E08000010","Wigan","E08000010","Wigan","LAD24","1978","2024","E12000002","North West"
+"E08000011","Knowsley","E08000011","Knowsley","LAD24","1978","2024","E12000002","North West"
+"E08000012","Liverpool","E08000012","Liverpool","LAD24","1978","2024","E12000002","North West"
+"E08000013","St. Helens","E08000013","St. Helens","LAD24","1978","2024","E12000002","North West"
+"E08000014","Sefton","E08000014","Sefton","LAD24","1978","2024","E12000002","North West"
+"E08000015","Wirral","E08000015","Wirral","LAD24","1978","2024","E12000002","North West"
+"E08000016","Barnsley","E08000038","Barnsley","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000017","Doncaster","E08000017","Doncaster","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000018","Rotherham","E08000018","Rotherham","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000019","Sheffield","E08000039","Sheffield","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000021","Newcastle upon Tyne","E08000021","Newcastle upon Tyne","LAD24","1978","2024","E12000001","North East"
+"E08000022","North Tyneside","E08000022","North Tyneside","LAD24","1978","2024","E12000001","North East"
+"E08000023","South Tyneside","E08000023","South Tyneside","LAD24","1978","2024","E12000001","North East"
+"E08000024","Sunderland","E08000024","Sunderland","LAD24","1978","2024","E12000001","North East"
+"E08000025","Birmingham","E08000025","Birmingham","LAD24","1978","2024","E12000005","West Midlands"
+"E08000026","Coventry","E08000026","Coventry","LAD24","1978","2024","E12000005","West Midlands"
+"E08000027","Dudley","E08000027","Dudley","LAD24","1978","2024","E12000005","West Midlands"
+"E08000028","Sandwell","E08000028","Sandwell","LAD24","1978","2024","E12000005","West Midlands"
+"E08000029","Solihull","E08000029","Solihull","LAD24","1978","2024","E12000005","West Midlands"
+"E08000030","Walsall","E08000030","Walsall","LAD24","1978","2024","E12000005","West Midlands"
+"E08000031","Wolverhampton","E08000031","Wolverhampton","LAD24","1978","2024","E12000005","West Midlands"
+"E08000032","Bradford","E08000032","Bradford","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000033","Calderdale","E08000033","Calderdale","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000034","Kirklees","E08000034","Kirklees","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000035","Leeds","E08000035","Leeds","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000036","Wakefield","E08000036","Wakefield","LAD24","1978","2024","E12000003","Yorkshire and The Humber"
+"E08000037","Gateshead","E08000037","Gateshead","LAD24","1978","2024","E12000001","North East"
+"E09000001","City of London","E09000001","City of London","LAD24","1978","2024","E12000007","London"
+"E09000002","Barking and Dagenham","E09000002","Barking and Dagenham","LAD24","1978","2024","E12000007","London"
+"E09000003","Barnet","E09000003","Barnet","LAD24","1978","2024","E12000007","London"
+"E09000004","Bexley","E09000004","Bexley","LAD24","1978","2024","E12000007","London"
+"E09000005","Brent","E09000005","Brent","LAD24","1978","2024","E12000007","London"
+"E09000006","Bromley","E09000006","Bromley","LAD24","1978","2024","E12000007","London"
+"E09000007","Camden","E09000007","Camden","LAD24","1978","2024","E12000007","London"
+"E09000008","Croydon","E09000008","Croydon","LAD24","1978","2024","E12000007","London"
+"E09000009","Ealing","E09000009","Ealing","LAD24","1978","2024","E12000007","London"
+"E09000010","Enfield","E09000010","Enfield","LAD24","1978","2024","E12000007","London"
+"E09000011","Greenwich","E09000011","Greenwich","LAD24","1978","2024","E12000007","London"
+"E09000012","Hackney","E09000012","Hackney","LAD24","1978","2024","E12000007","London"
+"E09000013","Hammersmith and Fulham","E09000013","Hammersmith and Fulham","LAD24","1978","2024","E12000007","London"
+"E09000014","Haringey","E09000014","Haringey","LAD24","1978","2024","E12000007","London"
+"E09000015","Harrow","E09000015","Harrow","LAD24","1978","2024","E12000007","London"
+"E09000016","Havering","E09000016","Havering","LAD24","1978","2024","E12000007","London"
+"E09000017","Hillingdon","E09000017","Hillingdon","LAD24","1978","2024","E12000007","London"
+"E09000018","Hounslow","E09000018","Hounslow","LAD24","1978","2024","E12000007","London"
+"E09000019","Islington","E09000019","Islington","LAD24","1978","2024","E12000007","London"
+"E09000020","Kensington and Chelsea","E09000020","Kensington and Chelsea","LAD24","1978","2024","E12000007","London"
+"E09000021","Kingston upon Thames","E09000021","Kingston upon Thames","LAD24","1978","2024","E12000007","London"
+"E09000022","Lambeth","E09000022","Lambeth","LAD24","1978","2024","E12000007","London"
+"E09000023","Lewisham","E09000023","Lewisham","LAD24","1978","2024","E12000007","London"
+"E09000024","Merton","E09000024","Merton","LAD24","1978","2024","E12000007","London"
+"E09000025","Newham","E09000025","Newham","LAD24","1978","2024","E12000007","London"
+"E09000026","Redbridge","E09000026","Redbridge","LAD24","1978","2024","E12000007","London"
+"E09000027","Richmond upon Thames","E09000027","Richmond upon Thames","LAD24","1978","2024","E12000007","London"
+"E09000028","Southwark","E09000028","Southwark","LAD24","1978","2024","E12000007","London"
+"E09000029","Sutton","E09000029","Sutton","LAD24","1978","2024","E12000007","London"
+"E09000030","Tower Hamlets","E09000030","Tower Hamlets","LAD24","1978","2024","E12000007","London"
+"E09000031","Waltham Forest","E09000031","Waltham Forest","LAD24","1978","2024","E12000007","London"
+"E09000032","Wandsworth","E09000032","Wandsworth","LAD24","1978","2024","E12000007","London"
+"E09000033","Westminster","E09000033","Westminster","LAD24","1978","2024","E12000007","London"
