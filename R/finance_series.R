@@ -248,6 +248,9 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     source_file = out$source_file
   )
   attr(res, "sh_unit") <- "GBP thousands, cash terms"
+  used <- cw[cw$concept %in% unique(res$measure), , drop = FALSE]
+  res <- set_notes(res, data.frame(name = used$concept, code = NA_character_,
+                                   meaning = used$label, stringsAsFactors = FALSE))
   set_provenance(
     res,
     "Revenue outturn (RO4, RS) and capital outturn (COR) returns (MHCLG)",

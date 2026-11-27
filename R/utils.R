@@ -37,7 +37,52 @@ set_provenance <- function(x, source, url, retrieved) {
     retrieved = retrieved,
     package_version = as.character(utils::packageVersion("socialhousingR"))
   )
+  # The class adds one line to how the table prints: where it came from.
+  if (inherits(x, "tbl_df") && !inherits(x, "sh_tbl")) class(x) <- c("sh_tbl", class(x))
   x
+}
+
+# A short name for where a table came from, with the publisher's codes of
+# the measures in it: "LAHS (a1a, cc1a)", "Live Table 600".
+source_line <- function(data, measures = NULL) {
+  src <- attr(data, "sh_source")$source
+  if (is.null(src)) return(NULL)
+  short <- src
+  if (grepl("Local Authority Housing Statistics", src)) short <- "LAHS"
+  if (grepl("^Revenue outturn multi-year", src, ignore.case = TRUE)) short <- "Revenue outturn"
+  if (grepl("^Capital outturn time series", src, ignore.case = TRUE)) short <- "Capital outturn"
+  if (grepl("^Revenue outturn \\(RO4, RS\\) and capital", src)) short <- "Revenue outturn (RO4, RS) and capital outturn (COR)"
+  short <- sub(" \\(MHCLG\\)$", "", short)
+  notes <- attr(data, "sh_notes")
+  if (is.null(notes)) return(short)
+  shown <- if (!is.null(measures)) measures else if ("measure" %in% names(data)) {
+    unique(data$measure)
+  } else {
+    names(data)
+  }
+  codes <- notes$code[notes$name %in% shown]
+  codes <- unique(codes[!is.na(codes) & nzchar(codes)])
+  if (!length(codes)) return(short)
+  listed <- utils::head(codes, 6L)
+  more <- length(codes) - length(listed)
+  paste0(short, " (", paste(listed, collapse = ", "),
+         if (more > 0L) paste0(" and ", more, " more"), ")")
+}
+
+# Say in the console where a result came from.
+tell_source <- function(data, measures = NULL) {
+  line <- source_line(data, measures)
+  if (!is.null(line)) cli::cli_inform(c("i" = "Source: {line}"))
+  invisible(line)
+}
+
+#' @importFrom pillar tbl_sum
+#' @export
+tbl_sum.sh_tbl <- function(x, ...) {
+  out <- NextMethod()
+  line <- source_line(x)
+  if (!is.null(line)) out <- c(out, "Source" = line)
+  out
 }
 
 # Read a CSV as text columns. data.table's reader is several times faster
@@ -155,4 +200,95 @@ resolve_names <- function(x, source) {
   al <- al[al$source == source, , drop = FALSE]
   m <- match(tolower(x), tolower(al$name))
   ifelse(is.na(m), x, al$code[m])
+}
+
+# Plain names and notes ------------------------------------------------------
+
+# The plain name of each code. Codes with no plain name are returned as
+# they are.
+plain_names <- function(codes, source) {
+  al <- sh_extdata("aliases.csv")
+  al <- al[al$source == source, , drop = FALSE]
+  m <- match(tolower(codes), tolower(al$code))
+  ifelse(is.na(m), codes, al$name[m])
+}
+
+# How to name the measures in a result: as the user typed them, by plain
+# name, or by the publisher's code.
+measure_names <- function(mode, codes, asked, source) {
+  switch(mode,
+    code = codes,
+    plain = plain_names(codes, source),
+    auto = if (is.null(asked)) plain_names(codes, source) else
+      ifelse(tolower(asked) == tolower(codes), codes, asked)
+  )
+}
+
+# What each measure in a result means: its name in the result, the
+# publisher's code and the publisher's description.
+measure_notes <- function(names, codes, source) {
+  cat <- sh_extdata("measures.csv")
+  cat <- cat[cat$source == source & !is.na(cat$code) & nzchar(cat$code), , drop = FALSE]
+  m <- match(tolower(codes), tolower(cat$code))
+  data.frame(name = names, code = codes, meaning = cat$label[m], stringsAsFactors = FALSE)
+}
+
+set_notes <- function(x, notes) {
+  attr(x, "sh_notes") <- notes
+  x
+}
+
+#' What the measures in a table mean
+#'
+#' Every measure this package returns has a plain name. `sh_notes()` gives
+#' the publisher's own description of each one, with the publisher's code
+#' in brackets, so that a figure can be traced back to its source.
+#'
+#' @param data A table returned by [sh_lahs()], [sh_revenue()],
+#'   [sh_capital()] or [sh_housing_finance()].
+#'
+#' @return A tibble with one row per measure in `data`: `name` (what the
+#'   measure is called in the table), `code` (the publisher's code),
+#'   `meaning` (the publisher's description) and `note`, which joins the
+#'   two as `"description (code)"`.
+#' @seealso [sh_find()] to look for a measure before asking for it.
+#' @export
+#' @examples
+#' \dontrun{
+#' stock <- sh_lahs(c("council_stock", "waiting_list"))
+#' sh_notes(stock)
+#' #> council_stock: Local authority owned dwellings located within local
+#' #>   authority area ... (a1a)
+#' #> waiting_list: Households on housing register (or waiting list) (cc1a)
+#' }
+sh_notes <- function(data) {
+  notes <- attr(data, "sh_notes")
+  if (is.null(notes)) {
+    cli::cli_abort(c(
+      "This table carries no notes on its measures.",
+      "i" = "Use {.fn sh_find} to look a measure up by name or code."
+    ), class = "socialhousingR_bad_argument")
+  }
+  # A wide table may have had columns dropped since it was made.
+  if (!"measure" %in% names(data)) {
+    notes <- notes[notes$name %in% names(data), , drop = FALSE]
+  } else {
+    notes <- notes[notes$name %in% unique(data$measure), , drop = FALSE]
+  }
+  meaning <- ifelse(is.na(notes$meaning) | !nzchar(notes$meaning), notes$name, notes$meaning)
+  tibble::tibble(
+    name = notes$name, code = notes$code, meaning = meaning,
+    note = ifelse(is.na(notes$code) | !nzchar(notes$code),
+                  meaning, paste0(meaning, " (", notes$code, ")"))
+  )
+}
+
+# Let a measure be chosen by its code even when the table uses plain
+# names (and the other way round), using the table's own notes.
+measure_as_named <- function(measure, data) {
+  notes <- attr(data, "sh_notes")
+  if (is.null(measure) || is.null(notes)) return(measure)
+  by_code <- match(tolower(measure), tolower(notes$code))
+  by_name <- match(tolower(measure), tolower(notes$name))
+  ifelse(is.na(by_name) & !is.na(by_code), notes$name[by_code], measure)
 }

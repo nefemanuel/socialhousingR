@@ -27,7 +27,8 @@
 #' }
 #' @export
 sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
-  variable <- measure
+  variable <- measure_as_named(measure, data)
+  original <- data
   if (!all(c("la_code", "la_name", "year") %in% names(data))) {
     cli::cli_abort("{.arg data} must be a table returned by this package.")
   }
@@ -94,6 +95,7 @@ sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
     }
     out[[nm]] <- value[rows][match(yrs, data$year[rows])]
   }
+  tell_source(original, variable)
   if (length(chosen) == 2L && is.numeric(out[[chosen[1]]]) && is.numeric(out[[chosen[2]]])) {
     out$difference <- out[[chosen[1]]] - out[[chosen[2]]]
     out$ratio <- out[[chosen[1]]] / out[[chosen[2]]]

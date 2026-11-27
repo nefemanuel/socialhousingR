@@ -65,10 +65,11 @@ sh_revenue <- function(measures = NULL, years = NULL, form = "RO4",
                        geography = c("as_published", "current"),
                        format = c("wide", "long"),
                        drop = c("not_applicable", "none", "missing"),
-                       totals = FALSE, file = NULL, refresh = FALSE) {
+                       totals = FALSE, names = c("auto", "plain", "code"),
+                       file = NULL, refresh = FALSE) {
   outturn_table(revenue_spec(), measures, years, form, items = "all",
                 arg_match(authorities), arg_match(geography), arg_match(format),
-                arg_match(drop), totals, file, refresh)
+                arg_match(drop), totals, file, refresh, names = arg_match(names))
 }
 
 #' Local authority capital outturn for England
@@ -117,10 +118,11 @@ sh_capital <- function(measures = NULL, years = NULL,
                        geography = c("as_published", "current"),
                        format = c("wide", "long"),
                        drop = c("not_applicable", "none", "missing"),
-                       totals = FALSE, file = NULL, refresh = FALSE) {
+                       totals = FALSE, names = c("auto", "plain", "code"),
+                       file = NULL, refresh = FALSE) {
   outturn_table(capital_spec(), measures, years, form, arg_match(items),
                 arg_match(authorities), arg_match(geography), arg_match(format),
-                arg_match(drop), totals, file, refresh)
+                arg_match(drop), totals, file, refresh, names = arg_match(names))
 }
 
 # Revenue and capital outturn share a layout: identifying columns, then
@@ -152,7 +154,9 @@ capital_spec <- function() {
 }
 
 outturn_table <- function(spec, variables, years, form, items, authorities,
-                          geography, format, drop, totals, file, refresh) {
+                          geography, format, drop, totals, file, refresh,
+                          names = "auto") {
+  name_mode <- names
   variables <- check_names(variables, "measures")
   years <- check_years(years)
   check_flag(totals, "totals")
@@ -267,14 +271,16 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
     status = idf$status
   )
 
+  codes <- names(parsed)
+  shown <- measure_names(name_mode, codes, asked, spec$id)
   out <- if (format == "wide") {
     wide <- lapply(parsed, `[[`, "value")
-    if (!is.null(asked)) names(wide) <- asked
+    names(wide) <- shown
     tibble::as_tibble(c(as.list(frame), wide))
   } else {
-    lahs_long(frame, parsed, drop, landlord = spec$landlord(names(parsed)),
-              measure_names = if (is.null(asked)) names(parsed) else asked)
+    lahs_long(frame, parsed, drop, landlord = spec$landlord(codes), measure_names = shown)
   }
+  out <- set_notes(out, measure_notes(shown, codes, spec$id))
   attr(out, "sh_unit") <- "GBP thousands, cash terms"
   set_provenance(out, spec$title, raw$url, raw$retrieved)
 }

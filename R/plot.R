@@ -74,7 +74,8 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                    plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D"))
   if (length(unique(x$measure)) > 1L) {
-    p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$measure), scales = "free_y")
+    p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$measure), scales = "free_y",
+                                 labeller = ggplot2::label_wrap_gen(width = 45))
   }
   p
 }
@@ -82,6 +83,19 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
 # Colours that stay distinct for readers with colour-blindness (Okabe-Ito).
 chart_colours <- function(n) {
   c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#F0E442")[seq_len(n)]
+}
+
+# "council_stock" -> "Council stock", keeping common abbreviations upper case.
+chart_title <- function(x) {
+  x <- gsub("_", " ", x, fixed = TRUE)
+  for (a in c("rtb", "hra", "epc", "gf", "ta", "la", "lsvt", "gbp")) {
+    x <- gsub(paste0("\\b", a, "\\b"), toupper(a), x)
+  }
+  paste0(toupper(substr(x, 1, 1)), substr(x, 2, nchar(x)))
+}
+
+chart_wrap <- function(x, width) {
+  vapply(x, function(s) paste(strwrap(s, width), collapse = "\n"), character(1), USE.NAMES = FALSE)
 }
 
 chart_number <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -92,7 +106,9 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
                            call = rlang::caller_env()) {
   check_frame(data, call)
   src <- attr(data, "sh_source")
-  measure <- check_names(measure, "measure", call)
+  notes <- tryCatch(sh_notes(data), error = function(e) NULL)
+  original <- data
+  measure <- measure_as_named(check_names(measure, "measure", call), data)
   years <- check_years(years, call = call)
   if (!is.character(value) || length(value) != 1L || is.na(value)) {
     cli::cli_abort("{.arg value} must be the name of one column.",
@@ -184,10 +200,26 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     cli::cli_abort("There are no figures to plot for this choice.",
                    class = "socialhousingR_no_data", call = call)
   }
+  # Say what each measure means, with the publisher's code in brackets.
+  from <- source_line(original, unique(out$measure))
+  # Axis and panel titles use the plain name; the caption says what each
+  # measure means, with the publisher's code in brackets.
+  meaning <- NULL
+  if (!is.null(notes)) {
+    used <- notes[notes$name %in% unique(out$measure), , drop = FALSE]
+    used <- used[used$note != used$name, , drop = FALSE]
+    if (nrow(used)) {
+      meaning <- chart_wrap(paste0(chart_title(used$name), ": ", used$note), 100)
+    }
+  }
+  out$measure <- chart_title(out$measure)
   ms <- unique(out$measure)
-  ylab <- if (length(ms) == 1L && !identical(ms, "value")) ms else NULL
+  ylab <- if (length(ms) == 1L && !identical(ms, "Value")) ms else NULL
   if (identical(value, "value_real")) ylab <- paste(c(ylab, "(real terms)"), collapse = " ")
   if (identical(value, "per_person")) ylab <- paste(c(ylab, "per person"), collapse = " ")
+  if (!is.null(from)) cli::cli_inform(c("i" = "Source: {from}"))
   list(data = out, dated = dated, ylab = ylab,
-       caption = if (!is.null(src$source)) paste("Source:", src$source))
+       caption = if (!is.null(from) || !is.null(meaning)) {
+         paste(c(meaning, if (!is.null(from)) paste("Source:", from)), collapse = "\n")
+       })
 }

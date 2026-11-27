@@ -37,6 +37,11 @@
 #' @param measures What to return: plain names such as `"waiting_list"`
 #'   or `"council_stock"` (see [sh_find()]), or LAHS question codes such
 #'   as `"cc1a"`. `NULL` returns every variable.
+#' @param names How measures are named in the result. `"auto"` (default)
+#'   keeps what you typed, and uses plain names when you ask for
+#'   everything or for a section. `"plain"` always uses plain names and
+#'   `"code"` always uses the publisher's codes. Either way,
+#'   [sh_notes()] gives the meaning and code of every measure returned.
 #' @param years Integer vector of financial years by their starting year
 #'   (`2024` for 2024-25). `NULL` returns all years.
 #' @param section Optional LAHS section letters, such as `"a"` or
@@ -65,17 +70,22 @@
 #' sh_lahs(section = "a", years = 2010:2024, geography = "current")
 #'
 #' # One variable, keeping missing-value markers
-#' sh_lahs("a1a", format = "long")
+#' sh_lahs("council_stock", format = "long")
+#'
+#' # What each column means, with the publisher's code in brackets
+#' sh_notes(sh_lahs(c("council_stock", "waiting_list")))
 #' }
 #' @export
 sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
                     geography = c("as_published", "current"),
                     format = c("wide", "long"),
                     drop = c("not_applicable", "none", "missing"),
+                    names = c("auto", "plain", "code"),
                     file = NULL, refresh = FALSE) {
   geography <- arg_match(geography)
   format <- arg_match(format)
   drop <- arg_match(drop)
+  names <- arg_match(names)
   measures <- check_names(measures, "measures")
   section <- check_names(section, "section")
   years <- check_years(years)
@@ -96,8 +106,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
 
   # Take only the requested columns and rows: the file has 600 variables.
   vars <- lahs_select(lay$variables, resolve_names(measures, "lahs"), section)
-  # A plain name is kept as asked; a code is returned as the file spells it.
-  asked <- if (is.null(measures)) vars else ifelse(tolower(measures) == tolower(vars), vars, measures)
+  asked <- measure_names(names, vars, measures, "lahs")
   parsed <- lapply(dat[vars], function(x) parse_values(x[keep]))
   id_col <- function(nm) dat[[nm]][keep]
 
@@ -142,6 +151,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
     lahs_long(frame, parsed, drop, measure_names = asked)
   }
 
+  out <- set_notes(out, measure_notes(asked, vars, "lahs"))
   set_provenance(out, "Local Authority Housing Statistics open data (MHCLG)",
                  raw$url, raw$retrieved)
 }
