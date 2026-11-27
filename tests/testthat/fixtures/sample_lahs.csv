@@ -1,0 +1,10 @@
+local_authority,local_authority_code,LAD24NM,LAD24CD,LAD24TYPE,region_name,region_code,metropolitan_county_name,metropolitan_county_code,county_name,county_code,Year,status,a1a,a2ia,c1a,h1a
+Adur,E07000223,Adur,E07000223,E07,South East,E12000008,Not set,Not set,West Sussex,E10000032,1999-00,Submitted,"3,000",[z],900,61.50
+Adur,E07000223,Adur,E07000223,E07,South East,E12000008,Not set,Not set,West Sussex,E10000032,2021-22,Submitted,2500,10,[x],95.25
+Adur,E07000223,Adur,E07000223,E07,South East,E12000008,Not set,Not set,West Sussex,E10000032,2022-23,Submitted,2490,12,1100,99.10
+Allerdale,E07000026,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2021-22,Submitted,0,0,2000,[z]
+Carlisle,E07000028,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2021-22,Submitted,100,1,1500,[z]
+Copeland,E07000029,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2021-22,Imputed,50,[x],1200,[z]
+Allerdale,E07000026,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2022-23,Submitted,0,0,2100,[z]
+Carlisle,E07000028,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2022-23,Submitted,90,2,1600,[z]
+Copeland,E07000029,Cumberland,E06000063,E06,North West,E12000002,Not set,Not set,Cumbria,E10000006,2022-23,Submitted,45,3,1300,[z]

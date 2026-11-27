@@ -1,0 +1,5 @@
+LA_Code,LA_Name,LAD24CD,LAD24NM,LAD24TYPE,CTY24CD,CTY24NM,MCTY24CD,MCTY24NM,RGN24CD,RGN24NM,Year,Provider,Disposal Type,Disposal Detail Tier 1,Disposal Detail Tier 2,Disposal Detail Tier 3,Units
+E07000001,Northdale,E06000099,Dale,E06,,,,,E12000001,North East,1980-81,LA,Sale,Sales to sitting tenants,Right to Buy,Right to Buy,38
+E07000002,Southdale,E06000099,Dale,E06,,,,,E12000001,North East,1980-81,LA,Sale,Sales to sitting tenants,Right to Buy,Right to Buy,12
+E07000001,Northdale,E06000099,Dale,E06,,,,,E12000001,North East,2019-20,PRP,Sale,Sales to sitting tenants,Other Sales to sitting tenants,Right to Acquire,5
+E07000001,Northdale UA,E06000099,Dale,E06,,,,,E12000001,North East,2019-20,LA,Demolition,Demolition,Demolition,Demolition,7

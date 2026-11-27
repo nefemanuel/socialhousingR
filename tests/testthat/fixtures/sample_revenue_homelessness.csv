@@ -1,0 +1,5 @@
+"year_ending","ONS_code","LA_LGF_code","LA_name","status","LA_class","LA_subclass","RO4_housgfcfhml_bb_acc_net_cur_exp","RO4_housgfcfhml_oth_tmp_acc_net_cur_exp","RO4_housgfcfhml_hml_adm_net_cur_exp","RO4_housgfcfhml_bb_htls_net_cur_exp","RO4_housgfcfhml_la_ha_stk_net_cur_exp","RO4_housgfcfhml_tmp_acc_adm_net_cur_exp","RO4_housgfcfhml_hml_tot_net_cur_exp"
+"201903","E09000019","E5015","Islington","submitted","London","London","10","5","3","","","",""
+"201903","E09000012","E5012","Hackney","submitted","London","London","20","0","4","","","",""
+"202103","E09000019","E5015","Islington","submitted","London","London","","","","30","6","2","50"
+"202103","E09000012","E5012","Hackney","not submitted","London","London","","","","","","",""
