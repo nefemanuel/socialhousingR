@@ -1,0 +1,226 @@
+#' Map a measure for one year
+#'
+#' Shades local authorities by a measure from any table returned by this
+#' package, and returns a `ggplot` object that you can add to.
+#'
+#' @inheritParams sh_plot
+#' @param la Local authorities to show. Leave out to show every authority.
+#' @param region Regions to show, for example `"South East"`.
+#' @param measure The measure to map. Needed when the table holds more
+#'   than one.
+#' @param year The financial year to map, by starting year. The default
+#'   is the latest year in the table.
+#' @param boundaries Where the shapes come from. Leave as `NULL` to use
+#'   [sh_boundaries()], which downloads current local authority
+#'   boundaries from the Office for National Statistics. Or give your own:
+#'   an `sf` object, or the path to a shapefile, GeoPackage or GeoJSON
+#'   file. One of its columns must hold ONS area codes.
+#' @param refresh Download the boundaries again even if a copy is cached.
+#'
+#' @details
+#' The map uses today's local authorities. Tables on older boundaries have
+#' councils that no longer exist, which cannot be placed; a message says
+#' how many. Ask for the data with `geography = "current"` to avoid this.
+#'
+#' Authorities with no figure are drawn in grey.
+#'
+#' @return A `ggplot` object.
+#' @seealso [sh_plot()] for change over time.
+#' @export
+#' @examples
+#' \dontrun{
+#' stock <- sh_stock("local_authority", geography = "current")
+#' sh_map(stock, year = 2023, region = "South East")
+#' sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
+#' }
+sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
+                   value = "value", boundaries = NULL, refresh = FALSE) {
+  rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
+  check_frame(data)
+  if (!is.null(year) && length(year) != 1L) {
+    cli::cli_abort("{.arg year} must be one financial year.", class = "socialhousingR_bad_argument")
+  }
+  year <- check_years(year, "year")
+  if (is.null(year)) {
+    v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
+    year <- max(data$year[!is.na(v)], na.rm = TRUE)
+  }
+  d <- tidy_for_chart(data, la, region, measure, year, value)
+  x <- d$data
+  if (length(unique(x$measure)) > 1L) {
+    cli::cli_abort(c(
+      "A map shows one measure.",
+      "i" = "Choose one with {.arg measure}: {.val {utils::head(unique(x$measure), 6)}}."
+    ), class = "socialhousingR_bad_argument")
+  }
+  if (anyDuplicated(x$la_code)) {
+    tot <- tapply(x$value, x$la_code, sum)
+    x <- x[!duplicated(x$la_code), , drop = FALSE]
+    x$value <- as.numeric(tot[x$la_code])
+    cli::cli_inform(c("i" = "Periods within {year_label(year)} were added together."))
+  }
+
+  own <- !is.null(boundaries)
+  shp <- map_boundaries(boundaries, refresh, x$la_code)
+  if (!is.null(region)) shp <- shp[region_of(shp$la_code) %in% resolve_region(region), ]
+  if (!is.null(la) && is.null(region)) shp <- shp[shp$la_code %in% x$la_code, ]
+  if (!nrow(shp)) {
+    cli::cli_abort("None of the chosen areas are in the boundaries.", class = "socialhousingR_no_data")
+  }
+  lost <- setdiff(x$la_code[!is.na(x$value)], shp$la_code)
+  lost <- lost[!is.na(lost)]
+  if (length(lost) && is.null(la) && is.null(region)) {
+    cli::cli_inform(c(
+      "!" = "{length(lost)} area{?s} in the data {?is/are} not on the map.",
+      "i" = "They are councils that no longer exist, or areas the boundaries leave out.",
+      "i" = "Ask for the data with {.code geography = \"current\"}."
+    ))
+  }
+  shp$value <- x$value[match(shp$la_code, x$la_code)]
+  if (all(is.na(shp$value))) {
+    cli::cli_abort(c(
+      "None of the areas on the map has a figure for {year_label(year)}.",
+      "i" = "Check that the data and the boundaries use the same area codes."
+    ), class = "socialhousingR_no_data")
+  }
+
+  credit <- c(d$caption, if (!own)
+    "Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data (c) Crown copyright and database right.")
+  ggplot2::ggplot(shp) +
+    ggplot2::geom_sf(ggplot2::aes(fill = .data$value), colour = "white", linewidth = 0.15) +
+    ggplot2::scale_fill_viridis_c(labels = chart_number, na.value = "grey85",
+                                  option = "viridis", direction = -1) +
+    ggplot2::coord_sf(datum = NA) +
+    ggplot2::labs(fill = d$ylab, subtitle = year_label(year),
+                  caption = paste(credit, collapse = "\n")) +
+    ggplot2::theme_void(base_size = 12) +
+    ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),
+                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8),
+                   plot.margin = ggplot2::margin(6, 6, 6, 6))
+}
+
+#' Local authority and region boundaries
+#'
+#' Downloads generalised boundaries from the Office for National
+#' Statistics Open Geography Portal, once, and keeps a copy in the cache.
+#' The shapes are simplified for mapping and are not suitable for
+#' measuring areas or distances.
+#'
+#' @param level `"la"` for local authority districts in England (May 2024,
+#'   which are also the authorities of 2023 to 2025), or `"region"` for
+#'   the nine regions.
+#' @param refresh Download again even if a cached copy exists.
+#'
+#' @return An `sf` object. For `"la"`: `la_code`, `la_name`, `region_code`,
+#'   `region_name` and the geometry. For `"region"`: `region_code`,
+#'   `region_name` and the geometry.
+#' @export
+#' @examples
+#' \dontrun{
+#' las <- sh_boundaries()
+#' plot(las["region_name"])
+#' }
+sh_boundaries <- function(level = c("la", "region"), refresh = FALSE) {
+  level <- arg_match(level)
+  check_flag(refresh, "refresh")
+  rlang::check_installed("sf", reason = "to read boundaries.")
+  spec <- boundary_specs[[level]]
+  dest <- file.path(sh_cache_dir(), paste0("boundaries_", level, ".geojson"))
+  if (!file.exists(dest) || refresh) {
+    dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
+    cli::cli_inform("Downloading {spec$title} from the Office for National Statistics.")
+    tmp <- tempfile(fileext = ".geojson")
+    ok <- tryCatch({
+      httr2::req_perform(
+        httr2::req_retry(httr2::req_user_agent(httr2::request(spec$url), sh_user_agent()),
+                         max_tries = 3),
+        path = tmp
+      )
+      TRUE
+    }, error = function(e) e)
+    if (!isTRUE(ok) || !boundary_file_ok(tmp)) {
+      cli::cli_abort(c(
+        "Could not download {spec$title}.",
+        "i" = "Check your connection, or pass your own shapes to {.fn sh_map} with {.arg boundaries}.",
+        "i" = "Boundaries are published at {.url https://geoportal.statistics.gov.uk}.",
+        "x" = if (!isTRUE(ok)) conditionMessage(ok) else "The reply was not a boundary file."
+      ), class = "socialhousingR_network_error")
+    }
+    file.copy(tmp, dest, overwrite = TRUE)
+  }
+  shp <- read_guard(sf::st_read(dest, quiet = TRUE), dest, "a boundary file")
+  boundary_tidy(shp, level)
+}
+
+boundary_specs <- list(
+  la = list(
+    title = "local authority district boundaries (May 2024)",
+    url = paste0(
+      "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/",
+      "Local_Authority_Districts_May_2024_Boundaries_UK_BUC/FeatureServer/0/query",
+      "?where=LAD24CD%20LIKE%20%27E%25%27&outFields=LAD24CD,LAD24NM&outSR=4326&f=geojson"
+    ),
+    code = "LAD24CD", name = "LAD24NM"
+  ),
+  region = list(
+    title = "region boundaries (December 2023)",
+    url = paste0(
+      "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/",
+      "Regions_December_2023_Boundaries_EN_BUC/FeatureServer/0/query",
+      "?where=1%3D1&outFields=RGN23CD,RGN23NM&outSR=4326&f=geojson"
+    ),
+    code = "RGN23CD", name = "RGN23NM"
+  )
+)
+
+# A feature collection with at least one feature, and not cut short.
+boundary_file_ok <- function(path) {
+  txt <- tryCatch(readChar(path, min(file.size(path), 5e7), useBytes = TRUE), error = function(e) "")
+  grepl("FeatureCollection", txt, fixed = TRUE) && grepl("\"geometry\"", txt, fixed = TRUE) &&
+    !grepl("exceededTransferLimit\"\\s*:\\s*true", txt)
+}
+
+boundary_tidy <- function(shp, level) {
+  spec <- boundary_specs[[level]]
+  geom <- sf::st_geometry(shp)
+  att <- sf::st_drop_geometry(shp)
+  if (level == "la") {
+    code <- as.character(att[[spec$code]])
+    lk <- sh_extdata("la_lookup.csv")
+    cur <- unique(lk[c("current_code", "region_code", "region_name")])
+    out <- data.frame(la_code = code, la_name = as.character(att[[spec$name]]),
+                      region_code = cur$region_code[match(code, cur$current_code)],
+                      region_name = cur$region_name[match(code, cur$current_code)],
+                      stringsAsFactors = FALSE)
+  } else {
+    out <- data.frame(region_code = as.character(att[[spec$code]]),
+                      region_name = as.character(att[[spec$name]]), stringsAsFactors = FALSE)
+  }
+  sf::st_sf(out, geometry = geom)
+}
+
+# Boundaries for sh_map(): the package's own, an sf object, or a file.
+# Returns an sf object whose area codes are in `la_code`.
+map_boundaries <- function(boundaries, refresh, codes, call = rlang::caller_env()) {
+  if (is.null(boundaries)) return(sh_boundaries("la", refresh = refresh))
+  if (is.character(boundaries)) {
+    check_file(boundaries, "boundaries", call)
+    boundaries <- read_guard(sf::st_read(boundaries, quiet = TRUE), boundaries,
+                             "a boundary file", call)
+  }
+  if (!inherits(boundaries, "sf")) {
+    cli::cli_abort("{.arg boundaries} must be an {.cls sf} object or the path to a boundary file.",
+                   class = "socialhousingR_bad_argument", call = call)
+  }
+  att <- sf::st_drop_geometry(boundaries)
+  overlap <- vapply(att, function(col) sum(unique(as.character(col)) %in% codes), numeric(1))
+  if (!length(overlap) || max(overlap) == 0) {
+    cli::cli_abort(c(
+      "No column of {.arg boundaries} holds the area codes used in the data.",
+      "i" = "The data uses ONS codes such as {.val {utils::head(stats::na.omit(codes), 2)}}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  key <- names(overlap)[which.max(overlap)]
+  boundaries$la_code <- as.character(att[[key]])
+  boundaries
+}

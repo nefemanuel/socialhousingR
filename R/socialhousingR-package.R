@@ -16,6 +16,6 @@
 #'   (everything in the area, whoever owns it) or `"unclassified"`.
 #'
 #' @keywords internal
-#' @importFrom rlang abort arg_match check_installed
+#' @importFrom rlang abort arg_match check_installed .data
 #' @importFrom stats ave
 "_PACKAGE"
