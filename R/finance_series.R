@@ -1,0 +1,439 @@
+#' Housing finance series that join old workbooks to the modern data
+#'
+#' Returns a small set of headline housing finance measures under stable
+#' names, taking recent years from the multi-year revenue and capital
+#' data sets and earlier years (back to 2000-01 for capital, 2007-08 for
+#' revenue) from
+#' the series shipped with the package. Use [sh_finance_measures()] to see
+#' the measures and how each is matched in old and new sources.
+#'
+#' Only years before the modern data sets begin are taken from annual
+#' workbooks (before 2017-18 for revenue, before 2018-19 for capital), so
+#' no year is counted twice. A measure that an old workbook does not
+#' report is simply absent for that year: the Housing Revenue Account is
+#' not in RO4 workbooks for 2008-09, and capital spending is not split
+#' between the Housing Revenue Account and the General Fund before
+#' 2017-18.
+#'
+#' @section Not everything here is social housing:
+#' The `scope` column says what each measure covers. Housing Revenue
+#' Account measures are `"social housing"`: they describe council-owned
+#' homes. Homelessness, temporary accommodation, bed and breakfast and
+#' the General Fund housing totals are `"not social housing"`: they are
+#' services councils provide to the wider area, paid for from the General
+#' Fund, and are included because they sit on the same returns and are
+#' often analysed alongside social housing. Housing capital totals are
+#' `"mixed"`.
+#'
+#' @details
+#' Homelessness, temporary accommodation and bed and breakfast measures
+#' are built by adding lines together, because the lines were split and
+#' renamed in 2009-10 and again in 2020-21. Temporary accommodation covers
+#' the accommodation lines only. From 2020-21 its administration is a
+#' separate line, counted in the homelessness total but not in temporary
+#' accommodation; before then it was part of homelessness administration.
+#'
+#' Figures are in thousands of pounds, in cash terms.
+#'
+#' @param measures Names of the measures wanted, such as `"ta_gross"` or
+#'   `"hra_repairs"`. `NULL` returns all.
+#' @param annual_files Paths to annual RO4, COR, RS and RSX workbooks, or a
+#'   folder that contains them. The workbook's form is taken from its file
+#'   name, so keep `RO4`, `COR`, `RS` or `RSX` in the name. Not normally
+#'   needed: with `NULL` the earlier years come from a series built from
+#'   those workbooks and shipped with the package.
+#' @param authorities `"housing"` (default) keeps unitary authorities,
+#'   districts, metropolitan districts and London boroughs. `"all"` adds
+#'   county councils and other bodies, which also spend on housing
+#'   services; studies of all councils use this wider total.
+#' @param years Financial years by starting year. `NULL` returns all.
+#' @param geography `"as_published"` (default) or `"current"`.
+#' @param revenue_file,capital_file Optional paths to local copies of the
+#'   multi-year revenue CSV and the capital time series CSV.
+#' @param refresh Download fresh copies of the modern data sets.
+#' @param history Use the earlier years shipped with the package when no
+#'   `annual_files` are given. Set to `FALSE` to return only what is in
+#'   the files you pass.
+#' @return A tibble with one row per authority, year and measure:
+#'   the standard identifying columns, then `measure`, `label`,
+#'   `landlord`, `scope`, `value`, `source` (`"multi-year"` or `"annual workbook"`)
+#'   and `source_item`.
+#' @examples
+#' sh_finance_measures()
+#' \dontrun{
+#' sh_housing_finance("hra_repairs", geography = "current")
+#' sh_housing_finance("gf_housing_net", authorities = "all")
+#' }
+#' @export
+sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NULL,
+                               authorities = c("housing", "all"),
+                               geography = c("as_published", "current"),
+                               revenue_file = NULL, capital_file = NULL,
+                               refresh = FALSE, history = TRUE) {
+  authorities <- arg_match(authorities)
+  geography <- arg_match(geography)
+  measures <- check_names(measures, "measures")
+  years <- check_years(years)
+  check_flag(refresh, "refresh")
+  check_flag(history, "history")
+  cw <- sh_extdata("finance_concepts.csv")
+  if (!is.null(measures)) {
+    old <- match(measures, cw$old_name)
+    renamed <- !is.na(old) & !measures %in% cw$concept
+    if (any(renamed)) {
+      cli::cli_inform(c("i" = "Measure names are now shorter: {.val {measures[renamed]}} is {.val {cw$concept[old[renamed]]}}."),
+                      .frequency = "once", .frequency_id = "socialhousingR_finance_names")
+      measures[renamed] <- cw$concept[old[renamed]]
+    }
+    bad <- setdiff(measures, cw$concept)
+    if (length(bad)) {
+      cli::cli_abort(c("Unknown measure{?s}: {.val {bad}}.",
+                       "i" = "See {.fn sh_finance_measures}."))
+    }
+    cw <- cw[cw$concept %in% measures, , drop = FALSE]
+  }
+  withr_quiet <- function(expr) suppressMessages(expr)
+  parts <- list()
+  # Measures built by adding several lines together are handled apart
+  # from those that map to a single line.
+  composite <- cw[!is.na(cw$components) & nzchar(cw$components), , drop = FALSE]
+  cw_all <- cw
+  cw <- cw[is.na(cw$components) | !nzchar(cw$components), , drop = FALSE]
+  comps <- sh_extdata("finance_components.csv")
+  ro4_cache <- list()
+
+  # Modern data sets -------------------------------------------------------
+  modern_start <- c(revenue = NA_integer_, capital = NA_integer_)
+  for (src in c("revenue", "capital")) {
+    rows <- cw[cw$modern_source == src, , drop = FALSE]
+    if (nrow(rows) == 0L) next
+    fn <- if (src == "revenue") sh_revenue else sh_capital
+    file <- if (src == "revenue") revenue_file else capital_file
+    spec <- if (src == "revenue") revenue_spec() else capital_spec()
+    have <- names(outturn_read(spec$id, file, refresh)$data)
+    rows <- rows[tolower(rows$modern_item) %in% tolower(have), , drop = FALSE]
+    if (nrow(rows) == 0L) next
+    x <- withr_quiet(fn(rows$modern_item, file = file, refresh = refresh,
+                        authorities = authorities, format = "long", drop = "missing"))
+    modern_start[[src]] <- min(x$year)
+    m <- match(tolower(x$code), tolower(rows$modern_item))
+    parts[[length(parts) + 1L]] <- data.frame(
+      la_code = x$la_code, la_name = x$la_name, year = x$year,
+      concept = rows$concept[m], value = x$value,
+      source = "multi-year", source_item = x$code, stringsAsFactors = FALSE
+    )
+  }
+
+  if (nrow(composite)) {
+    have <- names(outturn_read("revenue", revenue_file, refresh)$data)
+    for (i in seq_len(nrow(composite))) {
+      r <- composite[i, ]
+      stems <- finance_component_set(comps, r$components, "modern")
+      # Before 2020-21 the homelessness total is the sum of its lines.
+      until_2019 <- comps$pattern[comps$kind == "modern" & grepl("to 2019-20", comps$note)]
+      if (r$components == "hml") stems <- c(intersect(finance_component_set(comps, "ta", "modern"), until_2019), stems)
+      items <- paste0("RO4_housgfcfhml_", stems, "_", r$component_measure)
+      items <- have[match(tolower(items), tolower(have))]
+      items <- items[!is.na(items)]
+      if (length(items) == 0L) next
+      x <- withr_quiet(sh_revenue(items, file = revenue_file, refresh = refresh,
+                                  authorities = authorities))
+      vals <- as.matrix(as.data.frame(x[items]))
+      total <- rowSums(vals, na.rm = TRUE)
+      total[rowSums(!is.na(vals)) == 0L] <- NA
+      modern_start[["revenue"]] <- min(c(modern_start[["revenue"]], x$year), na.rm = TRUE)
+      parts[[length(parts) + 1L]] <- data.frame(
+        la_code = x$la_code, la_name = x$la_name, year = x$year,
+        concept = r$concept, value = total, source = "multi-year",
+        source_item = paste0("sum of ", r$components, " lines (", r$component_measure, ")"),
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+
+  # Earlier years -----------------------------------------------------------
+  # Taken from the series shipped with the package, or rebuilt from annual
+  # workbooks when the caller supplies them.
+  files <- finance_files(annual_files)
+  if (length(files)) {
+    parts <- c(parts, finance_annual_parts(files, cw, composite, comps, modern_start, authorities))
+  } else if (isTRUE(history)) {
+    hist <- finance_history()
+    hist <- hist[hist$concept %in% cw_all$concept, , drop = FALSE]
+    src <- ifelse(cw_all$account[match(hist$concept, cw_all$concept)] == "capital", "capital", "revenue")
+    cut <- unname(modern_start[src])
+    hist <- hist[is.na(cut) | hist$year < cut, , drop = FALSE]
+    if (authorities == "housing") hist <- hist[finance_is_housing(hist$la_class), , drop = FALSE]
+    if (nrow(hist)) {
+      parts[[length(parts) + 1L]] <- data.frame(
+        la_code = hist$la_code, la_name = hist$la_name, year = hist$year,
+        concept = hist$concept, value = hist$value,
+        source = "annual workbook", source_item = hist$source_item, stringsAsFactors = FALSE
+      )
+    }
+  }
+  if (length(parts) == 0L) cli::cli_abort("No data found for the requested measures.")
+  parts <- lapply(parts, function(p) p[c("la_code", "la_name", "year", "concept", "value", "source", "source_item")])
+  out <- do.call(rbind, parts)
+  out <- out[!is.na(out$value), , drop = FALSE]
+  if (!is.null(years)) {
+    check_years_found(years, out$year, "housing finance")
+    out <- out[out$year %in% years, , drop = FALSE]
+  }
+
+  # A year can have the same measure from two summary forms; keep one.
+  summary_src <- grepl("^Housing services \\(GFRA only\\)|/ Housing services \\(GFRA only\\)", out$source_item)
+  out <- out[!(summary_src & duplicated(out[, c("la_code", "year", "concept")])), , drop = FALSE]
+  dup <- duplicated(out[, c("la_code", "year", "concept")])
+  if (any(dup)) {
+    n <- nrow(unique(out[dup, c("year", "concept")]))
+    cli::cli_warn("{n} year and measure combination{?s} matched more than one column; the first was kept.")
+    out <- out[!dup, , drop = FALSE]
+  }
+
+  if (geography == "current") {
+    lk <- sh_extdata("la_lookup.csv")
+    m <- match(out$la_code, lk$la_code)
+    cur_code <- ifelse(is.na(m), out$la_code, lk$current_code[m])
+    cur_name <- ifelse(is.na(m), out$la_name, lk$current_name[m])
+    g <- paste(cur_code, out$year, out$concept, sep = "\r")
+    first <- !duplicated(g)
+    out <- data.frame(
+      la_code = cur_code[first], la_name = cur_name[first], year = out$year[first],
+      concept = out$concept[first],
+      value = as.numeric(rowsum(out$value, factor(g, levels = g[first]))),
+      source = out$source[first],
+      source_item = out$source_item[first], stringsAsFactors = FALSE
+    )
+  }
+
+  cw <- cw_all
+  out <- out[order(out$concept, out$la_code, out$year), ]
+  k <- match(out$concept, cw$concept)
+  res <- tibble::tibble(
+    nation = "England",
+    la_code = out$la_code,
+    la_name = out$la_name,
+    year = out$year,
+    year_label = year_label(out$year),
+    period_start = fy_start(out$year),
+    period_end = fy_end(out$year),
+    frequency = "annual",
+    measure = out$concept,
+    label = cw$label[k],
+    landlord = cw$landlord[k],
+    scope = cw$scope[k],
+    value = out$value,
+    source = out$source,
+    source_item = out$source_item
+  )
+  attr(res, "sh_unit") <- "GBP thousands, cash terms"
+  res
+}
+
+# Read annual workbooks and pull out the requested measures. Returns a
+# list of data frames, one per workbook and measure, each with la_class
+# so the caller can choose which kinds of authority to keep.
+finance_annual_parts <- function(files, cw, composite, comps, modern_start, authorities) {
+  withr_quiet <- function(expr) suppressMessages(expr)
+  parts <- list()
+  unmatched <- character()
+  for (f in files) {
+    kind <- finance_kind(f)
+    if (is.na(kind)) next
+    rows <- if (kind %in% c("RS", "RSX")) finance_summary_rules(kind, cw) else
+      cw[cw$annual_form == kind, , drop = FALSE]
+    comp_rows <- if (kind == "RO4") composite else composite[0, ]
+    if (nrow(rows) == 0L && nrow(comp_rows) == 0L) next
+    src <- if (kind == "COR") "capital" else "revenue"
+    x <- withr_quiet(if (kind == "RO4") sh_ro4_annual(f) else cor_annual_read(f, "all", check_kind = FALSE))
+    yr <- unique(x$year)
+    if (is.na(yr) || (!is.na(modern_start[[src]]) && yr >= modern_start[[src]])) next
+    x <- x[!is.na(x$la_code), ]
+    if (authorities == "housing") x <- x[finance_is_housing(x$la_class), ]
+    found <- FALSE
+    for (i in seq_len(nrow(rows))) {
+      r <- rows[i, ]
+      hit <- finance_match(x, r, kind)
+      if (!any(hit)) next
+      found <- TRUE
+      h <- x[hit, ]
+      desc <- if (kind == "RO4") paste(h$line, h$measure, sep = " / ") else
+        ifelse(!is.na(h$item) & nzchar(h$item), h$item, paste(h$group, h$measure, sep = " / "))
+      parts[[length(parts) + 1L]] <- data.frame(
+        la_code = h$la_code, la_name = h$la_name, la_class = h$la_class, year = h$year,
+        concept = r$concept, value = h$value,
+        source = "annual workbook", source_item = desc, stringsAsFactors = FALSE
+      )
+    }
+    for (i in seq_len(nrow(comp_rows))) {
+      r <- comp_rows[i, ]
+      pats <- finance_component_set(comps, r$components, "annual")
+      if (r$components == "hml") pats <- c(finance_component_set(comps, "ta", "annual"), pats)
+      hit <- x$measure == r$component_measure &
+        Reduce(`|`, lapply(pats, function(p) grepl(p, x$line, ignore.case = TRUE)))
+      if (!any(hit)) next
+      found <- TRUE
+      h <- x[hit, ]
+      total <- rowsum(h$value, h$la_code)
+      n_lines <- length(unique(h$line))
+      parts[[length(parts) + 1L]] <- data.frame(
+        la_code = rownames(total), la_name = h$la_name[match(rownames(total), h$la_code)],
+        la_class = h$la_class[match(rownames(total), h$la_code)],
+        year = yr, concept = r$concept, value = as.numeric(total),
+        source = "annual workbook",
+        source_item = paste0("sum of ", n_lines, " ", r$components, " lines (", r$component_measure, ")"),
+        stringsAsFactors = FALSE
+      )
+    }
+    if (!found) unmatched <- c(unmatched, basename(f))
+  }
+  if (length(unmatched)) {
+    cli::cli_inform(c("i" = "No requested measure was found in {length(unmatched)} workbook{?s}:",
+                      rlang::set_names(unmatched, rep("*", length(unmatched)))))
+  }
+  parts
+}
+
+finance_is_housing <- function(la_class) {
+  toupper(la_class) %in% c("SD", "UA", "MD", "L", "LB")
+}
+
+finance_memo <- new.env(parent = emptyenv())
+
+# The pre-2017 series built from the annual workbooks and shipped with
+# the package (see data-raw/build_finance_history.R).
+finance_history <- function() {
+  if (is.null(finance_memo$history)) {
+    path <- system.file("extdata", "finance_history.csv.gz", package = "socialhousingR")
+    if (!nzchar(path)) {
+      finance_memo$history <- data.frame(la_code = character(), la_name = character(),
+                                         la_class = character(), year = integer(),
+                                         concept = character(), value = numeric(),
+                                         source_item = character(), stringsAsFactors = FALSE)
+    } else {
+      con <- gzfile(path, encoding = "UTF-8")
+      h <- utils::read.csv(con, stringsAsFactors = FALSE, check.names = FALSE)
+      h$year <- as.integer(h$year)
+      finance_memo$history <- h
+    }
+  }
+  finance_memo$history
+}
+
+#' The housing finance measures and how they are matched
+#'
+#' @return A tibble with one row per measure: `measure` (the short name),
+#'   `old_name` (the longer name used in earlier versions), `label`, whose
+#'   housing it describes, its `scope` (social housing or not) with a
+#'   `note`, and the rules that find it in the modern data sets and in
+#'   the older workbooks.
+#' @examples
+#' sh_finance_measures()[, c("measure", "label", "scope")]
+#' @export
+sh_finance_measures <- function() {
+  out <- sh_extdata("finance_concepts.csv")
+  names(out)[names(out) == "concept"] <- "measure"
+  tibble::as_tibble(out)
+}
+
+finance_component_set <- function(comps, set, kind) {
+  comps$pattern[comps$set == set & comps$kind == kind]
+}
+
+finance_files <- function(x) {
+  if (is.null(x)) return(character())
+  if (!is.character(x) || anyNA(x)) {
+    cli::cli_abort("{.arg annual_files} must be paths to workbooks or folders.",
+                   class = "socialhousingR_bad_argument")
+  }
+  named <- x[!dir.exists(x)]
+  out <- unlist(lapply(x, function(p) {
+    if (dir.exists(p)) list.files(p, pattern = "\\.xlsx?$", full.names = TRUE, ignore.case = TRUE) else p
+  }))
+  missing <- out[!file.exists(out)]
+  if (length(missing)) cli::cli_abort("File not found: {.file {missing}}")
+  not_wb <- out[!grepl("\\.xlsx?$", out, ignore.case = TRUE)]
+  if (length(not_wb)) {
+    cli::cli_abort(c(
+      "{.arg annual_files} must be Excel workbooks ({.file .xls} or {.file .xlsx}).",
+      "x" = "Not a workbook: {.file {basename(not_wb)}}."
+    ), class = "socialhousingR_bad_argument")
+  }
+  # Workbooks named one by one should all be usable; a folder may hold
+  # other files, which are passed over quietly.
+  unknown <- named[is.na(vapply(named, finance_kind, character(1)))]
+  if (length(unknown)) {
+    cli::cli_warn(c(
+      "{length(unknown)} workbook{?s} skipped: the file name does not say whether it is a revenue (RO4, RS) or capital (COR) return.",
+      "i" = "{.file {basename(unknown)}}"
+    ))
+  }
+  out
+}
+
+# Is a workbook an RO4 or a COR return? Decided from its name.
+finance_kind <- function(file) {
+  b <- basename(file)
+  if (grepl("RO4", b, ignore.case = TRUE)) return("RO4")
+  if (grepl("(^|[^A-Za-z])RSX([^A-Za-z]|$)", b, ignore.case = TRUE)) return("RSX")
+  if (grepl("(^|[^A-Za-z])RS([^A-Za-z]|$)", b, ignore.case = TRUE)) return("RS")
+  if (grepl("COR|capital", b, ignore.case = TRUE)) return("COR")
+  NA_character_
+}
+
+# The summary forms (RS and RSX) give General Fund housing as one service.
+# They are used for years with no RO4 workbook.
+finance_summary_rules <- function(kind, cw) {
+  rules <- if (kind == "RS") {
+    data.frame(concept = "gf_housing_net", annual_sheet = "^Net current expenditure",
+               annual_group = "", annual_measure = "^Housing services \\(GFRA only\\)$")
+  } else {
+    data.frame(concept = c("gf_housing_net", "gf_housing_gross"),
+               annual_sheet = "", annual_group = "^Housing services \\(GFRA only\\)$",
+               annual_measure = c("^Net Current Expenditure$", "^Total Expenditure$"))
+  }
+  rules$annual_line <- ""
+  rules$modern_item <- ""
+  rules[rules$concept %in% cw$concept, , drop = FALSE]
+}
+
+finance_match <- function(x, r, kind) {
+  na_or <- function(v) is.na(v) || !nzchar(v)
+  if (kind %in% c("RS", "RSX")) {
+    grp <- ifelse(is.na(x$group), "", x$group)
+    hit <- grepl(r$annual_measure, x$measure, ignore.case = TRUE)
+    if (nzchar(r$annual_group)) hit <- hit & grepl(r$annual_group, grp, ignore.case = TRUE)
+    if (nzchar(r$annual_sheet)) hit <- hit & grepl(r$annual_sheet, x$sheet, ignore.case = TRUE)
+    return(hit)
+  }
+  if (kind == "RO4") {
+    if (na_or(r$annual_line)) return(rep(FALSE, nrow(x)))
+    return(grepl(r$annual_line, x$line, ignore.case = TRUE) & x$measure == r$annual_measure)
+  }
+  by_item <- !is.na(x$item) & tolower(x$item) == tolower(r$modern_item)
+  if (any(by_item)) return(by_item)
+  if (na_or(r$annual_measure)) return(rep(FALSE, nrow(x)))
+  grp <- ifelse(is.na(x$group), "", x$group)
+  if (!na_or(r$annual_group)) {
+    return(grepl(r$annual_measure, x$measure, ignore.case = TRUE) &
+             grepl(r$annual_group, grp, ignore.case = TRUE))
+  }
+  # With no service to match, the wanted heading can sit in either of the
+  # two heading rows, depending on the year.
+  grepl(r$annual_measure, x$measure, ignore.case = TRUE) |
+    grepl(r$annual_measure, grp, ignore.case = TRUE)
+}
+
+#' Renamed to `sh_finance_measures()`
+#'
+#' Kept so that earlier code still runs.
+#'
+#' @return See [sh_finance_measures()].
+#' @keywords internal
+#' @export
+sh_finance_concepts <- function() {
+  cli::cli_inform("{.fn sh_finance_concepts} is now {.fn sh_finance_measures}.",
+                  .frequency = "once", .frequency_id = "socialhousingR_finance_concepts")
+  sh_finance_measures()
+}

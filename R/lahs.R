@@ -1,0 +1,348 @@
+#' Local Authority Housing Statistics for England
+#'
+#' Reads the LAHS open data file published by the Ministry of Housing,
+#' Communities and Local Government and returns it as a tidy table with
+#' one row per local authority per financial year.
+#'
+#' LAHS is an annual return. It has no monthly or quarterly figures, so
+#' every row has `frequency = "annual"` and a period running from 1 April
+#' to 31 March. Some LAHS questions are snapshots at 31 March and others
+#' are totals for the year; see [sh_dictionary()].
+#'
+#' @section Whose housing:
+#' LAHS is completed by local authorities, but not every question is about
+#' council-owned homes. Stock, sales and rent questions describe the
+#' authority's own housing; the housing register and affordable housing
+#' supply describe the whole area, including housing association homes.
+#' With `format = "long"` each row has a `landlord` column, taken from a
+#' classification of the publisher's data dictionary; see
+#' [sh_dictionary()] for how each label was reached.
+#'
+#' @section Missing values:
+#' The publisher marks missing cells as `[x]` (not available), `[z]` (not
+#' applicable) and `[s]` (suppressed because of data quality concerns).
+#' These become `NA` in `value` and are kept in `flag` in long format.
+#' Around thirty variables hold text answers, not numbers; they are
+#' returned as character columns.
+#'
+#' @section Boundaries:
+#' With `geography = "as_published"` rows use the authority that made the
+#' return in that year. With `geography = "current"` rows are added
+#' together into the current local authority districts, using the mapping
+#' the publisher supplies in the file. Adding is right for counts and
+#' money. It is wrong for averages, rents, rates and percentages, which
+#' you should recompute from their components. If any merged authority
+#' has a missing value the total is `NA`.
+#'
+#' @param measures What to return: plain names such as `"waiting_list"`
+#'   or `"council_stock"` (see [sh_find()]), or LAHS question codes such
+#'   as `"cc1a"`. `NULL` returns every variable.
+#' @param years Integer vector of financial years by their starting year
+#'   (`2024` for 2024-25). `NULL` returns all years.
+#' @param section Optional LAHS section letters, such as `"a"` or
+#'   `c("a", "c")`. Selects every variable whose code belongs to one of
+#'   them. Section C codes begin `cc`, so `"c"` and `"cc"` both work.
+#'   Ignored when `variables` is given.
+#' @param geography `"as_published"` (default) or `"current"`.
+#' @param format `"wide"` (default) gives one column per variable.
+#'   `"long"` gives one row per variable with `value`, `raw`, `flag` and
+#'   `landlord` columns, and is the only shape that keeps the publisher's
+#'   missing-value markers.
+#' @param drop For `format = "long"` only. `"not_applicable"` (default)
+#'   leaves out rows the publisher marked `[z]`, which is about four
+#'   fifths of the LAHS file. `"none"` keeps every row. `"missing"` leaves
+#'   out every row with no value.
+#' @param file Optional path to a copy of the LAHS open data CSV. When
+#'   `NULL` the file is downloaded and cached.
+#' @param refresh Download a fresh copy even if one is cached.
+#'
+#' @return A tibble. Identifying columns are `nation`, `la_code`,
+#'   `la_name`, `year`, `year_label`, `period_start`, `period_end`,
+#'   `frequency` and `status`.
+#' @examples
+#' \dontrun{
+#' # Everything in section A for 2010-11 onwards, on current boundaries
+#' sh_lahs(section = "a", years = 2010:2024, geography = "current")
+#'
+#' # One variable, keeping missing-value markers
+#' sh_lahs("a1a", format = "long")
+#' }
+#' @export
+sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
+                    geography = c("as_published", "current"),
+                    format = c("wide", "long"),
+                    drop = c("not_applicable", "none", "missing"),
+                    file = NULL, refresh = FALSE) {
+  geography <- arg_match(geography)
+  format <- arg_match(format)
+  drop <- arg_match(drop)
+  measures <- check_names(measures, "measures")
+  section <- check_names(section, "section")
+  years <- check_years(years)
+  check_flag(refresh, "refresh")
+
+  raw <- lahs_read(file, refresh)
+  lay <- lahs_layout(raw$data)
+  dat <- raw$data
+
+  yr <- year_start(dat[[lay$year]])
+  if (!is.null(years)) {
+    check_years_found(years, yr, "LAHS")
+    keep <- yr %in% years
+    yr <- yr[keep]
+  } else {
+    keep <- rep(TRUE, nrow(dat))
+  }
+
+  # Take only the requested columns and rows: the file has 600 variables.
+  vars <- lahs_select(lay$variables, resolve_names(measures, "lahs"), section)
+  # A plain name is kept as asked; a code is returned as the file spells it.
+  asked <- if (is.null(measures)) vars else ifelse(tolower(measures) == tolower(vars), vars, measures)
+  parsed <- lapply(dat[vars], function(x) parse_values(x[keep]))
+  id_col <- function(nm) dat[[nm]][keep]
+
+  ids <- data.frame(
+    la_code = id_col(lay$la_code),
+    la_name = id_col(lay$la_name),
+    year = yr,
+    status = if (is.na(lay$status)) NA_character_ else id_col(lay$status),
+    stringsAsFactors = FALSE
+  )
+
+  if (geography == "current") {
+    if (is.na(lay$current_code)) {
+      cli::cli_abort("This LAHS file has no current-boundary columns, so {.code geography = \"current\"} is not available.")
+    }
+    agg <- lahs_aggregate(ids, parsed, id_col(lay$current_code), id_col(lay$current_name))
+    ids <- agg$ids
+    parsed <- agg$parsed
+    cli::cli_inform(c(
+      "i" = "Values were added together into {lay$vintage} districts.",
+      "!" = "Only counts and money can be added. Recompute averages, rents and rates."
+    ), .frequency = "once", .frequency_id = "socialhousingR_lahs_current")
+  }
+
+  frame <- tibble::tibble(
+    nation = "England",
+    la_code = ids$la_code,
+    la_name = ids$la_name,
+    year = ids$year,
+    year_label = year_label(ids$year),
+    period_start = fy_start(ids$year),
+    period_end = fy_end(ids$year),
+    frequency = "annual",
+    status = ids$status
+  )
+
+  out <- if (format == "wide") {
+    wide <- lapply(parsed, function(p) if (p$numeric) p$value else p$raw)
+    names(wide) <- asked
+    tibble::as_tibble(c(as.list(frame), wide))
+  } else {
+    lahs_long(frame, parsed, drop, measure_names = asked)
+  }
+
+  set_provenance(out, "Local Authority Housing Statistics open data (MHCLG)",
+                 raw$url, raw$retrieved)
+}
+
+#' Local authority codes and the current district each belongs to
+#'
+#' Every English local authority that has made a housing return since
+#' 1978-79, with the current district it now forms part of. The table
+#' ships with the package and was built from the LAHS open data file, in
+#' which the publisher records the April 2024 district for every row.
+#' County councils are not included.
+#'
+#' @param file Optional path to a copy of the LAHS open data CSV, to
+#'   rebuild the lookup from a newer release than the one shipped.
+#' @return A tibble with one row per authority as published: `la_code`,
+#'   `la_name`, `current_code`, `current_name`, `vintage` (the boundary
+#'   year of the current codes, such as `"LAD24"`), and the first and last
+#'   financial year in which the authority appears in LAHS.
+#' @examples
+#' lk <- sh_la_lookup()
+#' lk[lk$la_code != lk$current_code, ]
+#' @export
+sh_la_lookup <- function(file = NULL) {
+  if (is.null(file)) {
+    lk <- tibble::as_tibble(sh_extdata("la_lookup.csv"))
+    lk$first_year <- as.integer(lk$first_year)
+    lk$last_year <- as.integer(lk$last_year)
+    return(tibble::add_column(lk, nation = "England", .before = 1))
+  }
+  raw <- lahs_read(file, FALSE)
+  lay <- lahs_layout(raw$data)
+  if (is.na(lay$current_code)) {
+    cli::cli_abort("This LAHS file has no current-boundary columns.")
+  }
+  dat <- raw$data
+  yr <- year_start(dat[[lay$year]])
+  key <- dat[[lay$la_code]]
+  first <- !duplicated(key)
+  out <- tibble::tibble(
+    nation = "England",
+    la_code = key[first],
+    la_name = dat[[lay$la_name]][first],
+    current_code = dat[[lay$current_code]][first],
+    current_name = dat[[lay$current_name]][first],
+    vintage = lay$vintage,
+    first_year = as.integer(tapply(yr, key, min, na.rm = TRUE)[key[first]]),
+    last_year = as.integer(tapply(yr, key, max, na.rm = TRUE)[key[first]])
+  )
+  out <- out[order(out$la_code), ]
+  set_provenance(out, "Local Authority Housing Statistics open data (MHCLG)",
+                 raw$url, raw$retrieved)
+}
+
+# Internals ----------------------------------------------------------------
+
+lahs_memo <- new.env(parent = emptyenv())
+
+lahs_read <- function(file = NULL, refresh = FALSE) {
+  if (is.null(file)) {
+    got <- sh_fetch("lahs", refresh)
+  } else {
+    check_file(file)
+    got <- list(path = file, url = normalizePath(file),
+                retrieved = as.Date(file.info(file)$mtime))
+  }
+  key <- paste(normalizePath(got$path), file.info(got$path)$mtime, file.info(got$path)$size)
+  if (is.null(lahs_memo[[key]])) {
+    dat <- read_csv_chr(got$path)
+    rm(list = ls(lahs_memo), envir = lahs_memo)
+    lahs_memo[[key]] <- dat
+  }
+  list(data = lahs_memo[[key]], url = got$url, retrieved = got$retrieved)
+}
+
+# Work out which columns identify the row and which are variables. The
+# current-boundary columns are named for their vintage (LAD24CD, LAD24NM)
+# and will change when the publisher updates them.
+lahs_layout <- function(dat) {
+  nm <- names(dat)
+  low <- tolower(nm)
+  pick <- function(x) if (x %in% low) nm[match(x, low)] else NA_character_
+
+  la_code <- pick("local_authority_code")
+  la_name <- pick("local_authority")
+  year <- pick("year")
+  if (anyNA(c(la_code, la_name, year))) {
+    cli::cli_abort(c(
+      "The LAHS file does not have the expected columns.",
+      "i" = "Expected {.val local_authority}, {.val local_authority_code} and {.val Year}.",
+      "i" = "The publisher may have changed the layout. Please report this."
+    ), class = "socialhousingR_layout_error")
+  }
+  cur_code <- nm[grepl("^lad[0-9]{2}cd$", low)][1]
+  cur_name <- nm[grepl("^lad[0-9]{2}nm$", low)][1]
+  id_like <- low %in% c("local_authority", "local_authority_code", "region_name",
+                        "region_code", "metropolitan_county_name",
+                        "metropolitan_county_code", "county_name", "county_code",
+                        "year", "status") | grepl("^lad[0-9]{2}", low)
+  list(
+    la_code = la_code, la_name = la_name, year = year,
+    status = pick("status"),
+    current_code = cur_code, current_name = cur_name,
+    vintage = if (is.na(cur_code)) NA_character_ else toupper(sub("cd$", "", tolower(cur_code))),
+    variables = nm[!id_like]
+  )
+}
+
+lahs_select <- function(available, variables = NULL, section = NULL) {
+  low <- tolower(available)
+  if (!is.null(variables)) {
+    want <- tolower(variables)
+    bad <- variables[!want %in% low]
+    if (length(bad)) {
+      near <- near_matches(tolower(bad), low)
+      cli::cli_abort(c(
+        "Unknown LAHS variable{?s}: {.val {bad}}.",
+        "i" = if (length(near)) "Did you mean {.val {near}}?" else "See {.fn sh_dictionary} for the codes."
+      ))
+    }
+    return(available[match(want, low)])
+  }
+  if (!is.null(section)) {
+    prefix <- sub("[0-9].*$", "", low)
+    keep <- prefix %in% tolower(section) | substr(low, 1, 1) %in% tolower(section)
+    if (!any(keep)) cli::cli_abort("No LAHS variables in section{?s} {.val {section}}.")
+    return(available[keep])
+  }
+  available
+}
+
+# Turn published cell text into numbers, keeping markers such as "[x]"
+# (not available) and "[z]" (not applicable) as flags.
+parse_values <- function(x) {
+  x <- trimws(x)
+  flag <- ifelse(grepl("^\\[.*\\]$", x), x, NA_character_)
+  blank <- is.na(x) | x == ""
+  body <- !blank & is.na(flag)
+  num <- rep(NA_real_, length(x))
+  num[body] <- suppressWarnings(as.numeric(gsub(",", "", x[body], fixed = TRUE)))
+  is_numeric <- !any(is.na(num[body]))
+  list(value = if (is_numeric) num else rep(NA_real_, length(x)),
+       raw = x, flag = flag, numeric = is_numeric)
+}
+
+lahs_aggregate <- function(ids, parsed, cur_code, cur_name) {
+  g <- paste(cur_code, ids$year, sep = "\r")
+  ug <- unique(g)
+  first <- match(ug, g)
+  n <- as.integer(table(factor(g, levels = ug)))
+  status <- vapply(split(ids$status, factor(g, levels = ug)),
+                   function(s) paste(sort(unique(s)), collapse = "; "), character(1))
+  new_ids <- data.frame(la_code = cur_code[first], la_name = cur_name[first],
+                        year = ids$year[first], status = unname(status),
+                        stringsAsFactors = FALSE)
+  new_parsed <- lapply(parsed, function(p) {
+    if (p$numeric) {
+      value <- as.numeric(rowsum(p$value, factor(g, levels = ug), reorder = TRUE))
+    } else {
+      value <- rep(NA_real_, length(ug))
+    }
+    single <- n == 1L
+    raw <- ifelse(single, p$raw[first], NA_character_)
+    flag <- ifelse(single, p$flag[first],
+                   ifelse(is.na(value), "[incomplete]", "[aggregated]"))
+    list(value = value, raw = raw, flag = flag, numeric = p$numeric)
+  })
+  list(ids = new_ids, parsed = new_parsed)
+}
+
+lahs_long <- function(frame, parsed, drop = "not_applicable", landlord = NULL,
+                      measure_names = names(parsed)) {
+  if (is.null(landlord)) {
+    meta <- sh_extdata("lahs_variables.csv")
+    codes <- tolower(names(parsed))
+    landlord <- meta$landlord[match(codes, tolower(meta$code))]
+    landlord[is.na(landlord)] <- "unclassified"
+  }
+
+  # Decide which rows of each variable to keep before stacking, so that a
+  # request for every variable does not build millions of empty rows.
+  keep <- lapply(parsed, function(p) {
+    switch(drop,
+      none = rep(TRUE, length(p$raw)),
+      not_applicable = is.na(p$flag) | p$flag != "[z]",
+      missing = if (p$numeric) !is.na(p$value) else is.na(p$flag) & !is.na(p$raw)
+    )
+  })
+  counts <- vapply(keep, sum, integer(1))
+  rows <- unlist(lapply(keep, which), use.names = FALSE)
+  pick <- function(field) {
+    unlist(Map(function(p, k) p[[field]][k], parsed, keep), use.names = FALSE)
+  }
+  tibble::as_tibble(c(
+    as.list(frame[rows, , drop = FALSE]),
+    list(
+      measure = rep(measure_names, times = counts),
+      code = rep(names(parsed), times = counts),
+      landlord = rep(landlord, times = counts),
+      value = as.numeric(pick("value")),
+      raw = as.character(pick("raw")),
+      flag = as.character(pick("flag"))
+    )
+  ))
+}

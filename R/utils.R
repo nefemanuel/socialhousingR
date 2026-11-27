@@ -1,0 +1,158 @@
+# Internal helpers ---------------------------------------------------------
+
+sh_extdata <- function(name) {
+  path <- system.file("extdata", name, package = "socialhousingR")
+  utils::read.csv(path, colClasses = "character", na.strings = "",
+                  encoding = "UTF-8", check.names = FALSE)
+}
+
+# "1999-00" -> 1999L
+year_start <- function(label) {
+  out <- suppressWarnings(as.integer(substr(trimws(label), 1, 4)))
+  out
+}
+
+# 1999L -> "1999-00"
+year_label <- function(year) {
+  ifelse(is.na(year), NA_character_,
+         sprintf("%d-%02d", as.integer(year), (as.integer(year) + 1L) %% 100L))
+}
+
+# Financial year start and end dates (1 April to 31 March)
+fy_start <- function(year) as.Date(ifelse(is.na(year), NA, sprintf("%d-04-01", year)))
+fy_end <- function(year) as.Date(ifelse(is.na(year), NA, sprintf("%d-03-31", year + 1L)))
+
+# Suggest close matches for a mistyped name
+near_matches <- function(x, choices, n = 3) {
+  hits <- unique(unlist(lapply(x, function(v) {
+    agrep(v, choices, max.distance = 0.25, value = TRUE, ignore.case = TRUE)
+  })))
+  utils::head(hits, n)
+}
+
+set_provenance <- function(x, source, url, retrieved) {
+  attr(x, "sh_source") <- list(
+    source = source,
+    url = url,
+    retrieved = retrieved,
+    package_version = as.character(utils::packageVersion("socialhousingR"))
+  )
+  x
+}
+
+# Read a CSV as text columns. data.table's reader is several times faster
+# on the large open data files and is used when it is installed.
+read_csv_chr <- function(path) {
+  if (requireNamespace("data.table", quietly = TRUE)) {
+    out <- tryCatch(
+      data.table::fread(path, colClasses = "character", na.strings = NULL,
+                        header = TRUE, data.table = FALSE, encoding = "UTF-8",
+                        strip.white = TRUE, check.names = FALSE,
+                        showProgress = FALSE, keepLeadingZeros = TRUE),
+      error = function(e) NULL
+    )
+    if (!is.null(out)) return(out)
+  }
+  tryCatch(
+    utils::read.csv(path, colClasses = "character", check.names = FALSE,
+                    na.strings = character(), fileEncoding = "UTF-8-BOM",
+                    strip.white = TRUE),
+    error = function(e) unreadable(path, "a CSV file", e)
+  )
+}
+
+# Argument checks ----------------------------------------------------------
+
+unreadable <- function(file, what, e, call = rlang::caller_env()) {
+  cli::cli_abort(c(
+    "Could not read {.file {basename(file)}} as {what}.",
+    "x" = conditionMessage(e)
+  ), class = "socialhousingR_unreadable_file", call = call)
+}
+
+# Run a reader; turn a low-level failure into a clear message.
+read_guard <- function(expr, file, what, call = rlang::caller_env()) {
+  tryCatch(expr, error = function(e) {
+    if (inherits(e, "rlang_error")) rlang::cnd_signal(e)
+    unreadable(file, what, e, call)
+  })
+}
+
+check_file <- function(file, arg = "file", call = rlang::caller_env()) {
+  if (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
+    cli::cli_abort("{.arg {arg}} must be the path to one file.", call = call,
+                   class = "socialhousingR_bad_argument")
+  }
+  if (dir.exists(file)) {
+    cli::cli_abort("{.file {file}} is a folder, not a file.", call = call,
+                   class = "socialhousingR_bad_argument")
+  }
+  if (!file.exists(file)) cli::cli_abort("File not found: {.file {file}}", call = call)
+  if (isTRUE(file.size(file) == 0)) {
+    cli::cli_abort("{.file {basename(file)}} is empty.", call = call,
+                   class = "socialhousingR_unreadable_file")
+  }
+  invisible(file)
+}
+
+check_flag <- function(x, arg, call = rlang::caller_env()) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.", call = call,
+                   class = "socialhousingR_bad_argument")
+  }
+  invisible(x)
+}
+
+# Names of measures: a character vector with no missing values, or NULL.
+check_names <- function(x, arg, call = rlang::caller_env()) {
+  if (is.null(x)) return(NULL)
+  if (is.factor(x)) x <- as.character(x)
+  if (!is.character(x) || anyNA(x)) {
+    cli::cli_abort("{.arg {arg}} must be a character vector of names, with no missing values.",
+                   call = call, class = "socialhousingR_bad_argument")
+  }
+  x
+}
+
+# Financial years by starting year. Accepts 2015, "2015" or "2015-16".
+check_years <- function(years, arg = "years", call = rlang::caller_env()) {
+  if (is.null(years)) return(NULL)
+  bad <- function() {
+    cli::cli_abort(c(
+      "{.arg {arg}} must give financial years by their starting year.",
+      "i" = "For example {.code 2015:2020}, or {.val 2015-16}."
+    ), call = call, class = "socialhousingR_bad_argument")
+  }
+  if (is.factor(years)) years <- as.character(years)
+  if (!length(years) || anyNA(years)) bad()
+  if (is.character(years)) {
+    if (!all(grepl("^\\s*\\d{4}(\\s*[-/]\\s*\\d{2,4})?\\s*$", years))) bad()
+    out <- as.integer(substr(trimws(years), 1, 4))
+  } else if (is.numeric(years)) {
+    if (any(years != floor(years)) || any(years < 1000 | years > 9999)) bad()
+    out <- as.integer(years)
+  } else {
+    bad()
+  }
+  unique(out)
+}
+
+# Stop when a years filter leaves nothing.
+check_years_found <- function(years, available, label, call = rlang::caller_env()) {
+  if (is.null(years) || any(available %in% years)) return(invisible())
+  rng <- range(available, na.rm = TRUE)
+  cli::cli_abort(c(
+    "No {label} data for the requested {.arg years}.",
+    "i" = "The file covers {year_label(rng[1])} to {year_label(rng[2])}."
+  ), call = call, class = "socialhousingR_no_data")
+}
+
+# Swap plain-English names for the publisher's codes. Names that are not
+# aliases are passed through unchanged.
+resolve_names <- function(x, source) {
+  if (is.null(x)) return(NULL)
+  al <- sh_extdata("aliases.csv")
+  al <- al[al$source == source, , drop = FALSE]
+  m <- match(tolower(x), tolower(al$name))
+  ifelse(is.na(m), x, al$code[m])
+}
