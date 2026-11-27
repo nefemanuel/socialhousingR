@@ -20,11 +20,13 @@ sh_housing_finance(
 \item{measures}{Names of the measures wanted, such as \code{"ta_gross"} or
 \code{"hra_repairs"}. \code{NULL} returns all.}
 
-\item{annual_files}{Paths to annual RO4, COR, RS and RSX workbooks, or a
-folder that contains them. The workbook's form is taken from its file
-name, so keep \code{RO4}, \code{COR}, \code{RS} or \code{RSX} in the name. Not normally
-needed: with \code{NULL} the earlier years come from a series built from
-those workbooks and shipped with the package.}
+\item{annual_files}{Not normally needed: with \code{NULL} the earlier years
+come from a series that was read from the annual workbooks and is
+shipped with the package. Use \code{"download"} to fetch every workbook
+listed by \code{\link[=sh_finance_workbooks]{sh_finance_workbooks()}} and rebuild the earlier years from
+them. Or give paths to your own copies of the annual RO4, COR, RS and
+RSX workbooks, or a folder that contains them; the form is taken
+from the file name, so keep \code{RO4}, \code{COR}, \code{RS} or \code{RSX} in it.}
 
 \item{years}{Financial years by starting year. \code{NULL} returns all.}
 
@@ -47,8 +49,11 @@ the files you pass.}
 \value{
 A tibble with one row per authority, year and measure:
 the standard identifying columns, then \code{measure}, \code{label},
-\code{landlord}, \code{scope}, \code{value}, \code{source} (\code{"multi-year"} or \code{"annual workbook"})
-and \code{source_item}.
+\code{landlord}, \code{scope}, \code{value}, and three columns saying where the
+figure came from: \code{source} (\code{"multi-year"} or \code{"annual workbook"}),
+\code{source_item} (the line or column it was read from) and \code{source_file}
+(the published file). For annual workbooks, \code{\link[=sh_finance_workbooks]{sh_finance_workbooks()}}
+gives the link and GOV.UK page of each \code{source_file}.
 }
 \description{
 Returns a small set of headline housing finance measures under stable
