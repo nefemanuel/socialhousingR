@@ -37,11 +37,13 @@
 #'
 #' @param measures Names of the measures wanted, such as `"ta_gross"` or
 #'   `"hra_repairs"`. `NULL` returns all.
-#' @param annual_files Paths to annual RO4, COR, RS and RSX workbooks, or a
-#'   folder that contains them. The workbook's form is taken from its file
-#'   name, so keep `RO4`, `COR`, `RS` or `RSX` in the name. Not normally
-#'   needed: with `NULL` the earlier years come from a series built from
-#'   those workbooks and shipped with the package.
+#' @param annual_files Not normally needed: with `NULL` the earlier years
+#'   come from a series that was read from the annual workbooks and is
+#'   shipped with the package. Use `"download"` to fetch every workbook
+#'   listed by [sh_finance_workbooks()] and rebuild the earlier years from
+#'   them. Or give paths to your own copies of the annual RO4, COR, RS and
+#'   RSX workbooks, or a folder that contains them; the form is taken
+#'   from the file name, so keep `RO4`, `COR`, `RS` or `RSX` in it.
 #' @param authorities `"housing"` (default) keeps unitary authorities,
 #'   districts, metropolitan districts and London boroughs. `"all"` adds
 #'   county councils and other bodies, which also spend on housing
@@ -56,8 +58,11 @@
 #'   the files you pass.
 #' @return A tibble with one row per authority, year and measure:
 #'   the standard identifying columns, then `measure`, `label`,
-#'   `landlord`, `scope`, `value`, `source` (`"multi-year"` or `"annual workbook"`)
-#'   and `source_item`.
+#'   `landlord`, `scope`, `value`, and three columns saying where the
+#'   figure came from: `source` (`"multi-year"` or `"annual workbook"`),
+#'   `source_item` (the line or column it was read from) and `source_file`
+#'   (the published file). For annual workbooks, [sh_finance_workbooks()]
+#'   gives the link and GOV.UK page of each `source_file`.
 #' @examples
 #' sh_finance_measures()
 #' \dontrun{
@@ -104,13 +109,16 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
 
   # Modern data sets -------------------------------------------------------
   modern_start <- c(revenue = NA_integer_, capital = NA_integer_)
+  modern_file <- c(revenue = NA_character_, capital = NA_character_)
   for (src in c("revenue", "capital")) {
     rows <- cw[cw$modern_source == src, , drop = FALSE]
     if (nrow(rows) == 0L) next
     fn <- if (src == "revenue") sh_revenue else sh_capital
     file <- if (src == "revenue") revenue_file else capital_file
     spec <- if (src == "revenue") revenue_spec() else capital_spec()
-    have <- names(outturn_read(spec$id, file, refresh)$data)
+    got <- outturn_read(spec$id, file, refresh)
+    have <- names(got$data)
+    modern_file[[src]] <- finance_file_name(got$url, file)
     rows <- rows[tolower(rows$modern_item) %in% tolower(have), , drop = FALSE]
     if (nrow(rows) == 0L) next
     x <- withr_quiet(fn(rows$modern_item, file = file, refresh = refresh,
@@ -120,12 +128,15 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     parts[[length(parts) + 1L]] <- data.frame(
       la_code = x$la_code, la_name = x$la_name, year = x$year,
       concept = rows$concept[m], value = x$value,
-      source = "multi-year", source_item = x$code, stringsAsFactors = FALSE
+      source = "multi-year", source_item = x$code, source_file = modern_file[[src]],
+      stringsAsFactors = FALSE
     )
   }
 
   if (nrow(composite)) {
-    have <- names(outturn_read("revenue", revenue_file, refresh)$data)
+    got <- outturn_read("revenue", revenue_file, refresh)
+    have <- names(got$data)
+    modern_file[["revenue"]] <- finance_file_name(got$url, revenue_file)
     for (i in seq_len(nrow(composite))) {
       r <- composite[i, ]
       stems <- finance_component_set(comps, r$components, "modern")
@@ -146,7 +157,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
         la_code = x$la_code, la_name = x$la_name, year = x$year,
         concept = r$concept, value = total, source = "multi-year",
         source_item = paste0("sum of ", r$components, " lines (", r$component_measure, ")"),
-        stringsAsFactors = FALSE
+        source_file = modern_file[["revenue"]], stringsAsFactors = FALSE
       )
     }
   }
@@ -154,6 +165,10 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   # Earlier years -----------------------------------------------------------
   # Taken from the series shipped with the package, or rebuilt from annual
   # workbooks when the caller supplies them.
+  if (identical(annual_files, "download")) {
+    annual_files <- sh_finance_workbooks(download = TRUE, refresh = refresh)$path
+    annual_files <- annual_files[!is.na(annual_files)]
+  }
   files <- finance_files(annual_files)
   if (length(files)) {
     parts <- c(parts, finance_annual_parts(files, cw, composite, comps, modern_start, authorities))
@@ -168,12 +183,15 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
       parts[[length(parts) + 1L]] <- data.frame(
         la_code = hist$la_code, la_name = hist$la_name, year = hist$year,
         concept = hist$concept, value = hist$value,
-        source = "annual workbook", source_item = hist$source_item, stringsAsFactors = FALSE
+        source = "annual workbook", source_item = hist$source_item,
+        source_file = hist$source_file, stringsAsFactors = FALSE
       )
     }
   }
   if (length(parts) == 0L) cli::cli_abort("No data found for the requested measures.")
-  parts <- lapply(parts, function(p) p[c("la_code", "la_name", "year", "concept", "value", "source", "source_item")])
+  parts <- lapply(parts, function(p) {
+    p[c("la_code", "la_name", "year", "concept", "value", "source", "source_item", "source_file")]
+  })
   out <- do.call(rbind, parts)
   out <- out[!is.na(out$value), , drop = FALSE]
   if (!is.null(years)) {
@@ -203,7 +221,8 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
       concept = out$concept[first],
       value = as.numeric(rowsum(out$value, factor(g, levels = g[first]))),
       source = out$source[first],
-      source_item = out$source_item[first], stringsAsFactors = FALSE
+      source_item = out$source_item[first],
+      source_file = out$source_file[first], stringsAsFactors = FALSE
     )
   }
 
@@ -225,10 +244,16 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     scope = cw$scope[k],
     value = out$value,
     source = out$source,
-    source_item = out$source_item
+    source_item = out$source_item,
+    source_file = out$source_file
   )
   attr(res, "sh_unit") <- "GBP thousands, cash terms"
-  res
+  set_provenance(
+    res,
+    "Revenue outturn (RO4, RS) and capital outturn (COR) returns (MHCLG)",
+    "https://www.gov.uk/government/collections/local-authority-revenue-expenditure-and-financing",
+    Sys.Date()
+  )
 }
 
 # Read annual workbooks and pull out the requested measures. Returns a
@@ -263,7 +288,8 @@ finance_annual_parts <- function(files, cw, composite, comps, modern_start, auth
       parts[[length(parts) + 1L]] <- data.frame(
         la_code = h$la_code, la_name = h$la_name, la_class = h$la_class, year = h$year,
         concept = r$concept, value = h$value,
-        source = "annual workbook", source_item = desc, stringsAsFactors = FALSE
+        source = "annual workbook", source_item = desc, source_file = basename(f),
+        stringsAsFactors = FALSE
       )
     }
     for (i in seq_len(nrow(comp_rows))) {
@@ -283,7 +309,7 @@ finance_annual_parts <- function(files, cw, composite, comps, modern_start, auth
         year = yr, concept = r$concept, value = as.numeric(total),
         source = "annual workbook",
         source_item = paste0("sum of ", n_lines, " ", r$components, " lines (", r$component_measure, ")"),
-        stringsAsFactors = FALSE
+        source_file = basename(f), stringsAsFactors = FALSE
       )
     }
     if (!found) unmatched <- c(unmatched, basename(f))
@@ -310,11 +336,13 @@ finance_history <- function() {
       finance_memo$history <- data.frame(la_code = character(), la_name = character(),
                                          la_class = character(), year = integer(),
                                          concept = character(), value = numeric(),
-                                         source_item = character(), stringsAsFactors = FALSE)
+                                         source_item = character(),
+                                         source_file = character(), stringsAsFactors = FALSE)
     } else {
       con <- gzfile(path, encoding = "UTF-8")
       h <- utils::read.csv(con, stringsAsFactors = FALSE, check.names = FALSE)
       h$year <- as.integer(h$year)
+      if (is.null(h$source_file)) h$source_file <- NA_character_
       finance_memo$history <- h
     }
   }
@@ -436,4 +464,106 @@ sh_finance_concepts <- function() {
   cli::cli_inform("{.fn sh_finance_concepts} is now {.fn sh_finance_measures}.",
                   .frequency = "once", .frequency_id = "socialhousingR_finance_concepts")
   sh_finance_measures()
+}
+
+# The published name of a modern data file: from its link, or the name of
+# the local copy the caller passed.
+finance_file_name <- function(url, file) {
+  if (!is.null(file)) return(basename(file))
+  if (is.null(url) || is.na(url)) return(NA_character_)
+  utils::URLdecode(basename(url))
+}
+
+#' Annual finance workbooks and where they come from
+#'
+#' Lists the yearly revenue and capital outturn workbooks behind the years
+#' of [sh_housing_finance()] that come before the multi-year data sets:
+#' each workbook's form and year, the link it was downloaded from and the
+#' GOV.UK page that publishes it. With `download = TRUE` the workbooks are
+#' fetched and kept in the cache.
+#'
+#' @param download Download the workbooks. They total about 60 MB.
+#' @param refresh Download again even if cached copies exist.
+#'
+#' @details
+#' You do not need these files to use [sh_housing_finance()]: the headline
+#' measures for the earlier years were read from them once and are shipped
+#' with the package. Each row of that series names its workbook in the
+#' `source_file` column, which matches `file` here.
+#'
+#' Download them to read a line that is not one of the headline measures,
+#' with [sh_ro4_annual()] and [sh_cor_annual()], or to rebuild the series
+#' yourself with `sh_housing_finance(annual_files = "download")`.
+#'
+#' Capital outturn for 2000-01 to 2006-07 is published as one zip file,
+#' named in `archive`. Links were read from GOV.UK in November 2026.
+#'
+#' @return A tibble with `file`, `form`, `year`, `year_label`, `url`,
+#'   `page`, `archive`, `in_series` and `path`. `in_series` says whether
+#'   the shipped series takes any figure from the workbook. `path` is `NA`
+#'   for workbooks that are not in the cache.
+#' @export
+#' @examples
+#' sh_finance_workbooks()
+#' \dontrun{
+#' books <- sh_finance_workbooks(download = TRUE)
+#' sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2009])
+#' }
+sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
+  check_flag(download, "download")
+  check_flag(refresh, "refresh")
+  reg <- sh_extdata("finance_workbooks.csv")
+  reg$year <- as.integer(reg$year)
+  reg$archive[!nzchar(reg$archive)] <- NA_character_
+  dir <- file.path(sh_cache_dir(), "finance_workbooks")
+  dest <- file.path(dir, reg$file)
+
+  if (download) {
+    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+    todo <- which(refresh | !file.exists(dest))
+    failed <- character()
+    if (length(todo)) {
+      cli::cli_inform("Downloading {length(todo)} annual workbook{?s} from GOV.UK.")
+    }
+    # Fetch each link once: the zip holds fourteen workbooks.
+    for (u in unique(reg$url[todo])) {
+      rows <- todo[reg$url[todo] == u]
+      zipped <- !is.na(reg$archive[rows[1]])
+      target <- if (zipped) file.path(dir, reg$archive[rows[1]]) else dest[rows[1]]
+      ok <- tryCatch({
+        httr2::req_perform(
+          httr2::req_retry(httr2::req_user_agent(httr2::request(u), sh_user_agent()),
+                           max_tries = 3),
+          path = target
+        )
+        TRUE
+      }, error = function(e) FALSE)
+      if (ok && zipped) {
+        members <- tryCatch(utils::unzip(target, list = TRUE)$Name, error = function(e) character())
+        for (r in rows) {
+          m <- members[basename(members) == reg$file[r]]
+          if (length(m)) {
+            utils::unzip(target, files = m[1], exdir = dir, junkpaths = TRUE)
+          }
+        }
+      }
+      failed <- c(failed, reg$file[rows][!file.exists(dest[rows]) | file.size(dest[rows]) < 1000])
+    }
+    if (length(failed)) {
+      unlink(file.path(dir, failed))
+      cli::cli_warn(c(
+        "{length(failed)} workbook{?s} could not be downloaded.",
+        "i" = "{.file {utils::head(failed, 5)}}",
+        "i" = "The {.field page} column gives the GOV.UK page for each."
+      ), class = "socialhousingR_network_error")
+    }
+  }
+
+  have <- file.exists(dest)
+  tibble::tibble(
+    file = reg$file, form = reg$form, year = reg$year, year_label = year_label(reg$year),
+    url = reg$url, page = reg$page, archive = reg$archive,
+    in_series = reg$file %in% unique(finance_history()$source_file),
+    path = ifelse(have, dest, NA_character_)
+  )
 }
