@@ -25,6 +25,10 @@ reporting period and a column saying whose housing a figure describes.
 
 Shortcuts by topic: `sh_stock()`, `sh_rents()` and `sh_waiting_lists()`.
 
+Nothing needs downloading by hand. The first time a function is called it
+finds the current file on GOV.UK, downloads it and keeps a copy on your
+computer; later calls read the copy. `refresh = TRUE` fetches it again.
+
 Helpers: `sh_find()` searches every source for a measure, `sh_deflate()`
 puts money in real terms with the HM Treasury GDP deflator,
 `sh_per_person()` divides by a population you supply, `sh_compare()` lays
@@ -62,6 +66,32 @@ sh_live_table(691, years = 2012:2015)
 # The same figures on today's local authority boundaries
 sh_stock(geography = "current")
 ```
+
+### Plots and maps
+
+`sh_plot()` and `sh_map()` return ordinary `ggplot` objects, so anything
+from ggplot2 can be added to them. Both take `la` and `region`.
+
+```r
+library(ggplot2)
+
+# Right to Buy sales in two boroughs, 2000-01 to 2010-11
+sales <- sh_sales("local_authority", "sale")
+rtb <- subset(sales, disposal_scheme == "Right to Buy")
+sh_plot(rtb, la = c("Hackney", "Islington"), years = 2000:2010) +
+  labs(title = "Right to Buy sales", y = "Homes sold")
+
+# Council homes across the South East
+stock <- sh_stock("local_authority", geography = "current")
+sh_map(stock, year = 2023, region = "South East")
+
+# Your own shapes instead of the downloaded ones
+sh_map(stock, year = 2023, boundaries = "my_boundaries.shp")
+```
+
+`sh_areas()` does the same filtering on its own, and `sh_regions()` lists
+the regions. Maps need the sf package and plots need ggplot2. Boundaries
+come from the Office for National Statistics and are downloaded once.
 
 Every reader takes `file =` so that it can be run on a copy you have
 already downloaded.

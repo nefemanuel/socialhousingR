@@ -34,7 +34,9 @@ Imports:
     utils
 Suggests:
     data.table,
+    ggplot2,
     readxl,
+    sf,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3

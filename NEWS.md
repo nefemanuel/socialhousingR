@@ -67,3 +67,10 @@
   has already been deflated. `sh_per_person()` refuses a population of zero.
 * Files that cannot be read now give one clear error of class
   `socialhousingR_unreadable_file`.
+* `sh_plot()` draws a measure over time for chosen authorities and
+  `sh_map()` maps it for one year. Both return `ggplot` objects.
+* `sh_areas()` filters any table by local authority or region, and
+  `sh_regions()` lists the regions. `sh_la_lookup()` gains `region_code`
+  and `region_name`.
+* `sh_boundaries()` downloads local authority and region boundaries from
+  the Office for National Statistics.
