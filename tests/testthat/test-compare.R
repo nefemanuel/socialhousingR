@@ -1,7 +1,7 @@
 fx <- test_path("fixtures", "sample_lahs.csv")
 
 test_that("a wide table is compared by column", {
-  x <- sh_lahs(file = fx)
+  x <- sh_lahs(names = "code", file = fx)
   cmp <- sh_compare(x, c("Adur", "Carlisle"), "a1a")
   expect_named(cmp, c("year", "year_label", "Adur", "Carlisle", "difference", "ratio"))
   expect_equal(cmp$year, c(1999L, 2021L, 2022L))
@@ -14,7 +14,7 @@ test_that("a wide table is compared by column", {
 })
 
 test_that("authorities are matched by code, part of a name, and years", {
-  x <- sh_lahs(file = fx)
+  x <- sh_lahs(names = "code", file = fx)
   cmp <- sh_compare(x, c("E07000223", "copel", "Allerdale"), "c1a", years = 2022)
   expect_named(cmp, c("year", "year_label", "Adur", "Copeland", "Allerdale"))
   expect_equal(nrow(cmp), 1)
@@ -24,7 +24,7 @@ test_that("authorities are matched by code, part of a name, and years", {
 })
 
 test_that("a long table is compared by measure", {
-  x <- sh_lahs(file = fx, format = "long", drop = "none")
+  x <- sh_lahs(names = "code", file = fx, format = "long", drop = "none")
   cmp <- sh_compare(x, c("Adur", "Carlisle"), "a1a")
   expect_equal(cmp$Adur, c(3000, 2500, 2490))
   expect_error(sh_compare(x, c("Adur", "Carlisle")), "several measures")

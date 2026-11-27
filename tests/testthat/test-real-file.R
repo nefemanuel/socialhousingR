@@ -29,7 +29,7 @@ test_that("merging boundaries preserves totals on the real file", {
   cur <- sh_lahs(section = c("a", "cc"), file = f, geography = "current")
   expect_equal(length(unique(cur$la_code[cur$year == max(cur$year)])),
                length(unique(pub$la_code[pub$year == max(pub$year)])))
-  for (v in c("a1a", "cc1a")) {
+  for (v in c("council_stock", "waiting_list")) {
     a <- tapply(pub[[v]], pub$year, sum)
     b <- tapply(cur[[v]], cur$year, sum)
     ok <- !is.na(a) & !is.na(b)

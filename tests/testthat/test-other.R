@@ -59,7 +59,7 @@ test_that("year helpers round-trip", {
 
 test_that("citation names the file used", {
   withr::local_options(rlib_message_verbosity = "quiet")
-  x <- sh_lahs(file = test_path("fixtures", "sample_lahs.csv"))
+  x <- sh_lahs(names = "code", file = test_path("fixtures", "sample_lahs.csv"))
   expect_match(suppressMessages(sh_cite(x))[1], "Local Authority Housing Statistics")
   expect_match(suppressMessages(sh_cite())[1], "Open Government Licence")
 })

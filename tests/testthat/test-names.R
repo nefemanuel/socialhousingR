@@ -91,3 +91,69 @@ test_that("topic functions and per-person figures work", {
   real <- sh_deflate(spend[1, ], base_year = 2015)
   expect_equal(sh_per_person(real, pop, value = "value_real")$per_person, 5)
 })
+
+test_that("every variable has one plain name that leads back to its code", {
+  al <- sh_extdata("aliases.csv")
+  m <- sh_extdata("measures.csv")
+  for (src in c("lahs", "revenue", "capital")) {
+    a <- al[al$source == src, ]
+    expect_false(anyDuplicated(tolower(a$name)) > 0, label = paste(src, "names are unique"))
+    codes <- unique(m$code[m$source == src & nzchar(m$code)])
+    expect_true(all(tolower(codes) %in% tolower(a$code)), label = paste(src, "codes all named"))
+    expect_equal(tolower(resolve_names(plain_names(codes, src), src)), tolower(codes))
+  }
+  expect_true(all(grepl("^[a-z0-9_]+$", al$name)))
+})
+
+test_that("asking for everything gives plain names, and names = 'code' gives codes", {
+  f <- fx("sample_lahs.csv")
+  plain <- sh_lahs(file = f)
+  expect_true(all(c("council_stock", "council_stock_31_march") %in% names(plain)))
+  expect_false("a1a" %in% names(plain))
+  code <- sh_lahs(names = "code", file = f)
+  expect_true(all(c("a1a", "a2ia") %in% names(code)))
+  expect_equal(unname(as.list(plain)), unname(as.list(code)), ignore_attr = TRUE)
+  expect_equal(names(sh_lahs("a1a", file = f))[10], "a1a")
+  expect_equal(names(sh_lahs("a1a", names = "plain", file = f))[10], "council_stock")
+  expect_equal(names(sh_lahs("council_stock", names = "code", file = f))[10], "a1a")
+  long <- sh_lahs(section = "a", format = "long", drop = "none", file = f)
+  expect_true("council_stock" %in% long$measure)
+  expect_true("a1a" %in% long$code)
+  rev <- sh_revenue(file = fx("sample_revenue.csv"))
+  expect_true("hra_repairs" %in% names(rev))
+})
+
+test_that("sh_notes gives the meaning of each measure with its code in brackets", {
+  x <- sh_lahs(c("council_stock", "a2ia"), file = fx("sample_lahs.csv"))
+  n <- sh_notes(x)
+  expect_equal(n$name, c("council_stock", "a2ia"))
+  expect_equal(n$code, c("a1a", "a2ia"))
+  expect_match(n$note[1], "^Local authority owned dwellings.*\\(a1a\\)$")
+  expect_match(n$note[2], "\\(a2ia\\)$")
+  expect_equal(nrow(sh_notes(x[c("la_code", "la_name", "year", "council_stock")])), 1)
+  fin <- sh_housing_finance("hra_repairs", revenue_file = fx("sample_revenue.csv"),
+                            capital_file = fx("sample_capital.csv"))
+  expect_match(sh_notes(fin)$note, "repairs")
+  expect_error(sh_notes(data.frame(a = 1)), class = "socialhousingR_bad_argument")
+})
+
+test_that("tables, comparisons and plots say where they came from", {
+  x <- sh_lahs(c("council_stock", "a2ia"), file = fx("sample_lahs.csv"))
+  expect_s3_class(x, "sh_tbl")
+  expect_equal(source_line(x), "LAHS (a1a, a2ia)")
+  expect_equal(unname(pillar::tbl_sum(x)["Source"]), "LAHS (a1a, a2ia)")
+  expect_true(any(grepl("Source: +LAHS \\(a1a, a2ia\\)", format(x))))
+  la <- unique(x$la_name)[1:2]
+  expect_message(sh_compare(x, la, "council_stock"), "Source: LAHS \\(a1a\\)")
+  expect_message(sh_compare(x, la, "a1a"), "Source: LAHS \\(a1a\\)")
+  lt <- sh_live_table(115, file = fx("sample_live_table_115.ods"))
+  expect_equal(source_line(lt), "Live Table 115")
+  skip_if_not_installed("ggplot2")
+  expect_message(p <- sh_plot(x, la = la, measure = "council_stock"), "Source: LAHS \\(a1a\\)")
+  expect_equal(p$labels$y, "Council stock")
+  expect_match(p$labels$caption, "\\(a1a\\)")
+  expect_match(p$labels$caption, "Source: LAHS \\(a1a\\)")
+  expect_message(sh_plot(lt, la = unique(lt$la_name)[1]), "Source: Live Table 115")
+  everything <- sh_lahs(file = fx("sample_lahs.csv"))
+  expect_match(source_line(everything), "^LAHS \\(.* more\\)$|^LAHS \\(")
+})

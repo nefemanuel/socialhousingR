@@ -1,7 +1,7 @@
 cp <- test_path("fixtures", "sample_capital.csv")
 
 test_that("capital returns housing items for housing authorities", {
-  x <- sh_capital(file = cp)
+  x <- sh_capital(names = "code", file = cp)
   expect_equal(nrow(x), 6)
   expect_equal(names(x)[12:15], c("EandR1_houshratot_exptot", "EandR1_housgfcftot_exptot",
                                   "FIN1_finfundmrr_amthra", "MRR_mrrend_amt"))
@@ -12,10 +12,10 @@ test_that("capital returns housing items for housing authorities", {
 })
 
 test_that("items, form, totals and authorities select as documented", {
-  expect_true("EandR1_eduerlprm_explndbld" %in% names(sh_capital(file = cp, items = "all")))
-  expect_equal(names(sh_capital(file = cp, form = "MRR"))[12], "MRR_mrrend_amt")
-  expect_equal(nrow(sh_capital(file = cp, authorities = "all")), 7)
-  tot <- sh_capital(file = cp, totals = TRUE)
+  expect_true("EandR1_eduerlprm_explndbld" %in% names(sh_capital(names = "code", file = cp, items = "all")))
+  expect_equal(names(sh_capital(names = "code", file = cp, form = "MRR"))[12], "MRR_mrrend_amt")
+  expect_equal(nrow(sh_capital(names = "code", file = cp, authorities = "all")), 7)
+  tot <- sh_capital(names = "code", file = cp, totals = TRUE)
   expect_equal(sum(tot$status == "total"), 2)
   expect_error(sh_capital("EandR1_houshratot", file = cp), "Did you mean")
   expect_error(sh_capital(years = 1999, file = cp), "covers 2022-23 to 2023-24")
@@ -23,7 +23,7 @@ test_that("items, form, totals and authorities select as documented", {
 
 test_that("capital long format labels landlord and merges boundaries", {
   withr::local_options(rlib_message_verbosity = "quiet")
-  l <- sh_capital(file = cp, format = "long", drop = "none")
+  l <- sh_capital(names = "code", file = cp, format = "long", drop = "none")
   lab <- tapply(l$landlord, l$code, unique)
   expect_equal(as.vector(lab[c("EandR1_houshratot_exptot", "EandR1_housgfcftot_exptot",
                             "FIN1_finfundmrr_amthra", "MRR_mrrend_amt")]),

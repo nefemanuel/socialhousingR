@@ -1,7 +1,7 @@
 fx <- test_path("fixtures", "sample_lahs.csv")
 
 test_that("wide output has the standard frame and numeric values", {
-  x <- sh_lahs(file = fx)
+  x <- sh_lahs(names = "code", file = fx)
   expect_s3_class(x, "tbl_df")
   expect_equal(nrow(x), 9)
   expect_named(x, c("nation", "la_code", "la_name", "year", "year_label",
@@ -15,7 +15,7 @@ test_that("wide output has the standard frame and numeric values", {
 })
 
 test_that("years are parsed into start year, label and period dates", {
-  x <- sh_lahs(file = fx)
+  x <- sh_lahs(names = "code", file = fx)
   expect_equal(x$year[1], 1999L)
   expect_equal(x$year_label[1], "1999-00")
   expect_equal(x$period_start[1], as.Date("1999-04-01"))
@@ -26,13 +26,13 @@ test_that("filters on years, variables and section work", {
   x <- sh_lahs(measures = c("C1A", "a1a"), years = 2022, file = fx)
   expect_equal(nrow(x), 4)
   expect_equal(names(x)[10:11], c("c1a", "a1a"))
-  s <- sh_lahs(section = "a", file = fx)
+  s <- sh_lahs(section = "a", names = "code", file = fx)
   expect_true(all(c("a1a", "a2ia") %in% names(s)))
   expect_false("c1a" %in% names(s))
-  expect_true("c1a" %in% names(sh_lahs(section = "c", file = fx)))
+  expect_true("c1a" %in% names(sh_lahs(section = "c", names = "code", file = fx)))
   expect_error(sh_lahs(years = 1900, file = fx), "covers 1999-00 to 2022-23")
   expect_error(sh_lahs(measures = "a1b", file = fx), "Did you mean")
-  expect_error(sh_lahs(section = "q", file = fx), "No LAHS variables")
+  expect_error(sh_lahs(section = "q", names = "code", file = fx), "No LAHS variables")
 })
 
 test_that("long output keeps markers and labels the landlord", {
@@ -48,8 +48,8 @@ test_that("long output keeps markers and labels the landlord", {
 
 test_that("current geography sums merged authorities and preserves totals", {
   withr::local_options(rlib_message_verbosity = "quiet")
-  pub <- sh_lahs(file = fx, years = 2022)
-  cur <- sh_lahs(file = fx, years = 2022, geography = "current")
+  pub <- sh_lahs(names = "code", file = fx, years = 2022)
+  cur <- sh_lahs(names = "code", file = fx, years = 2022, geography = "current")
   expect_equal(nrow(cur), 2)
   cumb <- cur[cur$la_code == "E06000063", ]
   expect_equal(cumb$la_name, "Cumberland")
@@ -88,7 +88,7 @@ test_that("lookup maps published codes to current districts", {
 })
 
 test_that("provenance is attached and a changed layout is reported", {
-  x <- sh_lahs(file = fx)
+  x <- sh_lahs(names = "code", file = fx)
   expect_match(attr(x, "sh_source")$source, "Local Authority Housing Statistics")
   bad <- withr::local_tempfile(fileext = ".csv")
   writeLines(c("council,yr,a1a", "Adur,2021-22,5"), bad)
@@ -96,9 +96,9 @@ test_that("provenance is attached and a changed layout is reported", {
 })
 
 test_that("drop removes not-applicable or all missing rows in long format", {
-  all_rows <- sh_lahs(file = fx, format = "long", drop = "none")
-  no_z <- sh_lahs(file = fx, format = "long")
-  no_na <- sh_lahs(file = fx, format = "long", drop = "missing")
+  all_rows <- sh_lahs(names = "code", file = fx, format = "long", drop = "none")
+  no_z <- sh_lahs(names = "code", file = fx, format = "long")
+  no_na <- sh_lahs(names = "code", file = fx, format = "long", drop = "missing")
   expect_equal(nrow(all_rows), 36)
   expect_equal(nrow(no_z), 36 - sum(all_rows$flag %in% "[z]"))
   expect_false(any(no_z$flag %in% "[z]"))
