@@ -1,0 +1,37 @@
+set,kind,pattern,note
+ta,annual,^Hostels \(non-HRA support\),2008-09 to 2016-17
+ta,annual,^Bed( and |/)breakfast accomm?odation,2008-09 to 2016-17
+ta,annual,^Leasehold dwellings,2008-09 only
+ta,annual,^Other temporary accommodation,2008-09 to 2016-17
+ta,annual,^Other nightly paid,2009-10 to 2016-17
+ta,annual,^Private managed accommodation leased by the authority,2009-10 to 2016-17
+ta,annual,^Private managed accommodation leased by RSLs,2009-10 to 2016-17
+ta,annual,^Directly with a private sector landlord,2009-10 to 2016-17
+ta,annual,^Accommodation within the authority.s own stock,2009-10 to 2016-17
+ta,annual,^Accommodation within RSL stock,2009-10 to 2016-17
+hml,annual,^Homelessness:? ?administration,2008-09 to 2016-17
+hml,annual,^Homelessness: Prevention,2009-10 to 2016-17
+hml,annual,^Homelessness: Support,2009-10 to 2016-17
+bb,annual,^Bed( and |/)breakfast accomm?odation,2008-09 to 2016-17
+ta,modern,oth_prv_mng_acc,2017-18 to 2019-20
+ta,modern,prv_mng_acc_auth,2017-18 to 2019-20
+ta,modern,hst_non_hra,2017-18 to 2019-20
+ta,modern,bb_acc,2017-18 to 2019-20
+ta,modern,prv_mng_acc_rsl,2017-18 to 2019-20
+ta,modern,prv_sct_lnd,2017-18 to 2019-20
+ta,modern,acc_auth_non_hra,2017-18 to 2019-20
+ta,modern,oth_tmp_acc,2017-18 to 2019-20
+ta,modern,acc_rsl,2017-18 to 2019-20
+ta,modern,ngt_prv_mng_acc,2020-21 onwards
+ta,modern,prv_acc_lsd,2020-21 onwards
+ta,modern,hst_incl_rcpt_run,2020-21 onwards: the publisher's name for total expenditure
+ta,modern,hst_incl_rcpt,2020-21 onwards: the publisher's name for net current expenditure
+ta,modern,bb_htls,2020-21 onwards
+ta,modern,la_ha_stk,2020-21 onwards
+ta,modern,any_oth_temp_acc,2020-21 onwards
+hml,modern,hml_adm,2017-18 to 2019-20
+hml,modern,hml_prv,2017-18 to 2019-20
+hml,modern,hml_spp,2017-18 to 2019-20
+hml,modern,hml_tot,2020-21 onwards: the published total
+bb,modern,bb_acc,2017-18 to 2019-20
+bb,modern,bb_htls,2020-21 onwards
