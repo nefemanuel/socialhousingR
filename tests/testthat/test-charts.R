@@ -1,0 +1,160 @@
+toy <- function() {
+  data.frame(
+    la_code = rep(c("E09000012", "E09000019", "E08000035", "E07000084"), each = 3),
+    la_name = rep(c("Hackney", "Islington", "Leeds", "Basingstoke and Deane"), each = 3),
+    year = rep(2000:2002, 4),
+    measure = "rtb_sales",
+    value = c(410, 520, 610, 380, 450, 500, 900, 950, 990, 60, 70, 80),
+    stringsAsFactors = FALSE
+  )
+}
+
+test_that("areas can be chosen by name, code or region", {
+  x <- toy()
+  expect_equal(unique(sh_areas(x, la = c("hackney", "E09000019"))$la_name), c("Hackney", "Islington"))
+  expect_equal(unique(sh_areas(x, region = "London")$la_name), c("Hackney", "Islington"))
+  expect_equal(unique(sh_areas(x, region = "south east england")$la_name), "Basingstoke and Deane")
+  expect_equal(unique(sh_areas(x, region = "E12000003")$la_name), "Leeds")
+  expect_equal(unique(sh_areas(x, region = "Yorkshire")$la_name), "Leeds")
+  expect_equal(nrow(sh_areas(x, la = "Leeds", region = "London")), 9)
+  expect_error(sh_areas(x, la = "Atlantis"), class = "socialhousingR_bad_argument")
+  expect_error(sh_areas(x, region = "north"), class = "socialhousingR_bad_argument")
+  expect_error(sh_areas(x, region = "Narnia"), class = "socialhousingR_bad_argument")
+  expect_error(sh_areas(data.frame(a = 1), la = "Leeds"), class = "socialhousingR_bad_argument")
+  expect_equal(nrow(sh_regions()), 9)
+})
+
+test_that("every authority in the lookup has a region", {
+  lk <- sh_la_lookup()
+  expect_false(anyNA(lk$region_code))
+  expect_equal(lk$region_name[lk$la_name == "Hackney"], "London")
+})
+
+test_that("sh_plot draws one line per chosen authority", {
+  skip_if_not_installed("ggplot2")
+  p <- sh_plot(toy(), la = c("Hackney", "Islington"), years = 2000:2001)
+  expect_s3_class(p, "ggplot")
+  d <- ggplot2::layer_data(p, 1)
+  expect_equal(length(unique(d$group)), 2)
+  expect_equal(sort(unique(d$x)), c(2000, 2001))
+  expect_equal(sort(d$y), c(380, 410, 450, 520))
+  # it is an ordinary ggplot: layers can be added
+  expect_s3_class(p + ggplot2::labs(title = "Right to Buy"), "ggplot")
+})
+
+test_that("sh_plot adds split rows together and says so", {
+  skip_if_not_installed("ggplot2")
+  x <- toy()
+  x$scheme <- "a"
+  y <- x
+  y$scheme <- "b"
+  expect_message(p <- sh_plot(rbind(x, y), la = "Hackney"), "added together")
+  expect_equal(ggplot2::layer_data(p, 1)$y, c(820, 1040, 1220))
+})
+
+test_that("sh_plot takes wide tables and several measures", {
+  skip_if_not_installed("ggplot2")
+  w <- toy()
+  w$a1a <- w$value
+  w$cc1a <- w$value * 2
+  w$value <- NULL
+  w$measure <- NULL
+  expect_error(sh_plot(w, la = "Hackney"), class = "socialhousingR_bad_argument")
+  p <- sh_plot(w, la = "Hackney", measure = c("a1a", "cc1a"))
+  expect_equal(nrow(ggplot2::layer_data(p, 1)), 6)
+  expect_error(sh_plot(w, la = "Hackney", measure = "zzz"), class = "socialhousingR_bad_argument")
+  expect_error(sh_plot(toy(), la = "Hackney", years = 1950), class = "socialhousingR_no_data")
+  expect_error(sh_plot(toy(), la = "Hackney", measure = "nope"), class = "socialhousingR_bad_argument")
+})
+
+squares <- function(codes) {
+  polys <- lapply(seq_along(codes), function(i) {
+    sf::st_polygon(list(rbind(c(i, 0), c(i + 1, 0), c(i + 1, 1), c(i, 1), c(i, 0))))
+  })
+  sf::st_sf(LAD24CD = codes, LAD24NM = paste("Area", seq_along(codes)),
+            geometry = sf::st_sfc(polys, crs = 4326))
+}
+
+test_that("sh_map joins figures to supplied boundaries", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084", "E06000001"))
+  p <- sh_map(toy(), boundaries = shp)
+  expect_s3_class(p, "ggplot")
+  expect_equal(p$labels$subtitle, "2002-03")
+  expect_equal(p$data$value[match("E09000012", p$data$la_code)], 610)
+  expect_true(is.na(p$data$value[p$data$la_code == "E06000001"]))
+
+  london <- sh_map(toy(), year = 2000, region = "London", boundaries = shp)
+  expect_equal(sort(london$data$la_code), c("E09000012", "E09000019"))
+  two <- sh_map(toy(), year = "2001-02", la = c("Leeds", "Hackney"), boundaries = shp)
+  expect_equal(sort(two$data$value), c(520, 950))
+})
+
+test_that("sh_map reads a boundary file and explains bad boundaries", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019"))
+  f <- withr::local_tempfile(fileext = ".geojson")
+  sf::st_write(shp, f, quiet = TRUE)
+  expect_message(p <- sh_map(toy(), boundaries = f), "not on the map")
+  expect_equal(nrow(p$data), 2)
+  expect_error(sh_map(toy(), boundaries = squares(c("X1", "X2"))),
+               class = "socialhousingR_bad_argument")
+  expect_error(sh_map(toy(), boundaries = 1), class = "socialhousingR_bad_argument")
+  expect_error(sh_map(toy(), year = 2000:2001, boundaries = shp), class = "socialhousingR_bad_argument")
+  two <- rbind(toy(), transform(toy(), measure = "other"))
+  expect_error(sh_map(two, boundaries = shp), "one measure")
+})
+
+test_that("downloaded boundaries are tidied to the package's columns", {
+  skip_if_not_installed("sf")
+  out <- boundary_tidy(squares(c("E09000012", "E07000084")), "la")
+  expect_equal(names(sf::st_drop_geometry(out)), c("la_code", "la_name", "region_code", "region_name"))
+  expect_equal(out$region_name, c("London", "South East"))
+  good <- withr::local_tempfile(fileext = ".geojson")
+  sf::st_write(squares("E09000012"), good, quiet = TRUE)
+  expect_true(boundary_file_ok(good))
+  bad <- withr::local_tempfile(fileext = ".geojson")
+  writeLines('{"error":{"code":400,"message":"Invalid URL"}}', bad)
+  expect_false(boundary_file_ok(bad))
+})
+
+test_that("a boundary file in the publisher's own format is read and mapped", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  f <- test_path("fixtures", "sample_boundaries.geojson")
+  expect_true(boundary_file_ok(f))
+  tidy <- boundary_tidy(sf::st_read(f, quiet = TRUE), "la")
+  expect_equal(sort(tidy$la_name), c("Camden", "Hackney", "Islington"))
+  expect_equal(unique(tidy$region_name), "London")
+  p <- sh_map(toy(), year = 2001, la = c("Hackney", "Islington"), boundaries = f)
+  expect_equal(sort(p$data$la_code), c("E09000012", "E09000019"))
+  expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
+})
+
+test_that("a cached boundary file is used without downloading", {
+  skip_if_not_installed("sf")
+  dir <- withr::local_tempdir()
+  withr::local_envvar(R_USER_CACHE_DIR = dir)
+  dest <- file.path(sh_cache_dir(), "boundaries_la.geojson")
+  dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
+  file.copy(test_path("fixtures", "sample_boundaries.geojson"), dest)
+  b <- sh_boundaries("la")
+  expect_s3_class(b, "sf")
+  expect_equal(nrow(b), 3)
+  expect_named(sf::st_drop_geometry(b), c("la_code", "la_name", "region_code", "region_name"))
+})
+
+test_that("labels on plots and maps can be changed with labs()", {
+  skip_if_not_installed("ggplot2")
+  p <- sh_plot(toy(), la = "Hackney") + ggplot2::labs(y = "Homes sold", colour = "Council")
+  b <- ggplot2::ggplot_build(p)
+  expect_equal(b$plot$labels$y, "Homes sold")
+  expect_equal(p$scales$get_scales("y")$name, ggplot2::waiver())
+  skip_if_not_installed("sf")
+  m <- sh_map(toy(), boundaries = test_path("fixtures", "sample_boundaries.geojson")) +
+    ggplot2::labs(fill = "Homes")
+  expect_equal(m$labels$fill, "Homes")
+  expect_equal(m$scales$get_scales("fill")$name, ggplot2::waiver())
+})
