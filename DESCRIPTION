@@ -1,0 +1,42 @@
+Package: socialhousingR
+Title: Access and Harmonise Official Social Housing Data
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Neftalem", "Emanuel", email = "160043908+nefemanuel@users.noreply.github.com",
+           role = c("aut", "cre", "cph")),
+    person("Economic and Social Research Council", role = "fnd",
+           comment = "Grant ES/P000649/1")
+  )
+Description: Downloads official statistics on social housing in England
+    and returns tidy tables with one row per local authority per period.
+    Covers the Local Authority Housing Statistics ('LAHS') open data,
+    revenue and capital outturn for housing, the housing live tables and
+    social housing sales, published by the Ministry of Housing,
+    Communities and Local Government. Tables carry a nation column, 'ONS'
+    area codes, explicit reporting periods, a label saying whose housing
+    each figure describes and the publisher's missing-value markers, and
+    can be aggregated to current local authority boundaries. Includes a
+    joined housing finance series from 2000-01, a GDP deflator and a
+    glossary giving the statutory basis of common terms.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends: R (>= 4.1.0)
+Imports:
+    cli (>= 3.6.0),
+    httr2 (>= 1.0.0),
+    rlang (>= 1.1.0),
+    stats,
+    tibble,
+    tools,
+    utils
+Suggests:
+    data.table,
+    readxl,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+URL: https://github.com/nefemanuel/socialhousingR
+BugReports: https://github.com/nefemanuel/socialhousingR/issues

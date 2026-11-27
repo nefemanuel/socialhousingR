@@ -1,0 +1,69 @@
+# socialhousingR (development version)
+
+* First skeleton: `sh_lahs()`, `sh_la_lookup()`, `sh_dictionary()`,
+  `sh_define()`, `sh_sources()`, `sh_cite()` and cache helpers.
+* England only. Revenue and capital outturn, regulator returns and CORE
+  are listed in `sh_sources()` as planned.
+* `sh_revenue()` reads the Revenue Outturn multi-year data set (2017-18
+  onwards), including Housing Revenue Account lines on form RO4.
+* `sh_dictionary()` reads the LAHS and revenue outturn dictionaries.
+* `sh_lahs()` gains `drop` to leave out empty rows in long format.
+* `sh_la_lookup()` now ships with the package.
+* `sh_capital()` reads the capital outturn time series (2018-19 onwards).
+* Long format now leaves out "not applicable" rows by default; use
+  `drop = "none"` to keep them.
+* `sh_ro4_annual()` reads annual RO4 workbooks from before 2017-18.
+* `sh_cor_annual()` reads annual capital outturn workbooks from before 2018-19.
+* `sh_housing_finance()` joins annual workbooks to the modern revenue and
+  capital data for twelve headline measures; `sh_finance_concepts()` lists them.
+* `sh_compare()` lays out one measure for chosen authorities, year by year.
+* `sh_housing_finance()` gains homelessness, temporary accommodation and bed
+  and breakfast spending, built from component lines back to 2008-09.
+* `sh_live_table()` and `sh_live_tables()`: housing live tables by local
+  authority. Housing association stock from 1997 (Table 115), council
+  stock from 1979 (116), waiting lists from 1987 (600), council and
+  housing association rents from the 1990s (702, 704) and Right to Buy
+  sales and receipts by quarter (691, 692), the first sources finer than
+  annual.
+* `sh_sales()`: social housing sales and demolitions open data from
+  1980-81, with council and housing association disposals kept apart.
+* `sh_housing_finance()` now reads the 2000-01 to 2006-07 capital outturn
+  workbooks, taking the housing capital series back to 2000-01.
+* `sh_housing_finance()` and `sh_finance_concepts()` gain a `scope`
+  column saying whether a measure is social housing.
+* `data-raw/download_history.R` fetches the files for the above.
+* Fixed: temporary accommodation totals from 2020-21 left out hostels.
+* `sh_deflate()` and `sh_deflators()`: put money in real terms with HM
+  Treasury's GDP deflator (1955-56 to 2025-26, October 2026 release).
+* Names. Long tables now use `measure` (what you asked for) and `code`
+  (the publisher's code) in place of `variable` and `concept`; the
+  argument is `measures` throughout. About 40 common variables have
+  plain names, so `sh_lahs("waiting_list")` works. Finance measures have
+  short names (`ta_gross`, `gf_housing_net`); the old names still work.
+  `sh_finance_concepts()` is now `sh_finance_measures()`.
+* `sh_find()` searches every source for a measure by words.
+* `sh_stock()`, `sh_rents()` and `sh_waiting_lists()` return topics
+  without needing live table numbers.
+* Speed. `sh_housing_finance()` takes earlier years from a series shipped
+  with the package, so the old workbooks are no longer needed and all
+  measures load in seconds. Large CSV files are read with `data.table`
+  when it is installed, both outturn files stay in memory, and only the
+  requested columns are processed.
+* `sh_housing_finance()` gains `authorities = "all"` to count county
+  councils as well as housing authorities.
+* `sh_per_person()` divides by a population table you supply.
+* Tests now compare the shipped series with published national totals.
+* Arguments are now checked before any file is read: `years` accepts
+  starting years or labels such as `"2015-16"` and refuses anything else,
+  measure names must be text, and `file` must be one existing, non-empty file.
+* Asking for years outside the data now stops with the same error in every
+  reader, where some used to return an empty table.
+* `sh_live_table()` stops when `file` is a different live table from the
+  one asked for, and warns when totals for current authorities are incomplete.
+* `sh_cor_annual()` stops when given a revenue outturn workbook.
+* `sh_sales()` gives sales with no local authority an `NA` code and the
+  name "Unknown local authority".
+* `sh_deflate()` accepts `base_year` as a label and warns when the data
+  has already been deflated. `sh_per_person()` refuses a population of zero.
+* Files that cannot be read now give one clear error of class
+  `socialhousingR_unreadable_file`.
