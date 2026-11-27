@@ -114,6 +114,12 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
 - Regulator of Social Housing returns and CORE lettings are not yet covered.
 - Housing Revenue Account lines start in 2012-13, when they joined RO4.
   Revenue outturn before 2008-09 is not included.
+- Finance figures before 2017-18 (revenue) and 2018-19 (capital) come
+  from the annual RO4, RS and COR workbooks. The headline measures were
+  read from them once and ship with the package; each row names its
+  workbook in `source_file`, and `sh_finance_workbooks()` gives the link
+  and GOV.UK page for every one. `sh_finance_workbooks(download = TRUE)`
+  fetches the workbooks themselves.
 - Population estimates are not shipped; `sh_per_person()` needs you to
   supply them.
 - With `geography = "current"`, a total for a merged authority is `NA`

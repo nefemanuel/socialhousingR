@@ -74,3 +74,7 @@
   and `region_name`.
 * `sh_boundaries()` downloads local authority and region boundaries from
   the Office for National Statistics.
+* `sh_housing_finance()` gains a `source_file` column naming the published
+  file each figure was read from, and `annual_files = "download"`.
+* `sh_finance_workbooks()` lists the 51 annual workbooks behind the
+  earlier years with their links and GOV.UK pages, and can download them.
