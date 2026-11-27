@@ -72,7 +72,7 @@ file from GOV.UK and says so. This needs an internet connection and takes
 from a few seconds to about a minute, depending on the file.
 
 ```r
-stock <- sh_lahs(c("a1a", "cc1a"))
+stock <- sh_lahs(c("council_stock", "waiting_list"))
 #> Downloading "Local Authority Housing Statistics open data" from GOV.UK.
 ```
 
@@ -81,7 +81,8 @@ name, financial year and reporting period.
 
 ```r
 sh_areas(stock, la = c("Hackney", "Islington"))
-sh_plot(stock, la = c("Hackney", "Islington"), measure = "a1a")
+sh_plot(stock, la = c("Hackney", "Islington"), measure = "council_stock")
+#> i Source: LAHS (a1a)
 ```
 
 **6. Call it again whenever you like.** The file is kept on your computer,
@@ -90,7 +91,7 @@ so later calls do not download anything and work offline.
 ```r
 sh_cache_dir()       # where the files are kept
 sh_cache_info()      # what has been downloaded, and when
-sh_lahs("a1a", refresh = TRUE)   # fetch the latest release
+sh_lahs("council_stock", refresh = TRUE)   # fetch the latest release
 sh_cache_clear()     # delete the downloaded files
 ```
 
@@ -111,8 +112,49 @@ download the file in a browser from the page listed by `sh_sources()` and
 hand it to the same function:
 
 ```r
-sh_lahs("a1a", file = "C:/Downloads/LAHS_open_data_1978-79_to_2024-25.csv")
+sh_lahs("council_stock", file = "C:/Downloads/LAHS_open_data_1978-79_to_2024-25.csv")
 ```
+
+## Names, codes and notes
+
+The publishers identify their measures by codes: `a1a` is the number of
+council homes in LAHS, `cc1a` the waiting list. You do not need to know
+them. Every LAHS variable and every housing line of the revenue and
+capital outturn data has a plain name, and the functions take either.
+
+```r
+sh_lahs("waiting_list")     # the same as sh_lahs("cc1a")
+sh_find("waiting list")     # look for a measure; shows its name and code
+```
+
+Tables use the plain names. `sh_notes()` says what each one means, in
+the publisher's own words, with the publisher's code in brackets:
+
+```r
+stock <- sh_lahs(c("council_stock", "waiting_list"))
+sh_notes(stock)
+#>   name          code  note
+#>   council_stock a1a   Local authority owned dwellings located within local
+#>                       authority area (using the Census definition, including
+#>                       those owned by other Local Authorities) (a1a)
+#>   waiting_list  cc1a  Households on housing register (or waiting list) (cc1a)
+```
+
+Every table says where it came from when it is printed, and so do
+`sh_compare()`, `sh_plot()` and `sh_map()` when they run:
+
+```r
+stock
+#> # A tibble: 16,075 x 11
+#> # Source:   LAHS (a1a, cc1a)
+
+sh_plot(sh_waiting_lists(), la = "Hackney")
+#> i Source: Live Table 600
+```
+
+Plots carry the same line in their caption, with the meaning and code of
+each measure. To have the publisher's codes as column names instead, use
+`names = "code"`.
 
 ## Examples
 
@@ -123,7 +165,7 @@ library(socialhousingR)
 sh_find("waiting list")
 
 # Council homes and waiting lists for every authority and year
-sh_lahs(c("a1a", "cc1a"))
+sh_lahs(c("council_stock", "waiting_list"))
 
 # Housing Revenue Account repairs spending in 2024-25 prices
 repairs <- sh_housing_finance("hra_repairs")

@@ -78,3 +78,12 @@
   file each figure was read from, and `annual_files = "download"`.
 * `sh_finance_workbooks()` lists the 51 annual workbooks behind the
   earlier years with their links and GOV.UK pages, and can download them.
+* Every LAHS variable and every housing line of the revenue and capital
+  outturn data now has a plain name, built from the publisher's
+  description. Asking for everything returns plain names; `names = "code"`
+  returns the publisher's codes.
+* `sh_notes()` gives the meaning of each measure in a table with the
+  publisher's code in brackets.
+* Tables print a `Source` line, such as `LAHS (a1a, cc1a)` or
+  `Live Table 600`. `sh_compare()`, `sh_plot()` and `sh_map()` say the
+  same in the console, and plots carry it in their caption.
