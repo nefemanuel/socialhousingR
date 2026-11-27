@@ -73,3 +73,40 @@ test_that("homelessness measures are built from their component lines", {
   expect_equal(unique(x$landlord), "area")
   expect_equal(unique(x$scope), "not social housing")
 })
+
+test_that("every figure names the file it came from", {
+  out <- sh_housing_finance(revenue_file = test_path("fixtures", "sample_revenue.csv"),
+                            capital_file = test_path("fixtures", "sample_capital.csv"))
+  expect_true("source_file" %in% names(out))
+  expect_false(anyNA(out$source_file))
+  expect_true(all(out$source_file[out$source == "multi-year"] %in%
+                    c("sample_revenue.csv", "sample_capital.csv")))
+  old <- out[out$source == "annual workbook", ]
+  expect_gt(nrow(old), 0)
+  expect_true(all(old$source_file %in% sh_finance_workbooks()$file))
+  expect_true(any(grepl("outturn", sh_cite(out))))
+})
+
+test_that("the workbook register gives a link and a page for each file", {
+  reg <- sh_finance_workbooks()
+  expect_equal(nrow(reg), 51)
+  expect_false(anyDuplicated(reg$file) > 0)
+  expect_true(all(grepl("^https://assets\\.publishing\\.service\\.gov\\.uk/media/", reg$url)))
+  expect_true(all(grepl("^https://www\\.gov\\.uk/government/", reg$page)))
+  expect_equal(range(reg$year), c(2000L, 2017L))
+  expect_equal(sum(!is.na(reg$archive)), 14)
+  expect_true(all(is.na(reg$path)) || is.character(reg$path))
+  expect_gt(sum(reg$in_series), 40)
+  expect_error(sh_finance_workbooks(download = "yes"), class = "socialhousingR_bad_argument")
+})
+
+test_that("workbooks already in the cache are found without downloading", {
+  dir <- withr::local_tempdir()
+  withr::local_options(socialhousingR.cache_dir = dir)
+  dir.create(file.path(dir, "finance_workbooks"))
+  file.copy(test_path("fixtures", "sample_ro4_2012-13.xlsx"),
+            file.path(dir, "finance_workbooks", "RO4_2015-16.xlsx"))
+  reg <- sh_finance_workbooks()
+  expect_equal(sum(!is.na(reg$path)), 1)
+  expect_equal(basename(reg$path[!is.na(reg$path)]), "RO4_2015-16.xlsx")
+})
