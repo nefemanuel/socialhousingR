@@ -12,7 +12,9 @@ sh_map(
   region = NULL,
   value = "value",
   boundaries = NULL,
-  refresh = FALSE
+  refresh = FALSE,
+  county = NULL,
+  combined_authority = NULL
 )
 }
 \arguments{
@@ -38,6 +40,10 @@ an \code{sf} object, or the path to a shapefile, GeoPackage or GeoJSON
 file. One of its columns must hold ONS area codes.}
 
 \item{refresh}{Download the boundaries again even if a copy is cached.}
+
+\item{county, combined_authority}{Counties or combined authorities to
+show, for example \code{county = "Kent"} or
+\code{combined_authority = "Greater Manchester"}. See \code{\link[=sh_counties]{sh_counties()}}.}
 }
 \value{
 A \code{ggplot} object.

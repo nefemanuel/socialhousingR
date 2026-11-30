@@ -10,7 +10,9 @@ sh_plot(
   region = NULL,
   measure = NULL,
   years = NULL,
-  value = "value"
+  value = "value",
+  county = NULL,
+  combined_authority = NULL
 )
 }
 \arguments{
@@ -29,6 +31,9 @@ more column names. Several measures are drawn in separate panels.}
 
 \item{value}{The column that holds the figures. Use \code{"value_real"}
 after \code{\link[=sh_deflate]{sh_deflate()}} or \code{"per_person"} after \code{\link[=sh_per_person]{sh_per_person()}}.}
+
+\item{county, combined_authority}{Counties or combined authorities to
+show; every authority in them gets a line. See \code{\link[=sh_counties]{sh_counties()}}.}
 }
 \value{
 A \code{ggplot} object.

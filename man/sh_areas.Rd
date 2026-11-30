@@ -2,9 +2,15 @@
 % Please edit documentation in R/areas.R
 \name{sh_areas}
 \alias{sh_areas}
-\title{Keep chosen local authorities or regions}
+\title{Keep chosen local authorities, counties, combined authorities or regions}
 \usage{
-sh_areas(data, la = NULL, region = NULL)
+sh_areas(
+  data,
+  la = NULL,
+  region = NULL,
+  county = NULL,
+  combined_authority = NULL
+)
 }
 \arguments{
 \item{data}{A table returned by this package.}
@@ -12,20 +18,36 @@ sh_areas(data, la = NULL, region = NULL)
 \item{la}{Local authorities to keep, by name or ONS code.}
 
 \item{region}{Regions to keep, by name or ONS code. See \code{\link[=sh_regions]{sh_regions()}}.}
+
+\item{county}{Counties to keep, by name or ONS code: the shire
+counties, the metropolitan counties, and Inner and Outer London.
+See \code{\link[=sh_counties]{sh_counties()}}.}
+
+\item{combined_authority}{Combined authorities to keep, by name or
+ONS code. See \code{\link[=sh_combined_authorities]{sh_combined_authorities()}}.}
 }
 \value{
 \code{data}, with fewer rows.
 }
 \description{
-Filters any table returned by this package to the authorities or
-regions you name. Names are matched without regard to case, and a
-region can be written loosely: \code{"south east"}, \code{"South East England"}
-and \code{"E12000008"} all mean the South East.
+Filters any table returned by this package to the places you name.
+Names are matched without regard to case or punctuation, and can be
+written loosely: \code{"south east"}, \code{"South East England"} and
+\code{"E12000008"} all mean the South East; \code{"greater manchester"} and
+\code{"Greater Manchester Combined Authority"} mean the same.
 }
 \details{
-When both \code{la} and \code{region} are given, an authority is kept if it
-matches either. Regions follow today's boundaries: an authority that
-has since been merged is placed in the region of its successor.
+When more than one kind of area is given, an authority is kept if it
+matches any of them. All groupings follow today's boundaries: an
+authority that has since been merged is placed with its successor.
+Unitary authorities outside the metropolitan counties and London
+belong to no county, and most authorities belong to no combined
+authority.
+
+Tables keep one row per local authority. To get a figure for the
+whole county or combined authority, add up the authorities yourself;
+that is right for counts and money and wrong for rents, rates and
+averages.
 }
 \examples{
 stock <- data.frame(
@@ -35,6 +57,8 @@ stock <- data.frame(
 )
 sh_areas(stock, la = c("Hackney", "Islington"))
 sh_areas(stock, region = "London")
+sh_areas(stock, county = "Inner London")
+sh_areas(stock, combined_authority = "West Yorkshire")
 }
 \seealso{
 \code{\link[=sh_plot]{sh_plot()}} and \code{\link[=sh_map]{sh_map()}}, which take the same arguments.

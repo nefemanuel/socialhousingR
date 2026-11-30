@@ -11,7 +11,7 @@ sh_find(text, source = NULL)
 of them, in any order; case is ignored.}
 
 \item{source}{Optional: keep only \code{"lahs"}, \code{"revenue"}, \code{"capital"},
-\code{"finance"}, \code{"live_table"} or \code{"sales"}.}
+\code{"finance"}, \code{"live_table"}, \code{"sales"}, \code{"supply"}, \code{"rsh"} or \code{"core"}.}
 }
 \value{
 A tibble with one row per match: \code{source}, \code{name} (the plain
