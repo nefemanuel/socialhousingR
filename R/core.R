@@ -28,10 +28,20 @@
 #'   attached: `sh_notes()` gives them column by column and
 #'   `attr(x, "title")` is the table's title.
 #' @examples
-#' \dontrun{
+#' # How many new social lettings are there each year, and who makes them?
+#' sh_core_tables(file = sh_example("core"))
+#' lets <- sh_core("1a", file = sh_example("core"))
+#' lets[1:5, c("year_label", "total", "sr_general_needs_la", "sr_general_needs_prp")]
+#'
+#' # What share of the stock is let afresh each year?
+#' turnover <- sh_core("1c", file = sh_example("core"))
+#' turnover[1:5, c(2, 5, 8)]
+#' attr(turnover, "title")
+#' @examplesIf interactive()
+#' # All 80 tables, from the latest release
 #' sh_core_tables()
-#' lets <- sh_core("1a")     # new lettings by type since 1995-96
-#' }
+#' sh_core_tables("tenants")
+#' sh_core("3a", "tenants")
 #' @export
 sh_core <- function(table, release = c("tenancies", "tenants"), file = NULL, refresh = FALSE) {
   release <- arg_match(release)

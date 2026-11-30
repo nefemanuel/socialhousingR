@@ -25,9 +25,14 @@
 #'   everything not named. The default is `"tenure"`. Use `"none"` for
 #'   one total per area and year.
 #' @param years Financial years to keep, given as the starting year.
-#' @param geography `"as_published"` keeps the authority at the time.
-#'   `"current"` adds figures into the current authorities given in the
-#'   file.
+#' @param geography Which local authority boundaries to use.
+#'   `"as_published"` (the default) leaves each figure with the authority
+#'   that reported it. A year, such as `2015` or `"2015-16"`, puts every
+#'   figure on the boundaries in place that year, adding merged
+#'   authorities together. `"latest"` uses the newest boundaries the
+#'   package holds. If the year asked for is newer than those, the latest
+#'   are used and the console says which. See the section on boundaries
+#'   in [sh_lahs()].
 #' @param file Path to a copy of the CSV. If `NULL` it is downloaded from
 #'   GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
@@ -49,24 +54,33 @@
 #' @seealso [sh_lahs()] sections I and J for the homes authorities
 #'   report that the funding bodies do not.
 #' @examples
-#' \dontrun{
-#' # Social rent homes completed in each area
-#' sr <- sh_supply(tenure = "social rent")
-#' sh_plot(sr, la = c("Hackney", "Islington"))
+#' # How many social rent homes were completed in each Inner London borough?
+#' sr <- sh_supply(tenure = "social rent", by = "none", file = sh_example("supply"))
+#' sr[sr$year == 2024, c("la_name", "year_label", "value")]
 #'
-#' # Who built them, England, by year
-#' who <- sh_supply(by = "provider")
-#' aggregate(value ~ year_label + provider, who, sum)
-#' }
+#' # Who provided the new affordable homes in Hackney?
+#' who <- sh_supply(by = "provider", years = 2022:2024, file = sh_example("supply"))
+#' who[who$la_name == "Hackney", c("year_label", "provider", "value")]
+#'
+#' # Completions against starts in Southwark, by tenure
+#' both <- sh_supply(activity = c("completions", "starts"), years = 2024, file = sh_example("supply"))
+#' both[both$la_name == "Southwark", c("activity", "tenure", "value")]
+#' @examplesIf interactive()
+#' # England: completions by tenure since 1991-92
+#' supply <- sh_supply()
+#' aggregate(value ~ year_label + tenure, supply[supply$year >= 2020, ], sum)
+#' sh_map(sh_supply(tenure = "social rent", by = "none"), year = 2024, region = "London")
 #' @export
 sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
                       by = "tenure", years = NULL,
-                      geography = c("as_published", "current"),
+                      geography = "as_published",
                       file = NULL, refresh = FALSE) {
   activity <- arg_match(activity, c("completions", "starts"), multiple = TRUE)
   by_all <- c("tenure", "provider", "build", "s106", "funding")
   if (identical(by, "none")) by <- character() else by <- arg_match(by, by_all, multiple = TRUE)
-  geography <- arg_match(geography)
+  geo <- check_geography(geography)
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
   years <- check_years(years)
   check_flag(refresh, "refresh")
 
@@ -93,7 +107,7 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
   cur_code <- col("^(LA code [0-9]{6}|LAD[0-9]{2}CD)$")
   cur_name <- col("^(LA name [0-9]{6}|LAD[0-9]{2}NM)$")
   if (geography == "current" && all(is.na(cur_code))) {
-    cli::cli_abort("The file has no current-authority columns, so {.code geography = \"current\"} is not available.",
+    cli::cli_abort("The file has no current-authority columns, so {.code geography = \"latest\"} is not available.",
                    class = "socialhousingR_layout_error")
   }
   year <- year_start(dat$Year)

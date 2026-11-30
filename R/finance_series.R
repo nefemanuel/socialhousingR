@@ -49,7 +49,14 @@
 #'   county councils and other bodies, which also spend on housing
 #'   services; studies of all councils use this wider total.
 #' @param years Financial years by starting year. `NULL` returns all.
-#' @param geography `"as_published"` (default) or `"current"`.
+#' @param geography Which local authority boundaries to use.
+#'   `"as_published"` (the default) leaves each figure with the authority
+#'   that reported it. A year, such as `2015` or `"2015-16"`, puts every
+#'   figure on the boundaries in place that year, adding merged
+#'   authorities together. `"latest"` uses the newest boundaries the
+#'   package holds. If the year asked for is newer than those, the latest
+#'   are used and the console says which. See the section on boundaries
+#'   in [sh_lahs()].
 #' @param revenue_file,capital_file Optional paths to local copies of the
 #'   multi-year revenue CSV and the capital time series CSV.
 #' @param refresh Download fresh copies of the modern data sets.
@@ -64,19 +71,27 @@
 #'   (the published file). For annual workbooks, [sh_finance_workbooks()]
 #'   gives the link and GOV.UK page of each `source_file`.
 #' @examples
-#' sh_finance_measures()
-#' \dontrun{
-#' sh_housing_finance("hra_repairs", geography = "current")
-#' sh_housing_finance("gf_housing_net", authorities = "all")
-#' }
+#' # What money measures are there?
+#' sh_finance_measures()[, c("measure", "label")]
+#' @examplesIf interactive()
+#' # Spending on council housing repairs and on temporary accommodation,
+#' # in today's prices, for two boroughs
+#' fin <- sh_housing_finance(c("hra_repairs", "ta_net"))
+#' real <- sh_deflate(fin)
+#' sh_plot(real, la = c("Hackney", "Islington"), measure = "ta_net")
+#'
+#' # On today's boundaries, for every authority (not only those with housing)
+#' sh_housing_finance("gf_housing_net", authorities = "all", geography = "latest")
 #' @export
 sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NULL,
                                authorities = c("housing", "all"),
-                               geography = c("as_published", "current"),
+                               geography = "as_published",
                                revenue_file = NULL, capital_file = NULL,
                                refresh = FALSE, history = TRUE) {
   authorities <- arg_match(authorities)
-  geography <- arg_match(geography)
+  geo <- check_geography(geography)
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
   measures <- check_names(measures, "measures")
   years <- check_years(years)
   check_flag(refresh, "refresh")
@@ -514,11 +529,13 @@ finance_file_name <- function(url, file) {
 #'   for workbooks that are not in the cache.
 #' @export
 #' @examples
-#' sh_finance_workbooks()
-#' \dontrun{
+#' # Where each year's finance figures came from
+#' books <- sh_finance_workbooks()
+#' books[books$form == "RO4", c("year_label", "file", "page")]
+#' @examplesIf interactive()
+#' # Fetch the workbooks themselves (110 MB) and read one in full
 #' books <- sh_finance_workbooks(download = TRUE)
 #' sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2009])
-#' }
 sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
   check_flag(download, "download")
   check_flag(refresh, "refresh")

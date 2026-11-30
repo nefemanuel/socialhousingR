@@ -265,13 +265,12 @@ set_notes <- function(x, notes) {
 #' @seealso [sh_find()] to look for a measure before asking for it.
 #' @export
 #' @examples
-#' \dontrun{
-#' stock <- sh_lahs(c("council_stock", "waiting_list"))
-#' sh_notes(stock)
-#' #> council_stock: Local authority owned dwellings located within local
-#' #>   authority area ... (a1a)
-#' #> waiting_list: Households on housing register (or waiting list) (cc1a)
-#' }
+#' # What are these columns, and where do they come from?
+#' stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"),
+#'                  file = sh_example("lahs"))
+#' notes <- sh_notes(stock)
+#' notes[, c("name", "code")]
+#' notes$note
 sh_notes <- function(data) {
   notes <- attr(data, "sh_notes")
   if (is.null(notes)) {

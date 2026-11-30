@@ -8,7 +8,7 @@
 #' (2015-16 to mid-2015), which is the usual convention.
 #'
 #' Use the same boundaries in both tables. Figures returned with
-#' `geography = "current"` match current local authority codes.
+#' `geography = "latest"` match current local authority codes.
 #'
 #' @param data A table returned by this package, or any data frame with
 #'   `la_code` and `year`.
@@ -20,6 +20,7 @@
 #' @return `data` with two columns added: `population` and `per_person`.
 #'   Rows with no matching population get `NA`, with a warning.
 #' @examples
+#' # Spending per resident: divide by a population you supply
 #' spend <- data.frame(la_code = "E09000019", year = 2015L, value = 5000)
 #' pop <- data.frame(la_code = "E09000019", year = 2015L, population = 227692)
 #' sh_per_person(spend, pop)

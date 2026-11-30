@@ -10,17 +10,20 @@
 #' @param years,geography,drop,refresh Passed to [sh_live_table()].
 #' @return A tibble in the layout of [sh_live_table()], with the
 #'   `landlord` column saying whose homes each row counts.
-#' @examples
-#' \dontrun{
-#' stock <- sh_stock(geography = "current")
+#' @examplesIf interactive()
+#' # Who owns the social housing in each area: councils or housing associations?
+#' stock <- sh_stock()
+#' recent <- stock[stock$year == max(stock$year), ]
+#' aggregate(value ~ landlord, recent, sum)
+#'
+#' # England totals by year, on the boundaries of the time
 #' aggregate(value ~ period_end + landlord, stock, sum)
-#' }
 #' @export
 sh_stock <- function(landlord = c("local_authority", "housing_association"),
-                     years = NULL, geography = c("as_published", "current"),
+                     years = NULL, geography = "as_published",
                      drop = c("missing", "none"), refresh = FALSE) {
   topic_tables(c(local_authority = 116, housing_association = 115), landlord,
-               years, arg_match(geography), arg_match(drop), refresh)
+               years, geography, arg_match(drop), refresh)
 }
 
 #' Average weekly social rents by area
@@ -35,12 +38,11 @@ sh_stock <- function(landlord = c("local_authority", "housing_association"),
 #' @param years,drop,refresh Passed to [sh_live_table()].
 #' @return A tibble in the layout of [sh_live_table()], in pounds per
 #'   week.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
+#' # Council rents against housing association rents in two boroughs
 #' rents <- sh_rents()
-#' sh_compare(subset(rents, landlord == "local_authority"),
-#'            c("Islington", "Hackney"))
-#' }
+#' sh_compare(subset(rents, landlord == "local_authority"), c("Islington", "Hackney"))
+#' sh_compare(subset(rents, landlord == "housing_association"), c("Islington", "Hackney"))
 #' @export
 sh_rents <- function(landlord = c("local_authority", "housing_association"),
                      years = NULL, drop = c("missing", "none"), refresh = FALSE) {
@@ -58,15 +60,15 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #'
 #' @param years,geography,drop,refresh Passed to [sh_live_table()].
 #' @return A tibble in the layout of [sh_live_table()].
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
+#' # How long are waiting lists, and how has the England total moved?
 #' lists <- sh_waiting_lists()
 #' aggregate(value ~ period_end, lists, sum)
-#' }
+#' sh_plot(lists, la = c("Newham", "Tower Hamlets"))
 #' @export
-sh_waiting_lists <- function(years = NULL, geography = c("as_published", "current"),
+sh_waiting_lists <- function(years = NULL, geography = "as_published",
                              drop = c("missing", "none"), refresh = FALSE) {
-  sh_live_table(600, years = years, geography = arg_match(geography),
+  sh_live_table(600, years = years, geography = geography,
                 drop = arg_match(drop), refresh = refresh)
 }
 

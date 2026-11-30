@@ -43,10 +43,21 @@
 #' @seealso [sh_stock()] and [sh_rents()] for the older live tables,
 #'   which go back to 1997 but stopped in 2022-23 for rents.
 #' @examples
-#' \dontrun{
-#' ha <- sh_rsh(c("ha_social_stock", "ha_rent_net"))
-#' sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
-#' }
+#' # Housing association rents in Hackney and Islington since 2017
+#' ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"), file = sh_example("rsh"))
+#' sh_areas(ha, la = c("Hackney", "Islington"))[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net")]
+#'
+#' # How does London compare with England?
+#' sh_rsh("ha_rent_net", level = "england", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
+#' sh_rsh("ha_rent_net", level = "region", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
+#'
+#' # What each measure covers
+#' sh_rsh_measures()
+#' @examplesIf interactive()
+#' # Every local authority area in England
+#' ha <- sh_rsh(c("social stock", "rent net"))
+#' sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_rent_net")
+#' sh_map(ha, measure = "ha_rent_net", year = 2025, region = "North West")
 #' @export
 sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england"),
                    file = NULL, refresh = FALSE) {

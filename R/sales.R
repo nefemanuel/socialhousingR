@@ -14,9 +14,14 @@
 #'   both (the default).
 #' @param type Keep `"sale"`, `"demolition"`, or both (the default).
 #' @param years Financial years to keep, given as the starting year.
-#' @param geography `"as_published"` keeps the authority that reported.
-#'   `"current"` adds figures into the current authorities given in the
-#'   file.
+#' @param geography Which local authority boundaries to use.
+#'   `"as_published"` (the default) leaves each figure with the authority
+#'   that reported it. A year, such as `2015` or `"2015-16"`, puts every
+#'   figure on the boundaries in place that year, adding merged
+#'   authorities together. `"latest"` uses the newest boundaries the
+#'   package holds. If the year asked for is newer than those, the latest
+#'   are used and the console says which. See the section on boundaries
+#'   in [sh_lahs()].
 #' @param file Path to a copy of the CSV. If `NULL` it is downloaded from
 #'   GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
@@ -25,11 +30,18 @@
 #'   `landlord`, `disposal_type`, `disposal_group`, `disposal_scheme`,
 #'   `disposal_detail` and `value` (number of dwellings).
 #' @examples
-#' \dontrun{
-#' # Right to Buy sales of council homes in each area since 1980-81
-#' rtb <- sh_sales(landlord = "local_authority", type = "sale")
-#' rtb[rtb$disposal_scheme == "Right to Buy", ]
-#' }
+#' # Right to Buy sales of council homes in Inner London, by decade
+#' s <- sh_sales(landlord = "local_authority", type = "sale", file = sh_example("sales"))
+#' rtb <- s[s$disposal_scheme %in% "Right to Buy", ]
+#' aggregate(value ~ decade, transform(rtb, decade = 10 * (year %/% 10)), sum)
+#'
+#' # Demolitions in each borough since 2015-16
+#' d <- sh_sales(type = "demolition", years = 2015:2024, file = sh_example("sales"))
+#' aggregate(value ~ la_name, d, sum)
+#' @examplesIf interactive()
+#' # Every authority in England since 1980-81
+#' sales <- sh_sales()
+#' table(sales$disposal_scheme)
 #' @details
 #' About one sale in ten in the published file is not assigned to a local
 #' authority, mostly before 2000. Those rows are kept so that national
@@ -40,11 +52,13 @@
 #' @export
 sh_sales <- function(landlord = c("local_authority", "housing_association"),
                      type = c("sale", "demolition"), years = NULL,
-                     geography = c("as_published", "current"),
+                     geography = "as_published",
                      file = NULL, refresh = FALSE) {
   landlord <- arg_match(landlord, multiple = TRUE)
   type <- arg_match(type, multiple = TRUE)
-  geography <- arg_match(geography)
+  geo <- check_geography(geography)
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
   years <- check_years(years)
   check_flag(refresh, "refresh")
 
@@ -77,7 +91,7 @@ sh_sales <- function(landlord = c("local_authority", "housing_association"),
       dat$LAD24NM <- dat[[grep("NM$", cur_cols, value = TRUE)[1]]]
       cur <- TRUE
     } else {
-      cli::cli_abort("The sales file has no current-authority columns, so {.code geography = \"current\"} is not available.")
+      cli::cli_abort("The sales file has no current-authority columns, so {.code geography = \"latest\"} is not available.")
     }
   }
 

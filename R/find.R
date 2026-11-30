@@ -27,8 +27,18 @@
 #'   `label`, `landlord`, `start_year`, `end_year`, `how` (the call that
 #'   returns it) and `see_also` (when to use a different source).
 #' @examples
-#' sh_find("waiting list")
-#' sh_find("temporary accommodation", source = "finance")
+#' # Everyday words find the publishers' terms
+#' sh_find("empty homes")[1:5, c("source", "name", "how")]
+#' sh_find("waiting list")[1:5, c("source", "name", "start_year", "how")]
+#'
+#' # Money comes from the finance series first
+#' sh_find("temporary accommodation")[1:3, c("source", "name", "how")]
+#'
+#' # Housing associations start with the Regulator's data
+#' sh_find("housing association rent")[1:3, c("source", "name", "how")]
+#'
+#' # When another source is the better choice
+#' sh_find("council stock")$see_also[1]
 #' @export
 sh_find <- function(text, source = NULL) {
   if (!is.character(text) || anyNA(text)) {

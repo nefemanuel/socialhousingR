@@ -24,7 +24,7 @@
 #' the rows. They are left out unless `totals = TRUE`.
 #'
 #' @section Boundaries:
-#' `geography = "current"` adds districts together into current local
+#' `geography = "latest"` adds districts together into current local
 #' authority districts using [sh_la_lookup()]. Spending by a county
 #' council that was abolished is not shared out among the new unitary
 #' authorities, so it is right for housing lines, which counties rarely
@@ -51,24 +51,30 @@
 #'
 #' @return A tibble with the standard identifying columns plus `la_class`
 #'   and `la_subclass`.
-#' @examples
-#' \dontrun{
-#' # Housing Revenue Account repairs spending, on current boundaries
-#' sh_revenue("RO4_hraexprepair_net_tot_cst", geography = "current")
+#' @examplesIf interactive()
+#' # What did each council spend on temporary accommodation last year?
+#' ta <- sh_revenue("ta_subtotal_gross")
+#' latest <- ta[ta$year == max(ta$year), ]
+#' head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year_label", "ta_subtotal_gross")], 10)
 #'
-#' # Everything on RO4, long, without empty rows
+#' # Find a line of the return, then ask for it
+#' sh_find("bed and breakfast", source = "revenue")
+#'
+#' # Everything on the housing form, long, without empty rows
 #' sh_revenue(format = "long", drop = "missing")
-#' }
 #' @export
 sh_revenue <- function(measures = NULL, years = NULL, form = "RO4",
                        authorities = c("housing", "all"),
-                       geography = c("as_published", "current"),
+                       geography = "as_published",
                        format = c("wide", "long"),
                        drop = c("not_applicable", "none", "missing"),
                        totals = FALSE, names = c("auto", "plain", "code"),
                        file = NULL, refresh = FALSE) {
+  geo <- check_geography(geography)
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
   outturn_table(revenue_spec(), measures, years, form, items = "all",
-                arg_match(authorities), arg_match(geography), arg_match(format),
+                arg_match(authorities), geography, arg_match(format),
                 arg_match(drop), totals, file, refresh, names = arg_match(names))
 }
 
@@ -105,23 +111,27 @@ sh_revenue <- function(measures = NULL, years = NULL, form = "RO4",
 #' @param file Optional path to a copy of the time series CSV.
 #' @return A tibble with the standard identifying columns plus `la_class`
 #'   and `la_subclass`.
-#' @examples
-#' \dontrun{
-#' # Capital spending on council housing, on current boundaries
-#' sh_capital("EandR1_houshratot_exptot", geography = "current")
-#' sh_dictionary("capital", search = "Housing \\(HRA\\)")
-#' }
+#' @examplesIf interactive()
+#' # Capital spending on council housing in two boroughs
+#' cap <- sh_capital("EandR1_houshratot_exptot", geography = "latest")
+#' sh_compare(cap, c("Southwark", "Camden"), "EandR1_houshratot_exptot")
+#'
+#' # Find a line of the return by words
+#' sh_find("new construction", source = "capital")
 #' @export
 sh_capital <- function(measures = NULL, years = NULL,
                        items = c("housing", "all"), form = NULL,
                        authorities = c("housing", "all"),
-                       geography = c("as_published", "current"),
+                       geography = "as_published",
                        format = c("wide", "long"),
                        drop = c("not_applicable", "none", "missing"),
                        totals = FALSE, names = c("auto", "plain", "code"),
                        file = NULL, refresh = FALSE) {
+  geo <- check_geography(geography)
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
   outturn_table(capital_spec(), measures, years, form, arg_match(items),
-                arg_match(authorities), arg_match(geography), arg_match(format),
+                arg_match(authorities), geography, arg_match(format),
                 arg_match(drop), totals, file, refresh, names = arg_match(names))
 }
 
@@ -162,7 +172,7 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
   check_flag(totals, "totals")
   check_flag(refresh, "refresh")
   if (totals && geography == "current") {
-    cli::cli_abort("{.arg totals} cannot be combined with {.code geography = \"current\"}.")
+    cli::cli_abort("{.arg totals} cannot be combined with {.code geography = \"latest\"}.")
   }
   raw <- outturn_read(spec$id, file, refresh)
   dat <- raw$data

@@ -15,7 +15,7 @@
 #' The result is missing for an authority and year when any of the
 #' figures it needs is missing, and a rate is missing when the figure it
 #' is divided by is zero. Nothing is estimated or filled in. With
-#' `geography = "current"` the parts are added into current districts
+#' `geography = "latest"` the parts are added into current districts
 #' first and the calculation is done afterwards, so rates are correct for
 #' merged authorities.
 #'
@@ -32,12 +32,16 @@
 #' @seealso [sh_notes()], which gives the same explanation for the
 #'   aggregates in a table you already have.
 #' @examples
+#' # What can the package work out, and how?
 #' sh_aggregates()
-#' sh_aggregates("vacant")
-#' \dontrun{
-#' empty <- sh_lahs(c("vacant_council_total", "vacant_unavailable_all", "vacancy_rate"))
-#' sh_notes(empty)
-#' }
+#' sh_aggregates("vacant")[, c("name", "start_year", "calculation")]
+#'
+#' # The series on homes unavailable for letting was split in two in 2022-23.
+#' # The aggregate carries it across the break; the last column shows it adds up.
+#' empty <- sh_lahs(c("vacant_unavailable_all", "e2db", "e2dd", "e2de"),
+#'                  years = 2020:2023, file = sh_example("lahs"))
+#' empty[empty$la_name == "Southwark", c("year_label", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
+#' sh_notes(empty)$note[1]
 #' @export
 sh_aggregates <- function(search = NULL) {
   spec <- aggregate_spec()
@@ -132,6 +136,8 @@ aggregate_notes <- function(names, spec) {
 # parts by code, work the aggregates out, and return them next to any
 # published measures that were asked for, in the order asked.
 lahs_with_aggregates <- function(measures, years, geography, format, drop, names, file, refresh) {
+  # The boundaries were announced once by sh_lahs(); do not repeat it.
+  rlang::local_options(socialhousingR.quiet_geography = TRUE)
   spec <- aggregate_spec("lahs")
   agg <- is_aggregate(measures)
   agg_names <- tolower(measures[agg])

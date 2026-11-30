@@ -21,11 +21,11 @@
 #'   one of `empl`, `run_exp`, `tot_exp`, `sfc`, `oth_inc`, `tot_inc`,
 #'   `net_cur_exp`, `cap_items` or `net_tot_cst`. `la_code` is `NA` where
 #'   the authority's 'ONS' code could not be found.
-#' @examples
-#' \dontrun{
-#' x <- sh_ro4_annual("RO4_2016-17_data_by_LA.xlsx")
+#' @examplesIf interactive()
+#' # Read one year's housing revenue workbook, fetched with sh_finance_workbooks()
+#' books <- sh_finance_workbooks(download = TRUE)
+#' x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2016][1])
 #' x[x$line == "Repairs and maintenance", ]
-#' }
 #' @export
 sh_ro4_annual <- function(file) {
   check_installed("readxl", reason = "to read Excel workbooks.")

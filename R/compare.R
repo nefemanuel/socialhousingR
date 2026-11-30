@@ -20,11 +20,13 @@
 #'   authority; with two authorities, also `difference` (first minus
 #'   second) and `ratio` (first divided by second).
 #' @examples
-#' \dontrun{
+#' # Put two boroughs side by side on one measure
+#' x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
+#' sh_compare(x, c("Islington", "Hackney"), "waiting_list", years = 2019:2024)
+#' @examplesIf interactive()
+#' # The same with spending on council housing repairs, from the full data
 #' fin <- sh_housing_finance("hra_repairs")
 #' sh_compare(fin, c("Islington", "Hackney"))
-#' sh_compare(sh_lahs(c("a1a", "cc1a")), c("Islington", "Hackney"), "cc1a", years = 2015:2024)
-#' }
 #' @export
 sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
   variable <- measure_as_named(measure, data)

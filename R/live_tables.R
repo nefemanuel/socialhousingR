@@ -59,11 +59,14 @@
 #' @param table Table number, for example `115` or `"702"`.
 #' @param years Financial years to keep, given as the starting year
 #'   (`2006` for 2006-07). `NULL` keeps every year.
-#' @param geography `"as_published"` keeps the authorities named in the
-#'   table. `"current"` adds former districts into the authorities that
-#'   replaced them; a total is missing if any part is missing. Rents are
-#'   averages and cannot be added, so `"current"` is refused for rent
-#'   tables.
+#' @param geography Which local authority boundaries to use.
+#'   `"as_published"` (the default) leaves each figure with the authority
+#'   that reported it. A year, such as `2015` or `"2015-16"`, puts every
+#'   figure on the boundaries in place that year, adding merged
+#'   authorities together. `"latest"` uses the newest boundaries the
+#'   package holds. If the year asked for is newer than those, the latest
+#'   are used and the console says which. See the section on boundaries
+#'   in [sh_lahs()].
 #' @param drop `"missing"` (the default) leaves out cells with no number.
 #'   `"none"` keeps them, with the published marker in `flag`.
 #' @param file Path to a copy of the table. If `NULL` the table is
@@ -71,7 +74,7 @@
 #' @param refresh Download again even if a cached copy exists.
 #'
 #' @details
-#' With `geography = "current"`, figures for authorities that have since
+#' With `geography = "latest"`, figures for authorities that have since
 #' merged are added together. A total is only given when every former
 #' authority has a figure for the period. Otherwise it is `NA`, flagged
 #' `"[incomplete]"`, and a warning says how many totals were affected. For
@@ -85,20 +88,25 @@
 #'   tables only), `period_start`, `period_end`, `frequency`, `status`,
 #'   `measure`, `code`, `landlord`, `unit`, `value`, `raw` and `flag`.
 #' @examples
-#' \dontrun{
+#' # Which tables are supported, and when is LAHS the longer series?
+#' sh_live_tables()[, c("table", "title", "coverage")]
+#' @examplesIf interactive()
 #' # Housing association homes in each area since 1997
-#' sh_live_table(115)
+#' ha <- sh_live_table(115)
+#' sh_plot(ha, la = c("Hackney", "Islington"))
 #'
 #' # Right to Buy sales by quarter
 #' sh_live_table(691, years = 2012:2015)
-#' }
+#'
+#' # Council stock on the boundaries of 2015
+#' sh_live_table(116, geography = 2015)
 #' @seealso [sh_live_tables()], [sh_lahs()], [sh_sales()]
 #' @export
 sh_live_table <- function(table, years = NULL,
-                          geography = c("as_published", "current"),
+                          geography = "as_published",
                           drop = c("missing", "none"),
                           file = NULL, refresh = FALSE) {
-  geography <- arg_match(geography)
+  geo <- check_geography(geography)
   drop <- arg_match(drop)
   years <- check_years(years)
   check_flag(refresh, "refresh")
@@ -116,12 +124,14 @@ sh_live_table <- function(table, years = NULL,
       "i" = "Supported tables: {.val {reg$table}}. See {.fn sh_live_tables}."
     ), class = "socialhousingR_unknown_table")
   }
-  if (geography == "current" && grepl("per_week", spec$unit)) {
-    cli::cli_abort(c(
-      "Rents are averages, so they cannot be added into current authorities.",
+  if (geo$mode == "current" || geo$regroup) {
+    if (grepl("per_week", spec$unit)) cli::cli_abort(c(
+      "Rents are averages, so they cannot be added together into merged authorities.",
       "i" = "Use {.code geography = \"as_published\"}."
     ), class = "socialhousingR_not_additive")
+    if (geo$regroup) return(regroup_call(geo))
   }
+  geography <- geo$mode
 
   if (is.null(file)) {
     got <- sh_fetch(paste0("live_table_", id), refresh = refresh)

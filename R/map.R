@@ -23,19 +23,29 @@
 #' @details
 #' The map uses today's local authorities. Tables on older boundaries have
 #' councils that no longer exist, which cannot be placed; a message says
-#' how many. Ask for the data with `geography = "current"` to avoid this.
+#' how many. Ask for the data with `geography = "latest"` to avoid this.
 #'
 #' Authorities with no figure are drawn in grey.
 #'
 #' @return A `ggplot` object.
 #' @seealso [sh_plot()] for change over time.
 #' @export
-#' @examples
-#' \dontrun{
-#' stock <- sh_stock("local_authority", geography = "current")
+#' @examplesIf requireNamespace("sf", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)
+#' # Where in Inner London is council housing concentrated?
+#' stock <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
+#' sh_map(stock, measure = "council_stock", year = 2023,
+#'        boundaries = sh_example("boundaries"))
+#'
+#' # And where does most of it stand empty? Add to the map like any ggplot.
+#' sh_map(stock, measure = "vacancy_rate", year = 2023,
+#'        boundaries = sh_example("boundaries")) +
+#'   ggplot2::labs(title = "Empty council homes, Inner London")
+#' @examplesIf interactive()
+#' # Whole regions, counties or combined authorities, with boundaries from the ONS
+#' stock <- sh_lahs("council_stock")
 #' sh_map(stock, year = 2023, region = "South East")
+#' sh_map(stock, year = 2023, combined_authority = "Greater Manchester")
 #' sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
-#' }
 sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
                    county = NULL, combined_authority = NULL) {
@@ -89,7 +99,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     cli::cli_inform(c(
       "!" = "{length(lost)} area{?s} in the data {?is/are} not on the map.",
       "i" = "They are councils that no longer exist, or areas the boundaries leave out.",
-      "i" = "Ask for the data with {.code geography = \"current\"}."
+      "i" = "Ask for the data with {.code geography = \"latest\"}."
     ))
   }
   shp$value <- x$value[match(shp$la_code, x$la_code)]
@@ -100,19 +110,30 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     ), class = "socialhousingR_no_data")
   }
 
-  credit <- c(d$caption, if (!own)
-    "Boundaries: Office for National Statistics, Open Government Licence v3.0. Contains OS data (c) Crown copyright and database right.")
+  credit <- c(
+    d$caption,
+    if (anyNA(shp$value)) "Grey areas have no figure for this year.",
+    if (!own) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
+  )
   ggplot2::ggplot(shp) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$value), colour = "white", linewidth = 0.15) +
-    ggplot2::scale_fill_viridis_c(labels = chart_number, na.value = "grey85",
+    ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
                                   option = "viridis", direction = -1) +
     ggplot2::coord_sf(datum = NA) +
-    ggplot2::labs(fill = d$ylab, subtitle = year_label(year),
-                  caption = paste(credit, collapse = "\n")) +
+    ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", year_label(year)),
+                  fill = d$unit, caption = paste(credit, collapse = "\n")) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),
-                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8),
-                   plot.margin = ggplot2::margin(6, 6, 6, 6))
+                   plot.title = ggplot2::element_text(face = "bold", size = 14,
+                                                      margin = ggplot2::margin(b = 4)),
+                   plot.subtitle = ggplot2::element_text(colour = "#4D4D4D",
+                                                         margin = ggplot2::margin(b = 8)),
+                   plot.title.position = "plot", plot.caption.position = "plot",
+                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
+                                                        lineheight = 1.1,
+                                                        margin = ggplot2::margin(t = 10)),
+                   legend.title = ggplot2::element_text(size = 10),
+                   plot.margin = ggplot2::margin(10, 10, 10, 10))
 }
 
 #' Local authority and region boundaries
@@ -131,11 +152,11 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
 #'   `region_name` and the geometry. For `"region"`: `region_code`,
 #'   `region_name` and the geometry.
 #' @export
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
+#' # Draw the regions, or join the boundaries to your own data
 #' las <- sh_boundaries()
 #' plot(las["region_name"])
-#' }
+#' regions <- sh_boundaries("region")
 sh_boundaries <- function(level = c("la", "region"), refresh = FALSE) {
   level <- arg_match(level)
   check_flag(refresh, "refresh")

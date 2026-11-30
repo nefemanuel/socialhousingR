@@ -25,10 +25,10 @@
 #' @return A tibble with the standard identifying columns, the
 #'   publisher's own authority code (`la_lgf_code`), and `sheet`, `group`,
 #'   `measure`, `item`, `landlord` and `value`.
-#' @examples
-#' \dontrun{
-#' sh_cor_annual("Capital_Outturn_Return__COR4__2007-08_data.xls")
-#' }
+#' @examplesIf interactive()
+#' # Read one year's capital outturn workbook, fetched with sh_finance_workbooks()
+#' books <- sh_finance_workbooks(download = TRUE)
+#' sh_cor_annual(books$path[books$form == "COR4" & books$year == 2007][1])
 #' @export
 sh_cor_annual <- function(file, items = c("housing", "all")) {
   items <- arg_match(items)

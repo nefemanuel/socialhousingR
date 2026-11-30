@@ -29,10 +29,9 @@
 #' @return A tibble with one row per variable: `code`, `section`,
 #'   `description`, `note`, `optional`, `scope`, `start_year`, `end_year`,
 #'   `landlord` and `landlord_basis`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive()
+#' # The publisher's own description of every LAHS question about waiting lists
 #' sh_dictionary("lahs", search = "waiting list")
-#' }
 #' @export
 sh_dictionary <- function(source = "lahs", search = NULL, file = NULL,
                           refresh = FALSE) {

@@ -26,13 +26,26 @@
 #' returned as character columns.
 #'
 #' @section Boundaries:
-#' With `geography = "as_published"` rows use the authority that made the
-#' return in that year. With `geography = "current"` rows are added
-#' together into the current local authority districts, using the mapping
-#' the publisher supplies in the file. Adding is right for counts and
-#' money. It is wrong for averages, rents, rates and percentages, which
-#' you should recompute from their components. If any merged authority
-#' has a missing value the total is `NA`.
+#' @section Boundaries:
+#' Local authorities have been merged several times: in 2009, 2019, 2020,
+#' 2021 and 2023. `geography` says which boundaries a table uses.
+#'
+#' * `"as_published"` (the default) leaves every figure with the
+#'   authority that made the return that year. Nothing is added up.
+#' * A year, for example `geography = 2015`, puts every figure on the
+#'   boundaries in place that year. Authorities that had merged by then
+#'   are added together. Authorities created later cannot be split back,
+#'   so their rows are left as published and the console says which.
+#' * `"latest"` uses the newest boundaries the package holds (those of
+#'   2023-24 and 2024-25), which gives areas that match across every
+#'   year. A year newer than that falls back to the latest, and the
+#'   console says so.
+#'
+#' Adding is right for counts and money. It is wrong for averages, rents,
+#' rates and percentages, which you should recompute from their
+#' components; the totals and rates in [sh_aggregates()] are worked out
+#' after the adding. If any merged authority has a missing value the
+#' total is `NA`.
 #'
 #' @param measures What to return: plain names such as `"waiting_list"`
 #'   or `"council_stock"` (see [sh_find()]), or LAHS question codes such
@@ -50,7 +63,14 @@
 #'   `c("a", "c")`. Selects every variable whose code belongs to one of
 #'   them. Section C codes begin `cc`, so `"c"` and `"cc"` both work.
 #'   Ignored when `variables` is given.
-#' @param geography `"as_published"` (default) or `"current"`.
+#' @param geography Which local authority boundaries to use.
+#'   `"as_published"` (the default) leaves each figure with the authority
+#'   that reported it. A year, such as `2015` or `"2015-16"`, puts every
+#'   figure on the boundaries in place that year, adding merged
+#'   authorities together. `"latest"` uses the newest boundaries the
+#'   package holds. If the year asked for is newer than those, the latest
+#'   are used and the console says which. See the section on boundaries
+#'   in [sh_lahs()].
 #' @param format `"wide"` (default) gives one column per variable.
 #'   `"long"` gives one row per variable with `value`, `raw`, `flag` and
 #'   `landlord` columns, and is the only shape that keeps the publisher's
@@ -67,24 +87,37 @@
 #'   `la_name`, `year`, `year_label`, `period_start`, `period_end`,
 #'   `frequency` and `status`.
 #' @examples
-#' \dontrun{
-#' # Everything in section A for 2010-11 onwards, on current boundaries
-#' sh_lahs(section = "a", years = 2010:2024, geography = "current")
+#' # How have council stock and the waiting list moved in Hackney and Islington?
+#' # (This runs on the sample for Inner London that comes with the package.)
+#' x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
+#' recent <- sh_areas(x, la = c("Hackney", "Islington"))
+#' recent[recent$year >= 2020, c("la_name", "year_label", "council_stock", "waiting_list")]
 #'
-#' # One variable, keeping missing-value markers
-#' sh_lahs("council_stock", format = "long")
+#' # What do the columns mean, and which LAHS questions are they?
+#' sh_notes(x)
 #'
-#' # What each column means, with the publisher's code in brackets
-#' sh_notes(sh_lahs(c("council_stock", "waiting_list")))
-#' }
+#' # How much of each borough's stock stands empty? A rate the package works out.
+#' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023, file = sh_example("lahs"))
+#' empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")]
+#'
+#' # One measure with the publisher's missing-value markers kept
+#' long <- sh_lahs("rtb_sales", years = 2020:2024, format = "long", file = sh_example("lahs"))
+#' head(long[, c("la_name", "year_label", "measure", "code", "value", "flag")])
+#' @examplesIf interactive()
+#' # The same for every authority in England. The first call downloads the file.
+#' stock <- sh_lahs(c("council stock", "waiting list"))
+#' sh_plot(stock, la = c("Hackney", "Islington"))
+#'
+#' # Everything in section E (empty homes) on today's boundaries
+#' sh_lahs(section = "e", years = 2010:2024, geography = "latest")
 #' @export
 sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
-                    geography = c("as_published", "current"),
+                    geography = "as_published",
                     format = c("wide", "long"),
                     drop = c("not_applicable", "none", "missing"),
                     names = c("auto", "plain", "code"),
                     file = NULL, refresh = FALSE) {
-  geography <- arg_match(geography)
+  geo <- check_geography(geography)
   format <- arg_match(format)
   drop <- arg_match(drop)
   names <- arg_match(names)
@@ -101,6 +134,8 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   if (any(is_aggregate(measures))) {
     return(lahs_with_aggregates(measures, years, geography, format, drop, names, file, refresh))
   }
+  if (geo$regroup) return(regroup_call(geo))
+  geography <- geo$mode
 
   raw <- lahs_read(file, refresh)
   lay <- lahs_layout(raw$data)
@@ -131,7 +166,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
 
   if (geography == "current") {
     if (is.na(lay$current_code)) {
-      cli::cli_abort("This LAHS file has no current-boundary columns, so {.code geography = \"current\"} is not available.")
+      cli::cli_abort("This LAHS file has no current-boundary columns, so {.code geography = \"latest\"} is not available.")
     }
     agg <- lahs_aggregate(ids, parsed, id_col(lay$current_code), id_col(lay$current_name))
     ids <- agg$ids

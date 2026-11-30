@@ -29,17 +29,19 @@
 #' @seealso [sh_map()] for a map of one year; [sh_compare()] for the same
 #'   comparison as a table.
 #' @export
-#' @examples
-#' sales <- data.frame(
-#'   la_code = rep(c("E09000012", "E09000019"), each = 3),
-#'   la_name = rep(c("Hackney", "Islington"), each = 3),
-#'   year = rep(2000:2002, 2),
-#'   value = c(410, 520, 610, 380, 450, 500)
-#' )
-#' if (requireNamespace("ggplot2", quietly = TRUE)) {
-#'   sh_plot(sales, la = c("Hackney", "Islington"), years = 2000:2002) +
-#'     ggplot2::labs(y = "Right to Buy sales")
-#' }
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' # Right to Buy sales in Hackney and Islington in the 2000s
+#' x <- sh_lahs(c("rtb sales", "council stock", "vacancy rate"), file = sh_example("lahs"))
+#' sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales", years = 2000:2010)
+#'
+#' # It is a ggplot, so change anything you like
+#' sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
+#'   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
+#'   ggplot2::theme(legend.position = "top")
+#'
+#' # Several measures get a panel each; a county gives every borough a line
+#' sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
+#' sh_plot(x, county = "Inner London", measure = "council_stock", years = 2010:2024)
 sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL) {
@@ -64,18 +66,25 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
     p <- p + ggplot2::scale_x_date() + ggplot2::labs(x = NULL)
   } else {
     yrs <- sort(unique(x$x))
-    brk <- yrs[yrs %in% pretty(yrs, n = min(length(yrs), 8L))]
+    panels <- length(unique(x$measure))
+    brk <- yrs[yrs %in% pretty(yrs, n = min(length(yrs), if (panels > 1L) 4L else 8L))]
     if (!length(brk)) brk <- yrs
     p <- p + ggplot2::scale_x_continuous(breaks = brk, labels = year_label(brk)) +
       ggplot2::labs(x = "Financial year")
   }
   p <- p +
-    ggplot2::scale_y_continuous(labels = chart_number) +
-    ggplot2::labs(y = d$ylab, caption = d$caption) +
+    ggplot2::scale_y_continuous(labels = chart_labels(d$unit)) +
+    ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
+                  subtitle = if (n_la > 8L && !is.null(d$title)) d$where, y = d$ylab,
+                  caption = d$caption) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(legend.position = "bottom", panel.grid.minor = ggplot2::element_blank(),
+                   plot.title = ggplot2::element_text(face = "bold", size = 14),
+                   plot.title.position = "plot", plot.caption.position = "plot",
+                   plot.subtitle = ggplot2::element_text(colour = "#4D4D4D"),
                    plot.background = ggplot2::element_rect(fill = "white", colour = NA),
-                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D"))
+                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
+                                                        lineheight = 1.1))
   if (length(unique(x$measure)) > 1L) {
     p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$measure), scales = "free_y",
                                  labeller = ggplot2::label_wrap_gen(width = 45))
@@ -88,10 +97,89 @@ chart_colours <- function(n) {
   c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#F0E442")[seq_len(n)]
 }
 
+# What the figure is, in a line or two: the publisher's description, or
+# for a figure this package worked out, what it is and the formula.
+chart_meaning <- function(used) {
+  if (is.null(used) || !nrow(used)) return(NULL)
+  one <- function(name, meaning, many) {
+    if (is.na(meaning) || !nzchar(meaning) || identical(meaning, name)) return(NULL)
+    calc <- regmatches(meaning, regexpr("Calculated by socialhousingR: [^.]*(\\.[0-9][^.]*)*", meaning))
+    first <- sub("\\. Calculated by socialhousingR:.*$", "", meaning)
+    first <- sub("^([^.]*(\\.[0-9][^.]*)*)\\..*$", "\\1", first)
+    first <- trimws(gsub("\\s*\\(using the Census definition[^)]*\\)", "", first))
+    txt <- paste0(first, ".", if (length(calc)) paste0(" ", sub("Calculated by socialhousingR", "Calculated", calc), "."))
+    if (many) txt <- paste0(chart_title(name), ": ", txt)
+    paste(strwrap(txt, 105), collapse = "\n")
+  }
+  out <- unlist(Map(one, used$name, used$meaning, nrow(used) > 1L), use.names = FALSE)
+  if (length(out)) out else NULL
+}
+
+# The unit to print on an axis or legend, when it can be told.
+chart_unit <- function(names, used, value) {
+  if (identical(value, "per_person")) return(NULL)
+  text <- tolower(paste(c(names, if (!is.null(used)) used$meaning), collapse = " "))
+  nm <- tolower(paste(names, collapse = " "))
+  if (length(names) != 1L) return(NULL)
+  if (grepl("_rate$|_share$|percent|proportion", nm) || grepl("as a percentage|percentage of", text)) return("%")
+  if (grepl("pounds per week|weekly|per week", text)) return("\u00a3 per week")
+  if (grepl("price|discount|arrears|spend|expenditure|income|receipts|pounds|gbp|rent roll|rents \\(gross\\)", text)) return("\u00a3")
+  if (grepl("household|waiting list|register", text)) return("Households")
+  if (grepl("dwelling|homes|stock|units|vacant|sold|sales|completed|started", text)) return("Homes")
+  NULL
+}
+
+# Numbers on an axis or legend, written for their unit.
+chart_labels <- function(unit) {
+  if (identical(unit, "%")) return(function(x) ifelse(is.na(x), "", paste0(format(round(x, 1), nsmall = 1, trim = TRUE), "%")))
+  if (!is.null(unit) && startsWith(unit, "\u00a3")) return(function(x) ifelse(is.na(x), "", paste0("\u00a3", chart_number(x))))
+  chart_number
+}
+
+# "Source: MHCLG, Local Authority Housing Statistics (a1a)"
+chart_source <- function(from) {
+  if (is.null(from)) return(NULL)
+  x <- from
+  x <- sub("^LAHS", "MHCLG, Local Authority Housing Statistics", x)
+  x <- sub("^Regulator of Social Housing SDR.*$", "Regulator of Social Housing, Statistical Data Return", x)
+  x <- sub("^Affordable housing supply open data", "MHCLG, affordable housing supply open data", x)
+  x <- sub("^(Live Table|Revenue outturn|Capital outturn|Social housing sales)", "MHCLG, \\1", x)
+  x <- sub("^CORE lettings", "MHCLG, CORE social housing lettings", x)
+  paste(strwrap(paste0("Source: ", x, "."), 105), collapse = "\n")
+}
+
+# Where the chart is about, for a subtitle: "London", "Kent", "Hackney and
+# Islington", or "England" when nothing was chosen.
+chart_where <- function(la, region, county, combined_authority, out) {
+  parts <- character()
+  if (!is.null(region)) {
+    reg <- sh_regions()
+    parts <- c(parts, reg$region_name[match(resolve_region(region), reg$region_code)])
+  }
+  if (!is.null(county)) {
+    cty <- sh_counties()
+    parts <- c(parts, cty$county_name[match(resolve_group(county, "county"), cty$county_code)])
+  }
+  if (!is.null(combined_authority)) {
+    ca <- sh_combined_authorities()
+    parts <- c(parts, paste(ca$combined_authority_name[match(
+      resolve_group(combined_authority, "combined_authority"), ca$combined_authority_code)],
+      "Combined Authority"))
+  }
+  if (!is.null(la)) {
+    nm <- unique(out$la_name)
+    parts <- c(parts, if (length(nm) <= 3L) nm else paste(length(nm), "local authorities"))
+  }
+  if (!length(parts)) return("England")
+  if (length(parts) == 1L) return(parts)
+  paste0(paste(parts[-length(parts)], collapse = ", "), " and ", parts[length(parts)])
+}
+
 # "council_stock" -> "Council stock", keeping common abbreviations upper case.
 chart_title <- function(x) {
   x <- gsub("_", " ", x, fixed = TRUE)
   x <- sub("^ha ", "housing association ", x)
+  x <- sub("\\b(supported )?rent (net|gross|formula)\\b", "\\1\\2 rent", x)
   for (a in c("rtb", "hra", "epc", "gf", "ta", "la", "lsvt", "gbp")) {
     x <- gsub(paste0("\\b", a, "\\b"), toupper(a), x)
   }
@@ -214,26 +302,21 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     cli::cli_abort("There are no figures to plot for this choice.",
                    class = "socialhousingR_no_data", call = call)
   }
-  # Say what each measure means, with the publisher's code in brackets.
+  # The words on the chart: a plain title, where and when, the unit, and a
+  # short caption saying what the figure is and where it came from.
   from <- source_line(original, unique(out$measure))
-  # Axis and panel titles use the plain name; the caption says what each
-  # measure means, with the publisher's code in brackets.
-  meaning <- NULL
-  if (!is.null(notes)) {
-    used <- notes[notes$name %in% unique(out$measure), , drop = FALSE]
-    used <- used[used$note != used$name, , drop = FALSE]
-    if (nrow(used)) {
-      meaning <- chart_wrap(paste0(chart_title(used$name), ": ", used$note), 100)
-    }
-  }
+  used <- if (is.null(notes)) NULL else notes[notes$name %in% unique(out$measure), , drop = FALSE]
+  what <- chart_meaning(used)
+  unit <- chart_unit(unique(out$measure), used, value)
   out$measure <- chart_title(out$measure)
   ms <- unique(out$measure)
-  ylab <- if (length(ms) == 1L && !identical(ms, "Value")) ms else NULL
-  if (identical(value, "value_real")) ylab <- paste(c(ylab, "(real terms)"), collapse = " ")
-  if (identical(value, "per_person")) ylab <- paste(c(ylab, "per person"), collapse = " ")
+  title <- if (length(ms) == 1L && !identical(ms, "Value")) ms else NULL
+  if (identical(value, "value_real") && !is.null(title)) title <- paste(title, "(real terms)")
+  if (identical(value, "per_person") && !is.null(title)) title <- paste(title, "per person")
   if (!is.null(from)) cli::cli_inform(c("i" = "Source: {from}"))
-  list(data = out, dated = dated, ylab = ylab,
-       caption = if (!is.null(from) || !is.null(meaning)) {
-         paste(c(meaning, if (!is.null(from)) paste("Source:", from)), collapse = "\n")
-       })
+  credit <- chart_source(from)
+  list(data = out, dated = dated, title = title, unit = unit,
+       ylab = if (is.null(unit)) title else unit,
+       where = chart_where(la, region, county, combined_authority, out),
+       caption = if (length(c(what, credit))) paste(c(what, credit), collapse = "\n"))
 }
