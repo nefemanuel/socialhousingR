@@ -102,3 +102,11 @@
   in the area by council homes in the area, the two counts the return has
   always had. The rate on homes owned (2011-12 onwards) is kept as
   `vacancy_rate_owned`.
+* The Local Authority Housing Statistics are now the first port of call.
+  `sh_find()` lists them ahead of the live tables (the finance series
+  still leads for money) and has a `see_also` column saying when another
+  source is the better choice. Each live table says whether LAHS has the
+  measure for longer (`sh_live_tables()$lahs`, and once per session when
+  a table is read). The README has a "Which source to use" section.
+* `sh_find()` matches whole-word starts, so "rent" no longer finds
+  "current".

@@ -36,6 +36,37 @@ out one measure for chosen authorities, `sh_define()` gives the statutory
 basis of common terms, `sh_aggregates()` lists the totals and rates the
 package works out, and `sh_cite()` gives the citation for a table.
 
+## Which source to use
+
+Start with the Local Authority Housing Statistics (LAHS). It is one
+file holding what every council reports about its own housing. The
+core series (stock, empty homes, sales, waiting lists) run by authority
+from between 1978-79 and 1986-87 to the latest year, and no other source
+here covers as much for as long. `sh_find()` lists it first.
+
+| You want | Start with | Use something else when |
+|---|---|---|
+| Council stock, empty homes, waiting lists, lettings, evictions, sales, by authority | `sh_lahs()` | You need an England or regional total: use the live table (`sh_stock()`, `sh_waiting_lists()`). The publisher's totals include estimates for missing returns; adding up authorities does not. |
+| Right to Buy sales | `sh_lahs("rtb_sales")`, annual from 1980-81 | You need quarters (`sh_live_table(691)`, to 2020-21) or sales by scheme (`sh_sales()`). |
+| Spending, income and capital | `sh_housing_finance()` | You need a single line of the return: `sh_revenue()`, `sh_capital()`. LAHS has rent roll and arrears but little else on money. |
+| Average rents | `sh_rents()` | LAHS open data does not hold average weekly rents. |
+| Housing association stock and rents | `sh_stock("housing_association")`, `sh_rents("housing_association")` | LAHS does not cover housing associations. |
+| Affordable housing supply | Live table 1008 on GOV.UK (not in the package yet) | LAHS counts only homes not reported to Homes England or the GLA. |
+
+Three things to keep in mind when using LAHS:
+
+- It holds what authorities returned. Nothing is estimated for the ones
+  that did not, so sums across authorities fall short of the published
+  England totals in years with missing returns.
+- From 2021-22 the stock and vacancy questions are answered by about
+  160 authorities, against 300 or more before.
+- Figures are self-reported. Where the return asks the same thing two
+  ways the answers do not always agree.
+
+The package says the same in use: `sh_find()` has a `see_also` column,
+each live table says once per session whether LAHS has the measure for
+longer, and `sh_live_tables()$lahs` gives that for every table.
+
 ## Getting started
 
 You do not need to download any data first. These steps start from a
@@ -60,7 +91,8 @@ library(socialhousingR)
 ```
 
 **3. Find what you want.** `sh_find()` searches every source by plain
-words and tells you which function holds each measure.
+words and tells you which function holds each measure. The first place
+to look is listed first.
 
 ```r
 sh_find("waiting list")
