@@ -62,11 +62,18 @@ source_line <- function(data, measures = NULL) {
   }
   codes <- notes$code[notes$name %in% shown]
   codes <- unique(codes[!is.na(codes) & nzchar(codes)])
-  if (!length(codes)) return(short)
-  listed <- utils::head(codes, 6L)
-  more <- length(codes) - length(listed)
-  paste0(short, " (", paste(listed, collapse = ", "),
-         if (more > 0L) paste0(" and ", more, " more"), ")")
+  # Figures this package worked out are traced to the codes they use.
+  parts <- if (is.null(notes$parts)) character() else notes$parts[notes$name %in% shown]
+  parts <- unique(unlist(strsplit(parts[!is.na(parts)], ", ", fixed = TRUE)))
+  brief <- function(x) {
+    listed <- utils::head(x, 6L)
+    more <- length(x) - length(listed)
+    paste0(paste(listed, collapse = ", "), if (more > 0L) paste0(" and ", more, " more"))
+  }
+  inside <- c(if (length(codes)) brief(codes),
+              if (length(parts)) paste("calculated from", brief(parts)))
+  if (!length(inside)) return(short)
+  paste0(short, " (", paste(inside, collapse = "; "), ")")
 }
 
 # Say in the console where a result came from.

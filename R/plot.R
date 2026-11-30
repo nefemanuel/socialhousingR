@@ -144,6 +144,9 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
       cli::cli_abort("Column {.val {value}} is not in the table.",
                      class = "socialhousingR_bad_argument", call = call)
     }
+    # A table holding one measure needs no telling which to draw.
+    known <- intersect(attr(data, "sh_notes")$name, names(data))
+    if (is.null(measure) && length(known) == 1L) measure <- known
     if (is.null(measure)) {
       cli::cli_abort(c(
         "For a wide table, name the column or columns to use with {.arg measure}.",
@@ -195,6 +198,11 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
                     x = data$.x, measure = data$.measure, value = data$.value,
                     stringsAsFactors = FALSE)
   out <- out[order(out$measure, out$la_name, out$x), , drop = FALSE]
+  # Do not stretch the axis over years with nothing to show.
+  if (any(!is.na(out$value))) {
+    span <- range(out$x[!is.na(out$value)])
+    out <- out[out$x >= span[1] & out$x <= span[2], , drop = FALSE]
+  }
   rownames(out) <- NULL
   if (!nrow(out) || all(is.na(out$value))) {
     cli::cli_abort("There are no figures to plot for this choice.",

@@ -36,7 +36,9 @@
 #'
 #' @param measures What to return: plain names such as `"waiting_list"`
 #'   or `"council_stock"` (see [sh_find()]), or LAHS question codes such
-#'   as `"cc1a"`. `NULL` returns every variable.
+#'   as `"cc1a"`. Totals and rates this package works out, such as
+#'   `"vacancy_rate"`, can be asked for in the same way: see
+#'   [sh_aggregates()]. `NULL` returns every published variable.
 #' @param names How measures are named in the result. `"auto"` (default)
 #'   keeps what you typed, and uses plain names when you ask for
 #'   everything or for a section. `"plain"` always uses plain names and
@@ -90,6 +92,10 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   section <- check_names(section, "section")
   years <- check_years(years)
   check_flag(refresh, "refresh")
+
+  if (any(is_aggregate(measures))) {
+    return(lahs_with_aggregates(measures, years, geography, format, drop, names, file, refresh))
+  }
 
   raw <- lahs_read(file, refresh)
   lay <- lahs_layout(raw$data)

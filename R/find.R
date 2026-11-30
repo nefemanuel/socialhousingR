@@ -25,6 +25,15 @@ sh_find <- function(text, source = NULL) {
                    class = "socialhousingR_bad_argument")
   }
   cat <- sh_extdata("measures.csv")
+  # Totals and rates the package works out are found the same way.
+  agg <- sh_aggregates()
+  cat <- rbind(data.frame(
+    source = "lahs", name = agg$name, code = NA_character_,
+    label = paste0(agg$label, " (calculated: ", agg$calculation, ")"),
+    landlord = "local_authority", start_year = as.character(agg$start_year),
+    end_year = as.character(agg$end_year),
+    how = sprintf('sh_lahs("%s")', agg$name), stringsAsFactors = FALSE
+  )[names(cat)], cat)
   if (!is.null(source)) {
     bad <- setdiff(source, unique(cat$source))
     if (length(bad)) {
