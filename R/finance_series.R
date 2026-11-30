@@ -4,7 +4,8 @@
 #' names, taking recent years from the multi-year revenue and capital
 #' data sets and earlier years (back to 2000-01 for capital, 2007-08 for
 #' revenue) from
-#' the series shipped with the package. Use [sh_finance_measures()] to see
+#' the series shipped with the package. Call `sh_housing_finance()` with
+#' nothing in the brackets to see
 #' the measures and how each is matched in old and new sources.
 #'
 #' Only years before the modern data sets begin are taken from annual
@@ -36,7 +37,8 @@
 #' Figures are in thousands of pounds, in cash terms.
 #'
 #' @param measures Names of the measures wanted, such as `"ta_gross"` or
-#'   `"hra_repairs"`. `NULL` returns all.
+#'   `"hra_repairs"`. Leave it out to list the measures there are.
+#'   `"all"` returns every one.
 #' @param annual_files Not normally needed: with `NULL` the earlier years
 #'   come from a series that was read from the annual workbooks and is
 #'   shipped with the package. Use `"download"` to fetch every workbook
@@ -72,7 +74,7 @@
 #'   gives the link and GOV.UK page of each `source_file`.
 #' @examples
 #' # What money measures are there?
-#' sh_finance_measures()[, c("measure", "label")]
+#' sh_housing_finance()[, c("measure", "label")]
 #' @examplesIf interactive()
 #' # 1. The National Audit Office (2025, Local government financial
 #' # sustainability) reports 2.13 billion pounds spent on temporary
@@ -94,6 +96,8 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
                                geography = "as_published",
                                revenue_file = NULL, capital_file = NULL,
                                refresh = FALSE, history = TRUE) {
+  if (is.null(measures)) return(finance_measures_list())
+  if (identical(tolower(measures), "all")) measures <- NULL
   authorities <- arg_match(authorities)
   geo <- check_geography(geography)
   if (geo$regroup) return(regroup_call(geo))
@@ -120,7 +124,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
       cli::cli_abort(c(
         "{.val {bad}} {?is/are} not {?a measure/measures} in the finance series.",
         "i" = if (length(near)) "Did you mean {.val {near}}?",
-        "i" = "{.fn sh_finance_measures} lists all {length(unique(cw$concept))} of them."
+        "i" = "{.code sh_housing_finance()} lists all {length(unique(cw$concept))} of them."
       ), class = "socialhousingR_bad_argument")
     }
     cw <- cw[cw$concept %in% measures, , drop = FALSE]
@@ -232,8 +236,14 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   out <- out[!(summary_src & duplicated(out[, c("la_code", "year", "concept")])), , drop = FALSE]
   dup <- duplicated(out[, c("la_code", "year", "concept")])
   if (any(dup)) {
-    n <- nrow(unique(out[dup, c("year", "concept")]))
-    cli::cli_warn("{n} year and measure combination{?s} matched more than one column; the first was kept.")
+    which_dup <- unique(out[dup, c("year", "concept")])
+    n <- nrow(which_dup)
+    shown <- utils::head(paste0(which_dup$concept, " in ", year_label(which_dup$year)), 5)
+    cli::cli_warn(c(
+      "{n} year and measure combination{?s} had more than one figure for the same authority; the first was kept.",
+      "i" = "{.val {shown}}{if (n > 5) ' and others'}.",
+      "i" = "This means two rows of a source file share one area code. Please report it."
+    ), class = "socialhousingR_duplicate_rows")
     out <- out[!dup, , drop = FALSE]
   }
 
@@ -380,17 +390,8 @@ finance_history <- function() {
   finance_memo$history
 }
 
-#' The housing finance measures and how they are matched
-#'
-#' @return A tibble with one row per measure: `measure` (the short name),
-#'   `old_name` (the longer name used in earlier versions), `label`, whose
-#'   housing it describes, its `scope` (social housing or not) with a
-#'   `note`, and the rules that find it in the modern data sets and in
-#'   the older workbooks.
-#' @examples
-#' sh_finance_measures()[, c("measure", "label", "scope")]
-#' @export
-sh_finance_measures <- function() {
+# The measures, as sh_housing_finance() returns them with nothing asked for.
+finance_measures_list <- function() {
   out <- sh_extdata("finance_concepts.csv")
   names(out)[names(out) == "concept"] <- "measure"
   tibble::as_tibble(out)
@@ -484,19 +485,6 @@ finance_match <- function(x, r, kind) {
     grepl(r$annual_measure, grp, ignore.case = TRUE)
 }
 
-#' Renamed to `sh_finance_measures()`
-#'
-#' Kept so that earlier code still runs.
-#'
-#' @return See [sh_finance_measures()].
-#' @keywords internal
-#' @export
-sh_finance_concepts <- function() {
-  cli::cli_inform("{.fn sh_finance_concepts} is now {.fn sh_finance_measures}.",
-                  .frequency = "once", .frequency_id = "socialhousingR_finance_concepts")
-  sh_finance_measures()
-}
-
 # The published name of a modern data file: from its link, or the name of
 # the local copy the caller passed.
 finance_file_name <- function(url, file) {
@@ -524,7 +512,7 @@ finance_file_name <- function(url, file) {
 #'
 #' Download them to read a line that is not one of the headline measures,
 #' with [sh_ro4_annual()] and [sh_cor_annual()], or to rebuild the series
-#' yourself with `sh_housing_finance(annual_files = "download")`.
+#' yourself with `sh_housing_finance("all", annual_files = "download")`.
 #'
 #' Capital outturn for 2000-01 to 2006-07 is published as one zip file,
 #' named in `archive`. Links were read from GOV.UK in November 2026.

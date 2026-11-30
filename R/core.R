@@ -31,6 +31,14 @@
 #'   year) is added. The table's title and the publisher's notes are
 #'   attached: `sh_notes()` gives them column by column and
 #'   `attr(x, "title")` is the table's title.
+#' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_core("1a")
+#' stopifnot(x$total[x$year == 2018] == 313964)
+#' options(old)
+#' }
 #' @examplesIf interactive()
 #' # Which tables are there?
 #' sh_core()                       # the tenancy tables

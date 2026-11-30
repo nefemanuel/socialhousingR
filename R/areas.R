@@ -31,16 +31,24 @@
 #' belong to no county and are named with `la`. Most authorities belong
 #' to no combined authority.
 #'
-#' Tables keep one row per local authority. To get a figure for the
-#' whole place, add up the authorities yourself; that is right for
-#' counts and money and wrong for rents, rates and averages.
+#' Tables keep one row per local authority. [sh_totals()] adds them up
+#' into a figure for each region, county or combined authority, or for
+#' England.
 #'
 #' @return `data`, with fewer rows. With no `data`, a tibble of the
 #'   regions, counties and combined authorities: `kind`, `code`, `name`
 #'   and how many of today's `authorities` each holds.
-#' @seealso [sh_plot()] and [sh_map()], which take the same arguments.
+#' @seealso [sh_totals()] to add the authorities in a place together;
+#'   [sh_plot()] and [sh_map()], which take the same arguments.
 #' @export
 #' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_areas(sh_lahs("council stock", years = 2023), county = "London")
+#' stopifnot(nrow(x) == 33)
+#' options(old)
+#' }
 #' # The larger places that can be named
 #' sh_areas()
 #' @examplesIf interactive()
@@ -94,34 +102,8 @@ sh_areas <- function(data = NULL, la = NULL, region = NULL, county = NULL,
   out
 }
 
-#' Regions of England
-#'
-#' Lists the nine regions and how many of today's local authorities each
-#' holds. `sh_areas()` with nothing in the brackets lists these together
-#' with the counties and combined authorities.
-#'
-#' @return A tibble with `region_code`, `region_name` and `authorities`.
-#' @export
-#' @examples
-#' sh_regions()
-#' @examplesIf interactive()
-#' # Name a region with `region`
-#' lists <- sh_waiting_lists()
-#' london <- sh_areas(lists, region = "London")
-#'
-#' # Households on the waiting list for every social rent home completed, by
-#' # region, 2024-25. Shelter found between 61 and 237; the revised files give
-#' # 61 (West Midlands) to 231 (North West).
-#' lists <- sh_lahs("waiting list", years = 2024)
-#' social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
-#' lk <- sh_la_lookup()
-#' lists$region <- lk$region_name[match(lists$la_code, lk$la_code)]
-#' by_region <- merge(aggregate(waiting_list ~ region, lists, sum),
-#'                    aggregate(value ~ region_name, social, sum),
-#'                    by.x = "region", by.y = "region_name")
-#' by_region$households_per_home <- round(by_region$waiting_list / by_region$value)
-#' by_region[order(by_region$households_per_home), ]
-sh_regions <- function() {
+# The nine regions and how many of today's authorities each holds.
+regions_list <- function() {
   lk <- sh_extdata("la_lookup.csv")
   cur <- unique(lk[c("current_code", "region_code", "region_name")])
   n <- table(cur$region_code)
@@ -133,7 +115,7 @@ sh_regions <- function() {
 
 # Every region, county and combined authority, as sh_areas() lists them.
 areas_list <- function() {
-  reg <- sh_regions()
+  reg <- regions_list()
   cty <- list_groups("county")
   ca <- list_groups("combined_authority")
   tibble::tibble(
@@ -272,7 +254,7 @@ squash_region <- function(x) {
 
 # Turn what the user typed into region codes.
 resolve_region <- function(region, call = rlang::caller_env()) {
-  reg <- sh_regions()
+  reg <- regions_list()
   key <- squash_region(reg$region_name)
   one <- function(r) {
     if (toupper(r) %in% reg$region_code) return(toupper(r))
@@ -320,4 +302,176 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
     hit
   }
   unique(vapply(la, one, character(1), USE.NAMES = FALSE))
+}
+
+
+#' Totals for England, regions, counties or combined authorities
+#'
+#' Adds the local authorities in a table together. Counts and money are
+#' summed. Rents, prices, rates and other averages cannot be added, so
+#' they are left out and the console says which.
+#'
+#' @param data A table returned by this package, with one row per local
+#'   authority.
+#' @param by What to total by: `"england"` (the default), `"region"`,
+#'   `"county"` or `"combined_authority"`.
+#'
+#' @details
+#' A total is the sum of the authorities that have a figure. The
+#' `authorities` column says how many that was, so a total built from
+#' fewer authorities than usual is easy to spot.
+#'
+#' Two cautions. The publisher's own England and regional totals include
+#' estimates for missing returns, so they can be a little higher than
+#' the sum of authorities. And in the Local Authority Housing Statistics
+#' the early years hold only the homes each district or borough owned
+#' itself: council stock adds up to 4.76 million at 1 April 1980 against
+#' national estimates of about 5.1 million, and 2.79 million against
+#' 2.81 million in 2001. Several authorities' stock more than doubles in
+#' a single year in the 1980s and 1990s (Milton Keynes, Basildon,
+#' Redditch, Tower Hamlets), which is what homes arriving from another
+#' public landlord looks like; [sh_checks()] lists those years. For
+#' England totals before 2001, prefer a national series.
+#'
+#' Unitary authorities outside the metropolitan counties and London are
+#' in no county, and most authorities are in no combined authority, so
+#' totals by those do not add up to England.
+#'
+#' @return A tibble with one row per place and period. `la_code` and
+#'   `la_name` hold the code and name of the place, so the result can go
+#'   straight into [sh_plot()] and [sh_compare()]; `area_type` says what
+#'   kind of place it is and `authorities` how many were added.
+#' @seealso [sh_areas()] to keep the authorities in a place without
+#'   adding them.
+#' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_totals(sh_lahs("waiting list", years = c(2011, 2013)), by = "region")
+#' stopifnot(x$waiting_list == c(380301, 255729))
+#' options(old)
+#' }
+#' @examplesIf interactive()
+#' # 1. England's waiting lists either side of the Localism Act 2011: 1.85
+#' # million on 1 April 2012, 1.18 million on 1 April 2016 (MHCLG)
+#' lists <- sh_lahs("waiting list", years = 2009:2016)
+#' sh_totals(lists)
+#'
+#' # 2. By region. London's lists fell from 380,301 to 255,729 between 2012
+#' # and 2014 (The Guardian).
+#' regions <- sh_totals(lists, by = "region")
+#' regions[regions$la_name == "London", c("la_name", "year_label", "waiting_list")]
+#' sh_plot(regions, measure = "waiting_list")
+#'
+#' # 3. Social rent homes completed in each combined authority, 2024-25
+#' social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
+#' sh_totals(social, by = "combined_authority")[, c("la_name", "value", "authorities")]
+#'
+#' # 4. Averages are not added: the rate is left out, the count is kept
+#' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2024)
+#' sh_totals(empty, by = "region")
+#' @export
+sh_totals <- function(data, by = c("england", "region", "county", "combined_authority")) {
+  check_frame(data)
+  by <- arg_match(by)
+  keep_attr <- attributes(data)[c("sh_source", "sh_notes", "title")]
+  d <- as.data.frame(data, stringsAsFactors = FALSE)
+  d <- d[!is.na(d$la_code), , drop = FALSE]
+
+  if (by == "england") {
+    code <- rep("E92000001", nrow(d)); name <- rep("England", nrow(d))
+  } else if (by == "region") {
+    reg <- regions_list()
+    code <- region_of(d$la_code); name <- reg$region_name[match(code, reg$region_code)]
+  } else {
+    grp <- list_groups(by)
+    code <- group_of(d$la_code, by); name <- grp[[2]][match(code, grp[[1]])]
+  }
+  outside <- is.na(code) | is.na(name)
+  if (any(outside)) {
+    n_out <- length(unique(d$la_code[outside]))
+    if (by != "england") {
+      kind <- gsub("_", " ", by)
+      cli::cli_inform(c("i" = "{n_out} authorit{?y/ies} in no {kind} {?is/are} left out."))
+    }
+    d <- d[!outside, , drop = FALSE]; code <- code[!outside]; name <- name[!outside]
+  }
+  if (!nrow(d)) cli::cli_abort("No rows are left to total.", class = "socialhousingR_no_data")
+
+  long <- "value" %in% names(d)
+  notes <- attr(data, "sh_notes")
+  catalogue <- sh_extdata("measures.csv")
+  not_added <- function(nm, unit = NA_character_) {
+    label <- catalogue$label[match(nm, catalogue$name)]
+    text <- tolower(paste(nm, ifelse(is.na(label), "", label), ifelse(is.na(unit), "", unit)))
+    grepl(paste0("(_rate|_share)( |$)|average|percentage|proportion|weekly_rent|weekly rent|per_week|per week|",
+                 "percent|per_person|_price( |$)|rent_(net|gross)( |$)|service_charge( |$)|relet_days|epc_rating"), text)
+  }
+  skip_cols <- c("year", "quarter")
+  if (long) {
+    unit <- if ("unit" %in% names(d)) d$unit else rep(NA_character_, nrow(d))
+    mname <- if ("measure" %in% names(d)) d$measure else rep("value", nrow(d))
+    bad <- mapply(not_added, mname, unit)
+    if (any(bad)) {
+      left <- unique(mname[bad])
+      if (all(bad)) {
+        cli::cli_abort(c(
+          "{.val {left}} {?is an average or rate/are averages or rates}, so {?it/they} cannot be added together.",
+          "i" = "Work the figure out again from its parts, or use the publisher's own total."
+        ), class = "socialhousingR_not_additive")
+      }
+      cli::cli_inform(c("!" = "Not added, because {?it is an average or rate/they are averages or rates}: {.val {left}}."))
+      d <- d[!bad, , drop = FALSE]; code <- code[!bad]; name <- name[!bad]
+    }
+    never_key <- c("la_code", "la_name", "status", "raw", "flag", "source_file", "source_item",
+                   "county_name", "region_name")
+    is_text <- vapply(d, function(x) is.character(x) || is.factor(x) || inherits(x, "Date"), logical(1))
+    key_cols <- setdiff(names(d)[is_text | names(d) %in% skip_cols], never_key)
+    num_cols <- intersect(c("value", "value_real"), names(d))
+  } else {
+    key_cols <- intersect(c("nation", "year", "year_label", "quarter", "period_start", "period_end", "frequency"), names(d))
+    num_cols <- setdiff(names(d)[vapply(d, is.numeric, logical(1))], skip_cols)
+    bad <- vapply(num_cols, not_added, logical(1))
+    if (any(bad)) {
+      if (all(bad)) {
+        cli::cli_abort(c(
+          "{.val {num_cols}} {?is an average or rate/are averages or rates}, so {?it/they} cannot be added together.",
+          "i" = "Work the figure out again from its parts, or use the publisher's own total."
+        ), class = "socialhousingR_not_additive")
+      }
+      cli::cli_inform(c("!" = "Not added, because {?it is an average or rate/they are averages or rates}: {.val {num_cols[bad]}}."))
+      d[num_cols[bad]] <- NULL
+      num_cols <- num_cols[!bad]
+    }
+  }
+
+  key <- do.call(paste, c(list(code), lapply(d[key_cols], function(x) ifelse(is.na(x), "", as.character(x))), sep = "\r"))
+  f <- factor(key, levels = unique(key))
+  first <- match(levels(f), key)
+  res <- d[first, key_cols, drop = FALSE]
+  res$la_code <- code[first]; res$la_name <- name[first]; res$area_type <- by
+  for (col in num_cols) {
+    x <- d[[col]]
+    total <- as.numeric(rowsum(ifelse(is.na(x), 0, x), f, reorder = TRUE))
+    have <- as.numeric(rowsum(as.integer(!is.na(x)), f, reorder = TRUE))
+    res[[col]] <- ifelse(have == 0, NA_real_, total)
+  }
+  counted <- if (long) !is.na(d$value) else rowSums(!is.na(d[num_cols])) > 0
+  res$authorities <- as.integer(tapply(ifelse(counted, d$la_code, NA_character_), f,
+                                       function(v) length(unique(v[!is.na(v)]))))
+  front <- intersect(c("nation", "la_code", "la_name", "area_type", "year", "year_label", "quarter",
+                       "period_start", "period_end", "frequency"), names(res))
+  res <- res[c(front, setdiff(names(res), front))]
+  res <- res[order(res$la_name, res$year), , drop = FALSE]
+  rownames(res) <- NULL
+  res <- tibble::as_tibble(res)
+  for (a in names(keep_attr)) if (!is.null(keep_attr[[a]])) attr(res, a) <- keep_attr[[a]]
+  if (!inherits(res, "sh_tbl")) class(res) <- c("sh_tbl", class(res))
+  if (any(res$year < 2001, na.rm = TRUE) && by %in% c("england", "region")) {
+    cli::cli_inform(c(
+      "i" = "Before 2001, sums of authorities can be below national estimates: early returns hold only the homes each district owned itself.",
+      " " = "See the details in {.code ?sh_totals}."
+    ), .frequency = "once", .frequency_id = "socialhousingR_early_totals")
+  }
+  res
 }

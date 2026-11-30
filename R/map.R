@@ -240,6 +240,10 @@ boundary_tidy <- function(shp, level) {
 # Boundaries for sh_map(): the package's own, an sf object, or a file.
 # Returns an sf object whose area codes are in `la_code`.
 map_boundaries <- function(boundaries, refresh, codes, call = rlang::caller_env()) {
+  if (is.null(boundaries) && isTRUE(getOption("socialhousingR.use_samples", FALSE))) {
+    boundaries <- system.file("extdata", "samples", "boundaries_inner_london.geojson",
+                              package = "socialhousingR", mustWork = TRUE)
+  }
   if (is.null(boundaries)) return(sh_boundaries("la", refresh = refresh))
   if (is.character(boundaries)) {
     check_file(boundaries, "boundaries", call)

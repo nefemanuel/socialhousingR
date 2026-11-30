@@ -17,7 +17,9 @@
 #' @param years Financial years to keep, given as the starting year: the
 #'   position at 31 March 2026 is `2025` (2025-26).
 #' @param level `"la"` for local authority areas (the default),
-#'   `"region"` or `"england"`.
+#'   `"region"` or `"england"`. `"landlord"` gives one row for each
+#'   housing association in each area, for the latest year only; see the
+#'   section below.
 #' @param file Path to a copy of the workbook. If `NULL` it is downloaded
 #'   from GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
@@ -28,6 +30,19 @@
 #'   Otherwise a tibble with the standard identifying columns and one column
 #'   per measure. `sh_notes()` gives the meaning of each, with the
 #'   Regulator's own column name in brackets.
+#'
+#' @section By landlord:
+#' `level = "landlord"` reads the Regulator's geographic look-up tool: the
+#' homes each housing association owns in each local authority area at
+#' the latest 31 March, about 10,000 rows for 1,200 landlords. Seven
+#' stock measures are available this way: `ha_social_stock`,
+#' `ha_general_needs`, `ha_general_needs_bedspaces`,
+#' `ha_supported_housing`, `ha_older_people_housing`,
+#' `ha_low_cost_home_ownership` and `ha_nondecent_homes`. The result has
+#' `landlord_name`, `landlord_code` (the Regulator's registration number)
+#' and `landlord_size` (large providers own 1,000 homes or more). Rents
+#' by landlord and earlier years are in the Regulator's full data
+#' release, which this package does not read.
 #'
 #' @details
 #' Stock counts cover all providers. Rents, sales and vacancies come
@@ -46,6 +61,15 @@
 #' @seealso [sh_stock()] and [sh_rents()] for the older live tables,
 #'   which go back to 1997 but stopped in 2022-23 for rents.
 #' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' if (requireNamespace("readxl", quietly = TRUE)) {
+#'   x <- sh_rsh("rent net", level = "england")
+#'   stopifnot(x$ha_rent_net[x$year == 2025] == 121.72)
+#' }
+#' options(old)
+#' }
 #' # What can be asked for? Nothing is downloaded for the list.
 #' sh_rsh()
 #' @examplesIf interactive()
@@ -73,13 +97,14 @@
 #' # Every measure at once
 #' sh_rsh("all", years = 2025)
 #' @export
-sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england"),
+sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england", "landlord"),
                    file = NULL, refresh = FALSE) {
   if (is.null(measures)) return(rsh_measures_list())
   if (identical(tolower(measures), "all")) measures <- rsh_spec()$name
   level <- arg_match(level)
   years <- check_years(years)
   check_flag(refresh, "refresh")
+  if (level == "landlord") return(rsh_landlords(measures, years, file, refresh))
   spec <- rsh_spec()
   if (!is.null(measures)) {
     squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
@@ -195,4 +220,78 @@ rsh_spec <- function() {
              "Calculated by socialhousingR: 100 * ha_nondecent_homes / ha_rental_stock."),
     stringsAsFactors = FALSE
   ))
+}
+
+
+# One row per housing association and area, from the Regulator's
+# geographic look-up tool.
+rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_env()) {
+  cols <- c(ha_social_stock = "^Total Social Stock$", ha_general_needs = "GN_SC_Own$",
+            ha_general_needs_bedspaces = "GN_BSp_Own$", ha_supported_housing = "Sup_Own$",
+            ha_older_people_housing = "HOP_Own$", ha_nondecent_homes = "DHS_Fails$",
+            ha_low_cost_home_ownership = "LCHO.*Own$")
+  squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
+  everything <- identical(squashed, "all") || setequal(squashed, rsh_spec()$name)
+  squashed <- ifelse(squashed %in% names(cols), squashed, paste0("ha_", squashed))
+  if (everything) {
+    squashed <- names(cols)
+    measures <- squashed
+  }
+  bad <- measures[!squashed %in% names(cols)]
+  if (length(bad)) {
+    cli::cli_abort(c(
+      "{.val {bad}} {?is/are} not published by landlord.",
+      "i" = "By landlord there {?is/are}: {.val {names(cols)}}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  check_installed("readxl", reason = "to read the Regulator's workbook.")
+  if (is.null(file)) {
+    got <- sh_fetch("rsh_landlords", refresh = refresh)
+  } else {
+    check_file(file)
+    got <- list(path = file, url = NA_character_, retrieved = as.Date(file.info(file)$mtime))
+  }
+  sheets <- read_guard(readxl::excel_sheets(got$path), got$path, "the Regulator's geographic look-up tool")
+  sheet <- grep("^SDR[0-9]{2}_STOCK_BY_LA$", sheets, value = TRUE)
+  if (length(sheet) != 1L) {
+    cli::cli_abort(c(
+      "This is not the Regulator's geographic look-up tool.",
+      "i" = "It should be the file named {.file GEO_PRP_TOOL_...xlsx}."
+    ), class = "socialhousingR_wrong_file", call = call)
+  }
+  march <- 2000L + as.integer(sub("^SDR([0-9]{2})_.*$", "\\1", sheet))
+  year <- march - 1L
+  if (!is.null(years) && !year %in% years) {
+    cli::cli_abort(c(
+      "Figures by landlord are published for the latest year only: {year_label(year)}.",
+      "i" = "Leave {.arg years} out."
+    ), class = "socialhousingR_no_data", call = call)
+  }
+  d <- as.data.frame(suppressMessages(readxl::read_excel(got$path, sheet = sheet, col_types = "text")),
+                     stringsAsFactors = FALSE)
+  need <- c("RP_Name", "RP_Code", "RP_Type", "LA_Nm", "LA_Code")
+  where <- vapply(cols[squashed], function(rx) { i <- grep(rx, names(d)); if (length(i) == 1L) i else NA_integer_ }, integer(1))
+  if (!all(need %in% names(d)) || anyNA(where)) {
+    cli::cli_abort(c(
+      "The layout of the Regulator's geographic look-up tool has changed.",
+      "i" = "Please report this, saying which file you used."
+    ), class = "socialhousingR_layout_error", call = call)
+  }
+  d <- d[!is.na(d$RP_Type) & d$RP_Type != "Region" & grepl("^E[0-9]{8}$", d$LA_Code), , drop = FALSE]
+  out <- tibble::tibble(
+    nation = "England", la_code = d$LA_Code, la_name = trimws(d$LA_Nm), year = year,
+    year_label = year_label(year), period_start = as.Date(paste0(march, "-03-31")),
+    period_end = as.Date(paste0(march, "-03-31")), frequency = "annual", status = "final",
+    landlord_name = trimws(d$RP_Name), landlord_code = trimws(d$RP_Code), landlord_size = tolower(d$RP_Type)
+  )
+  for (m in squashed) out[[m]] <- suppressWarnings(as.numeric(d[[where[[m]]]]))
+  spec <- rsh_spec()
+  notes <- data.frame(
+    name = squashed, code = names(d)[where],
+    meaning = paste0(spec$label[match(squashed, spec$name)],
+                     ", owned by this housing association in the area."),
+    stringsAsFactors = FALSE)
+  out <- set_notes(out, notes)
+  set_provenance(out, "Regulator of Social Housing Statistical Data Return (geographic look-up tool)",
+                 got$url, got$retrieved)
 }

@@ -6,8 +6,8 @@
 #'
 #' @param data A table returned by this package.
 #' @param la Local authorities to show, by name or ONS code.
-#' @param region Regions to show; every authority in them gets a line. See
-#'   [sh_regions()].
+#' @param region Regions to show; every authority in them gets a line.
+#'   `sh_areas()` lists them.
 #' @param county,combined_authority Counties or combined authorities to
 #'   show; every authority in them gets a line. `sh_areas()` lists them.
 #' @param measure Which measure to plot. For a long table, one or more
@@ -162,7 +162,7 @@ chart_source <- function(from) {
 chart_where <- function(la, region, county, combined_authority, out) {
   parts <- character()
   if (!is.null(region)) {
-    reg <- sh_regions()
+    reg <- regions_list()
     parts <- c(parts, reg$region_name[match(resolve_region(region), reg$region_code)])
   }
   if (!is.null(county)) {

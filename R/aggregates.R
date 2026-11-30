@@ -150,8 +150,10 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   plain <- measures[!agg]
   plain_codes <- resolve_names(plain, "lahs")
   need <- aggregate_codes(spec$formula[spec$name %in% agg_names])
+  # The second count of vacant homes, read only to compare with the first.
+  extra <- if ("vacancy_rate" %in% agg_names && (is.null(years) || any(years >= 1985))) "e2dc" else character()
 
-  base <- sh_lahs(unique(c(plain_codes, need)), years = years, geography = geography,
+  base <- sh_lahs(unique(c(plain_codes, need, extra)), years = years, geography = geography,
                   format = "wide", names = "code", file = file, refresh = refresh)
   key <- stats::setNames(names(base), tolower(names(base)))
   values <- aggregate_values(base[key[tolower(need)]], base$year, agg_names, spec)
@@ -195,6 +197,18 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   attributes(out)[c("sh_source")] <- attributes(base)["sh_source"]
   out <- set_notes(out, notes)
   if (!inherits(out, "sh_tbl")) class(out) <- c("sh_tbl", class(out))
+  if (format == "wide") {
+    attr(out, "sh_checks") <- checks_at_read(base, values, agg_names)
+    doubt <- sh_checks(out)
+    impossible <- sum(doubt$problem == "outside 0 to 100 per cent")
+    if (nrow(doubt)) {
+      cli::cli_inform(c(
+        "!" = if (impossible) "{impossible} rate{?s} in this result {?is/are} above 100 per cent, which cannot be right.",
+        "i" = "{nrow(doubt)} figure{?s} {?is/are} doubtful in all (very small bases, or two counts that disagree). They are as published.",
+        " " = "{.code sh_checks()} on the result lists them."
+      ))
+    }
+  }
   cli::cli_inform(c(
     "i" = "{.val {agg_names}} {?is/are} calculated by this package from published figures.",
     " " = "{.code sh_notes()} on the result, or {.code sh_aggregates()}, says how."

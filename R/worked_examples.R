@@ -32,7 +32,7 @@
 #' | Council homes bought in England, 1980/81 to 2017/18 (Tunstall 2020) | 1.9 million | 1,882,682 for all council sales; 1,843,801 for Right to Buy alone |
 #' | Right to Buy purchases in England, 1980/81 to 2013/14 (Cole and others 2015) | 1.8 million | 1,793,166 |
 #' | Council stock in 2014 (Cole and others 2015) | 1.7 million | 1,668,772 |
-#' | Council stock in 1980 (Cole and others 2015) | 5.1 million | 4,763,597: the early returns fall short of the national estimate |
+#' | Council stock in 1980 (Cole and others 2015) | 5.1 million | 4,763,597: districts' own homes only |
 #' | Right to Buy sales in 1988-89 and 1989-90 (MHCLG) | over 130,000 each year | 135,701 and 133,804 |
 #' | Waiting lists in England, 1 April 2012 and 2016 (MHCLG) | 1.85 million and 1.18 million | 1,851,884 and 1,184,750 |
 #' | Waiting lists in London, 2012 and 2014 (The Guardian) | 380,301 and 255,729 | 380,301 and 255,729 |
@@ -46,8 +46,11 @@
 #' Two of the academic figures teach the same lesson. "1.9 million
 #' council homes" is every kind of council sale, and Right to Buy alone
 #' is 1.84 million. And the open returns for 1980 add up to less than
-#' the national estimate of council stock, so for England totals that
-#' far back a national series is the better source.
+#' the national estimate of council stock. Every authority has a figure
+#' in every year, so nothing is missing; the returns hold only the homes
+#' each district owned itself, and homes then owned by other public
+#' landlords appear when they were transferred (see [sh_checks()]). For
+#' England totals that far back a national series is the better source.
 #'
 #' The script also builds a measure with no published figure to match:
 #' the share of each authority's council stock sold under Right to Buy
@@ -55,34 +58,39 @@
 #' policy's effects.
 #'
 #' @section Sources:
+#' * Bevan, C. (2014) "The Localism Act 2011: The Hollow Housing Law
+#'   Revolution", *Modern Law Review* 77(6), 964-982.
+#'   \doi{10.1111/1468-2230.12098}
+#' * Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) *The Impact
+#'   of the Existing Right to Buy and the Implications for the Proposed
+#'   Extension of Right to Buy to Housing Associations*. Project report
+#'   for the Communities and Local Government Select Committee. Centre
+#'   for Regional Economic and Social Research, Sheffield Hallam
+#'   University. <https://shura.shu.ac.uk/14930>
+#' * Disney, R., Gathergood, J., Machin, S. and Sandi, M. (2023) "Does
+#'   Homeownership Reduce Crime? A Radical Housing Reform from the UK",
+#'   *The Economic Journal* 133(655), 2640-2675. \doi{10.1093/ej/uead040}
+#'   (for the exposure measure).
+#' * Murie, A. (2016) *The Right to Buy? Selling off public and social
+#'   housing*. Bristol: Policy Press.
+#' * Tunstall, B. (2020) *The Fall and Rise of Social Housing: 100 Years
+#'   on 20 Estates*. Bristol: Policy Press. ISBN 978-1447351375.
 #' * MHCLG, *Social housing lettings in England, tenants: April 2024 to
 #'   March 2025*.
-#' * MHCLG, *Social housing sales and demolitions 2024-25*.
+#' * MHCLG, *Social housing sales and demolitions 2024-25*, including the
+#'   Right to Buy sales release.
+#' * MHCLG research report on social housing allocations (waiting lists
+#'   and lettings, 2018/19).
+#' * National Audit Office (2025) *Local government financial
+#'   sustainability*.
+#' * Regulator of Social Housing, *Private registered provider social
+#'   housing stock and rents in England 2025 to 2026*, trend look-up tool.
 #' * Shelter, "Building social homes at current speed will take 119 years
 #'   to clear housing waiting lists" (press release).
 #' * Shelter, "14,000 social homes lost last year, as over a million
 #'   households sit on waiting lists" (press release, 26 January 2023).
-#' * Regulator of Social Housing, *Private registered provider social
-#'   housing stock and rents in England 2025 to 2026*, trend look-up tool.
-#' * Tunstall, B. (2020) *The Fall and Rise of Social Housing: 100 Years
-#'   on 20 Estates*. Bristol: Policy Press.
-#' * Murie, A. (2016) *The Right to Buy? Selling off public and social
-#'   housing*. Bristol: Policy Press.
-#' * Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) *The Impact
-#'   of the Existing Right to Buy and the Implications for the Proposed
-#'   Extension of Right to Buy to Housing Associations*. Sheffield Hallam
-#'   University.
-#' * Disney, R., Gathergood, J., Machin, S. and Sandi, M., work on Right
-#'   to Buy, crime and children's outcomes (for the exposure measure).
-#' * Bevan, C. (2014) "The Localism Act 2011: the hollow housing law
-#'   revolution", *Modern Law Review* 77(6).
-#' * MHCLG, *Social housing sales and demolitions: Right to Buy sales*.
-#' * MHCLG research report on social housing allocations (waiting lists
-#'   and lettings, 2018/19).
 #' * The Guardian, "Why council waiting lists are shrinking, despite
 #'   more people in need of homes".
-#' * National Audit Office (2025) *Local government financial
-#'   sustainability*.
 #'
 #' @examplesIf interactive()
 #' # MHCLG: 1.34 million households on waiting lists at 31 March 2025
@@ -94,8 +102,8 @@
 #' sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE) / sum(social$value)
 #'
 #' # The Guardian: London's lists fell from 380,301 in 2012 to 255,729 in 2014
-#' london <- sh_areas(lists, region = "London")
-#' aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
+#' london <- sh_totals(sh_areas(lists, region = "London"), by = "region")
+#' london[london$year %in% c(2011, 2013), c("year_label", "waiting_list")]
 #'
 #' # Tunstall (2020): Right to Buy sales peaked at 167,000 in 1982/83
 #' rtb <- sh_sales(landlord = "local_authority", type = "sale")

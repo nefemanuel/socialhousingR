@@ -36,6 +36,14 @@
 #' `"Unknown local authority"`.
 #'
 #' @seealso [sh_live_table()] for quarterly Right to Buy sales.
+#' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_sales(landlord = "local_authority", type = "sale", years = 2020:2024)
+#' stopifnot(nrow(x) > 0, all(x$landlord == "local_authority"))
+#' options(old)
+#' }
 #' @examplesIf interactive()
 #' # Council sales in every authority in England since 1980-81
 #' sales <- sh_sales(landlord = "local_authority", type = "sale")

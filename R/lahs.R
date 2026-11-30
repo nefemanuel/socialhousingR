@@ -86,6 +86,14 @@
 #' @return A tibble. Identifying columns are `nation`, `la_code`,
 #'   `la_name`, `year`, `year_label`, `period_start`, `period_end`,
 #'   `frequency` and `status`.
+#' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_lahs(c("waiting list", "vacancy rate"), years = 2011:2013)
+#' stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year == 2011]) == 380301)
+#' options(old)
+#' }
 #' @examplesIf interactive()
 #' # The first call downloads the file (about 30 MB) and keeps a copy.
 #' x <- sh_lahs(c("waiting list", "council stock", "rtb sales"))

@@ -53,6 +53,14 @@
 #'
 #' @seealso [sh_lahs()] sections I and J for the homes authorities
 #'   report that the funding bodies do not.
+#' @examples
+#' \dontshow{
+#' # Run on the bundled sample, so that this page is checked without a download.
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' x <- sh_supply(tenure = "social rent", by = "none", years = 2024)
+#' stopifnot(nrow(x) > 0, all(x$year == 2024))
+#' options(old)
+#' }
 #' @examplesIf interactive()
 #' # 1. Social rent homes completed in England. Shelter counted 12,198 delivered
 #' # in 2024-25 from this file; it has since been revised.
