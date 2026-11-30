@@ -146,7 +146,8 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     }
     # A table holding one measure needs no telling which to draw.
     known <- intersect(attr(data, "sh_notes")$name, names(data))
-    if (is.null(measure) && length(known) == 1L) measure <- known
+    # Nor does one holding a few: each gets its own panel.
+    if (is.null(measure) && length(known) >= 1L && length(known) <= 6L) measure <- known
     if (is.null(measure)) {
       cli::cli_abort(c(
         "For a wide table, name the column or columns to use with {.arg measure}.",

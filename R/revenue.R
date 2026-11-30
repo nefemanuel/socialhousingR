@@ -192,16 +192,13 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
     keep <- keep & yr %in% years
   }
 
+  variables <- tidy_measures(variables, spec$id)
   asked <- variables
   variables <- resolve_names(variables, spec$id)
   if (!is.null(variables)) {
     bad <- asked[!tolower(variables) %in% tolower(available)]
     if (length(bad)) {
-      near <- near_matches(bad, available)
-      cli::cli_abort(c(
-        "Unknown {spec$label} item{?s}: {.val {bad}}.",
-        "i" = if (length(near)) "Did you mean {.val {near}}?" else "See {.fn sh_dictionary} for the item names."
-      ))
+      abort_unknown_measure(bad, paste("the", spec$label, "return"), spec$id)
     }
     vars <- available[match(tolower(variables), tolower(available))]
   } else {

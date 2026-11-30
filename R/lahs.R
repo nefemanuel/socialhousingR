@@ -93,6 +93,11 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   years <- check_years(years)
   check_flag(refresh, "refresh")
 
+  measures <- tidy_measures(measures, "lahs")
+  if (is.null(measures) && is.null(section) && missing(names) && interactive()) {
+    cli::cli_inform(c("i" = "Returning every variable. To choose, search with {.code sh_find()} and ask by name, for example {.code sh_lahs(\"council_stock\")}."),
+                    .frequency = "once", .frequency_id = "socialhousingR_lahs_all")
+  }
   if (any(is_aggregate(measures))) {
     return(lahs_with_aggregates(measures, years, geography, format, drop, names, file, refresh))
   }
@@ -155,6 +160,18 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
     tibble::as_tibble(c(as.list(frame), wide))
   } else {
     lahs_long(frame, parsed, drop, measure_names = asked)
+  }
+
+  # A few rows come from returns the authority saved or never submitted.
+  # The file still carries some figures for them, so say so.
+  loose <- !is.na(out$status) & !grepl("^submitted$", out$status, ignore.case = TRUE) &
+    !grepl(";", out$status, fixed = TRUE)
+  if (any(loose)) {
+    n_loose <- nrow(unique(out[loose, c("la_code", "year")]))
+    cli::cli_inform(c(
+      "i" = "{n_loose} authority-year{?s} in this result {?is/are} from {?a return/returns} the authority did not submit.",
+      " " = "The {.field status} column marks them ({.val {unique(out$status[loose])}}). To leave them out: {.code subset(x, status == \"Submitted\")}."
+    ), .frequency = "regularly", .frequency_id = "socialhousingR_lahs_status")
   }
 
   out <- set_notes(out, measure_notes(asked, vars, "lahs"))
@@ -271,11 +288,7 @@ lahs_select <- function(available, variables = NULL, section = NULL) {
     want <- tolower(variables)
     bad <- variables[!want %in% low]
     if (length(bad)) {
-      near <- near_matches(tolower(bad), low)
-      cli::cli_abort(c(
-        "Unknown LAHS variable{?s}: {.val {bad}}.",
-        "i" = if (length(near)) "Did you mean {.val {near}}?" else "See {.fn sh_dictionary} for the codes."
-      ))
+      abort_unknown_measure(bad, "the Local Authority Housing Statistics", "lahs")
     }
     return(available[match(want, low)])
   }

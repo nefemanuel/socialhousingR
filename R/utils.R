@@ -25,7 +25,9 @@ fy_end <- function(year) as.Date(ifelse(is.na(year), NA, sprintf("%d-03-31", yea
 # Suggest close matches for a mistyped name
 near_matches <- function(x, choices, n = 3) {
   hits <- unique(unlist(lapply(x, function(v) {
-    agrep(v, choices, max.distance = 0.25, value = TRUE, ignore.case = TRUE)
+    got <- agrep(v, choices, max.distance = 0.25, value = TRUE, ignore.case = TRUE)
+    # Closest spelling first.
+    got[order(as.vector(utils::adist(tolower(v), tolower(got))))]
   })))
   utils::head(hits, n)
 }
@@ -298,4 +300,49 @@ measure_as_named <- function(measure, data) {
   by_code <- match(tolower(measure), tolower(notes$code))
   by_name <- match(tolower(measure), tolower(notes$name))
   ifelse(is.na(by_name) & !is.na(by_code), notes$name[by_code], measure)
+}
+
+# Typed names ----------------------------------------------------------------
+
+# People type "council stock" or "Council-Stock" for council_stock. Turn
+# such a spelling into the name it plainly means; leave anything else
+# (codes, unknown words) exactly as typed.
+tidy_measures <- function(x, source) {
+  if (is.null(x) || !is.character(x)) return(x)
+  al <- sh_extdata("aliases.csv")
+  known <- tolower(al$name[al$source == source])
+  if (source == "lahs") known <- c(known, unique(aggregate_spec("lahs")$name))
+  squashed <- gsub("[^a-z0-9]+", "_", tolower(trimws(x)))
+  squashed <- gsub("^_|_$", "", squashed)
+  ifelse(!is.na(x) & !tolower(x) %in% known & squashed %in% known, squashed, x)
+}
+
+# Up to `n` names the user may have meant: close spellings first, then
+# whatever a search for the same words finds.
+suggest_measures <- function(bad, source, n = 4) {
+  al <- sh_extdata("aliases.csv")
+  known <- al$name[al$source == source]
+  if (source == "lahs") known <- c(known, unique(aggregate_spec("lahs")$name))
+  squashed <- gsub("[^a-z0-9]+", "_", tolower(bad))
+  near <- near_matches(squashed, known, n)
+  found <- unlist(lapply(bad, function(b) {
+    hit <- tryCatch(suppressMessages(sh_find(gsub("_", " ", b), source = source)),
+                    error = function(e) NULL)
+    utils::head(hit$name[!is.na(hit$name)], n)
+  }))
+  # Words typed as a phrase are a search, not a misspelling.
+  phrase <- any(grepl("[^A-Za-z0-9_]", trimws(bad)))
+  utils::head(unique(if (phrase) c(found, near) else c(near, found)), n)
+}
+
+# Stop because a measure name is not known, saying what it might have
+# been and how to search.
+abort_unknown_measure <- function(bad, where, source, call = rlang::caller_env()) {
+  near <- suggest_measures(bad, source)
+  words <- gsub("_", " ", bad[1])
+  cli::cli_abort(c(
+    "{.val {bad}} {?is/are} not in {where}.",
+    "i" = if (length(near)) "Did you mean {.val {near}}?",
+    "i" = "Search by words: {.code sh_find(\"{words}\")}."
+  ), class = "socialhousingR_bad_argument", call = call)
 }

@@ -116,14 +116,20 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
   known <- unique(data[!is.na(data$la_name), c("la_code", "la_name")])
   one <- function(a) {
     hit <- known$la_name[!is.na(known$la_code) & toupper(known$la_code) == toupper(a)]
-    if (!length(hit)) hit <- known$la_name[tolower(known$la_name) == tolower(trimws(a))]
-    if (!length(hit)) hit <- known$la_name[grepl(tolower(a), tolower(known$la_name), fixed = TRUE)]
+    # Names are compared without punctuation or case, so "St Helens",
+    # "st. helens" and "Kingston-upon-Hull" all work. A whole-word match
+    # ("Hull" in "Kingston upon Hull") beats one inside a word ("Solihull").
+    plain <- function(x) trimws(gsub("[^a-z0-9]+", " ", gsub("&", " and ", tolower(x), fixed = TRUE)))
+    if (!length(hit)) hit <- known$la_name[plain(known$la_name) == plain(a)]
+    if (!length(hit)) hit <- known$la_name[grepl(paste0("(^| )", plain(a), "( |$)"), plain(known$la_name))]
+    if (!length(hit)) hit <- known$la_name[grepl(plain(a), plain(known$la_name), fixed = TRUE)]
     hit <- unique(hit)
     if (length(hit) == 0L) {
       near <- near_matches(a, unique(known$la_name))
       cli::cli_abort(c(
         "No local authority in the table matches {.val {a}}.",
-        "i" = if (length(near)) "Did you mean {.val {near}}?"
+        "i" = if (length(near)) "Did you mean {.val {near}}?",
+        "i" = "Areas are local authority districts, not counties. For a region use {.arg region}; {.fn sh_regions} lists them."
       ), class = "socialhousingR_bad_argument", call = call)
     }
     if (length(hit) > 1L) {

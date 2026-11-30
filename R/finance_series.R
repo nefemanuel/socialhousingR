@@ -83,6 +83,9 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   check_flag(history, "history")
   cw <- sh_extdata("finance_concepts.csv")
   if (!is.null(measures)) {
+    squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
+    measures <- ifelse(!measures %in% c(cw$concept, cw$old_name) & squashed %in% cw$concept,
+                       squashed, measures)
     old <- match(measures, cw$old_name)
     renamed <- !is.na(old) & !measures %in% cw$concept
     if (any(renamed)) {
@@ -92,8 +95,12 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     }
     bad <- setdiff(measures, cw$concept)
     if (length(bad)) {
-      cli::cli_abort(c("Unknown measure{?s}: {.val {bad}}.",
-                       "i" = "See {.fn sh_finance_measures}."))
+      near <- near_matches(gsub("[^a-z0-9]+", "_", tolower(bad)), cw$concept, 4)
+      cli::cli_abort(c(
+        "{.val {bad}} {?is/are} not {?a measure/measures} in the finance series.",
+        "i" = if (length(near)) "Did you mean {.val {near}}?",
+        "i" = "{.fn sh_finance_measures} lists all {length(unique(cw$concept))} of them."
+      ), class = "socialhousingR_bad_argument")
     }
     cw <- cw[cw$concept %in% measures, , drop = FALSE]
   }
