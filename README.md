@@ -10,7 +10,8 @@ Access and harmonise official statistics on social housing in England, in R.
 ## What it does
 
 The package downloads open data published by the Ministry of Housing,
-Communities and Local Government and returns it in one layout: one row per
+Communities and Local Government and the Regulator of Social Housing and
+returns it in one layout: one row per
 local authority per period, with ONS area codes, the financial year, the
 reporting period and a column saying whose housing a figure describes.
 
@@ -22,6 +23,9 @@ reporting period and a column saying whose housing a figure describes.
 | Joined housing finance series | `sh_housing_finance()` | 2000-01 onwards, by measure |
 | Housing live tables 115, 116, 600, 691, 692, 702, 704 | `sh_live_table()` | varies by table |
 | Social housing sales and demolitions | `sh_sales()` | 1980-81 onwards |
+| Affordable housing supply (completions and starts) | `sh_supply()` | 1991-92 onwards |
+| Regulator of Social Housing: housing association stock, rents, sales and empty homes by area | `sh_rsh()` | 31 March 2017 onwards |
+| CORE new lettings, England summary tables | `sh_core()` | 1995-96 onwards, by table |
 
 Shortcuts by topic: `sh_stock()`, `sh_rents()` and `sh_waiting_lists()`.
 
@@ -50,8 +54,9 @@ here covers as much for as long. `sh_find()` lists it first.
 | Right to Buy sales | `sh_lahs("rtb_sales")`, annual from 1980-81 | You need quarters (`sh_live_table(691)`, to 2020-21) or sales by scheme (`sh_sales()`). |
 | Spending, income and capital | `sh_housing_finance()` | You need a single line of the return: `sh_revenue()`, `sh_capital()`. LAHS has rent roll and arrears but little else on money. |
 | Average rents | `sh_rents()` | LAHS open data does not hold average weekly rents. |
-| Housing association stock and rents | `sh_stock("housing_association")`, `sh_rents("housing_association")` | LAHS does not cover housing associations. |
-| Affordable housing supply | Live table 1008 on GOV.UK (not in the package yet) | LAHS counts only homes not reported to Homes England or the GLA. |
+| Housing association stock, rents, sales and empty homes | `sh_rsh()`, by area from 31 March 2017 | You need stock before 2017: `sh_stock("housing_association")` goes back to 1997. LAHS does not cover housing associations. |
+| New affordable homes | `sh_supply()`, by area from 1991-92 | LAHS sections I and J count only homes not reported to Homes England or the GLA. |
+| Who new lettings went to, tenancy types, rents on new lets | `sh_core()` | England only. For council lettings by authority use `sh_lahs()`. |
 
 Three things to keep in mind when using LAHS:
 
@@ -160,6 +165,9 @@ Each data set is downloaded only when you first ask for it:
 | `sh_capital()`, `sh_housing_finance()` | Capital outturn time series | 24 MB |
 | `sh_live_table()`, `sh_stock()`, `sh_rents()`, `sh_waiting_lists()` | One live table each | under 1 MB |
 | `sh_sales()` | Sales and demolitions open data | 4 MB |
+| `sh_supply()` | Affordable housing supply open data | 12 MB |
+| `sh_rsh()` | Regulator's local authority trend workbook | 1 MB |
+| `sh_core()` | CORE summary tables | about 1 MB each |
 | `sh_map()` | Local authority boundaries, from the ONS | under 1 MB |
 | `sh_finance_workbooks(download = TRUE)` | 51 annual finance workbooks (optional) | 110 MB |
 
@@ -248,6 +256,64 @@ A name can be found from any of its words:
 sh_find("vacant")
 sh_find("social rent starts")
 ```
+
+## Housing associations, new supply and lettings
+
+**Housing associations by area.** `sh_rsh()` reads the Regulator of
+Social Housing's return from every housing association. For each local
+authority area at 31 March from 2017 it gives homes owned by type, homes
+failing the Decent Homes Standard, average weekly rents, sales and empty
+homes.
+
+```r
+sh_rsh_measures()                                  # the 33 measures
+ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
+sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
+sh_rsh("ha_social_stock", level = "england")       # or "region"
+```
+
+Stock counts cover every provider. Rents, sales and empty homes come
+from providers with 1,000 homes or more; `sh_notes()` says which applies
+to each measure.
+
+**New affordable homes.** `sh_supply()` is the full count of affordable
+homes completed and started, by area from 1991-92, with tenure,
+provider, new build or acquisition, and funding.
+
+```r
+sh_supply()                                    # completions by tenure
+sh_supply(tenure = "social rent", by = "provider")
+sh_supply(activity = "starts", by = "none")    # one total per area and year
+```
+
+**New lettings.** `sh_core()` reads the published CORE summary tables:
+new lettings by type, tenancy, rent, property and tenant. They are for
+England as a whole.
+
+```r
+sh_core_tables()             # the 35 tenancy tables
+sh_core_tables("tenants")    # the 45 tenant tables
+sh_core("1a")                # new lettings by type since 1995-96
+```
+
+## Counties and combined authorities
+
+Anything that takes `la` or `region` also takes `county` and
+`combined_authority`.
+
+```r
+stock <- sh_lahs("council_stock")
+sh_areas(stock, county = "Kent")
+sh_plot(stock, combined_authority = "West Yorkshire")
+sh_map(stock, year = 2023, county = c("Inner London", "Outer London"))
+sh_counties()                # the 29 counties
+sh_combined_authorities()    # the 15 combined authorities
+```
+
+Counties are the shire counties, the six metropolitan counties, and
+Inner and Outer London. A unitary authority such as Cornwall is not in a
+county and is named with `la`. Tables keep one row per local authority;
+the package does not add them up into a county figure.
 
 ## Totals and rates worked out for you
 
@@ -378,7 +444,17 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
 ## Known limits
 
 - England only.
-- Regulator of Social Housing returns and CORE lettings are not yet covered.
+- Housing association data by area starts at 31 March 2017, the first
+  year in the Regulator's trend workbook. Figures for individual
+  landlords are not read; they are in the Regulator's own look-up tools.
+- CORE lettings are the England summary tables only. The publisher does
+  not release lettings by local authority as open data, and the
+  letting-level records are held by the UK Data Service under licence.
+- The Regulator and the CORE team publish each year's files on a new
+  page. Until the package is updated for a new release, download the
+  file and pass it with `file`.
+- Counties and combined authorities are filters. The package does not
+  add authorities up into a county total.
 - Housing Revenue Account lines start in 2012-13, when they joined RO4.
   Revenue outturn before 2008-09 is not included.
 - Finance figures before 2017-18 (revenue) and 2018-19 (capital) come

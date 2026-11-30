@@ -119,3 +119,15 @@
   in a small table without being told which.
 * `sh_lahs()` says when a result includes returns the authority saved or
   did not submit, which the file still carries some figures for.
+* New: `sh_supply()` reads the affordable housing supply open data
+  (completions and starts by area from 1991-92, by tenure, provider,
+  new build or acquisition, and funding).
+* New: `sh_rsh()` reads the Regulator of Social Housing's local
+  authority trend workbook: housing association stock by type, Decent
+  Homes failures, rents, sales and empty homes for each area at 31 March
+  from 2017. `sh_rsh_measures()` lists the 33 measures.
+* New: `sh_core()` and `sh_core_tables()` read the CORE summary tables
+  on new social housing lettings (England).
+* New: `county` and `combined_authority` in `sh_areas()`, `sh_plot()`
+  and `sh_map()`, with `sh_counties()` and `sh_combined_authorities()`.
+* Every download has been run on a Windows machine (R 4.4.2).
