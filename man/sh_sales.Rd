@@ -58,6 +58,13 @@ totals are right: they have \code{la_code} \code{NA} and \code{la_name}
 \code{"Unknown local authority"}.
 }
 \examples{
+\dontshow{
+# Run on the bundled sample, so that this page is checked without a download.
+old <- options(socialhousingR.use_samples = TRUE)
+x <- sh_sales(landlord = "local_authority", type = "sale", years = 2020:2024)
+stopifnot(nrow(x) > 0, all(x$landlord == "local_authority"))
+options(old)
+}
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Council sales in every authority in England since 1980-81
 sales <- sh_sales(landlord = "local_authority", type = "sale")

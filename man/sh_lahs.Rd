@@ -124,6 +124,13 @@ total is \code{NA}.
 }
 
 \examples{
+\dontshow{
+# Run on the bundled sample, so that this page is checked without a download.
+old <- options(socialhousingR.use_samples = TRUE)
+x <- sh_lahs(c("waiting list", "vacancy rate"), years = 2011:2013)
+stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year == 2011]) == 380301)
+options(old)
+}
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # The first call downloads the file (about 30 MB) and keeps a copy.
 x <- sh_lahs(c("waiting list", "council stock", "rtb sales"))

@@ -51,6 +51,13 @@ Service under licence. For lettings by authority use \code{\link[=sh_lahs]{sh_la
 (\code{sh_find("lettings")}), which covers councils only.
 }
 \examples{
+\dontshow{
+# Run on the bundled sample, so that this page is checked without a download.
+old <- options(socialhousingR.use_samples = TRUE)
+x <- sh_core("1a")
+stopifnot(x$total[x$year == 2018] == 313964)
+options(old)
+}
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Which tables are there?
 sh_core()                       # the tenancy tables

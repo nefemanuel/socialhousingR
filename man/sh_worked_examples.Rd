@@ -37,7 +37,7 @@ are expected and are noted.\tabular{lll}{
    Council homes bought in England, 1980/81 to 2017/18 (Tunstall 2020) \tab 1.9 million \tab 1,882,682 for all council sales; 1,843,801 for Right to Buy alone \cr
    Right to Buy purchases in England, 1980/81 to 2013/14 (Cole and others 2015) \tab 1.8 million \tab 1,793,166 \cr
    Council stock in 2014 (Cole and others 2015) \tab 1.7 million \tab 1,668,772 \cr
-   Council stock in 1980 (Cole and others 2015) \tab 5.1 million \tab 4,763,597: the early returns fall short of the national estimate \cr
+   Council stock in 1980 (Cole and others 2015) \tab 5.1 million \tab 4,763,597: districts' own homes only \cr
    Right to Buy sales in 1988-89 and 1989-90 (MHCLG) \tab over 130,000 each year \tab 135,701 and 133,804 \cr
    Waiting lists in England, 1 April 2012 and 2016 (MHCLG) \tab 1.85 million and 1.18 million \tab 1,851,884 and 1,184,750 \cr
    Waiting lists in London, 2012 and 2014 (The Guardian) \tab 380,301 and 255,729 \tab 380,301 and 255,729 \cr
@@ -53,8 +53,11 @@ its headline; the package shows the split so the choice is yours.
 Two of the academic figures teach the same lesson. "1.9 million
 council homes" is every kind of council sale, and Right to Buy alone
 is 1.84 million. And the open returns for 1980 add up to less than
-the national estimate of council stock, so for England totals that
-far back a national series is the better source.
+the national estimate of council stock. Every authority has a figure
+in every year, so nothing is missing; the returns hold only the homes
+each district owned itself, and homes then owned by other public
+landlords appear when they were transferred (see \code{\link[=sh_checks]{sh_checks()}}). For
+England totals that far back a national series is the better source.
 
 The script also builds a measure with no published figure to match:
 the share of each authority's council stock sold under Right to Buy
@@ -65,34 +68,39 @@ policy's effects.
 \section{Sources}{
 
 \itemize{
+\item Bevan, C. (2014) "The Localism Act 2011: The Hollow Housing Law
+Revolution", \emph{Modern Law Review} 77(6), 964-982.
+\doi{10.1111/1468-2230.12098}
+\item Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) \emph{The Impact
+of the Existing Right to Buy and the Implications for the Proposed
+Extension of Right to Buy to Housing Associations}. Project report
+for the Communities and Local Government Select Committee. Centre
+for Regional Economic and Social Research, Sheffield Hallam
+University. \url{https://shura.shu.ac.uk/14930}
+\item Disney, R., Gathergood, J., Machin, S. and Sandi, M. (2023) "Does
+Homeownership Reduce Crime? A Radical Housing Reform from the UK",
+\emph{The Economic Journal} 133(655), 2640-2675. \doi{10.1093/ej/uead040}
+(for the exposure measure).
+\item Murie, A. (2016) \emph{The Right to Buy? Selling off public and social
+housing}. Bristol: Policy Press.
+\item Tunstall, B. (2020) \emph{The Fall and Rise of Social Housing: 100 Years
+on 20 Estates}. Bristol: Policy Press. ISBN 978-1447351375.
 \item MHCLG, \emph{Social housing lettings in England, tenants: April 2024 to
 March 2025}.
-\item MHCLG, \emph{Social housing sales and demolitions 2024-25}.
+\item MHCLG, \emph{Social housing sales and demolitions 2024-25}, including the
+Right to Buy sales release.
+\item MHCLG research report on social housing allocations (waiting lists
+and lettings, 2018/19).
+\item National Audit Office (2025) \emph{Local government financial
+sustainability}.
+\item Regulator of Social Housing, \emph{Private registered provider social
+housing stock and rents in England 2025 to 2026}, trend look-up tool.
 \item Shelter, "Building social homes at current speed will take 119 years
 to clear housing waiting lists" (press release).
 \item Shelter, "14,000 social homes lost last year, as over a million
 households sit on waiting lists" (press release, 26 January 2023).
-\item Regulator of Social Housing, \emph{Private registered provider social
-housing stock and rents in England 2025 to 2026}, trend look-up tool.
-\item Tunstall, B. (2020) \emph{The Fall and Rise of Social Housing: 100 Years
-on 20 Estates}. Bristol: Policy Press.
-\item Murie, A. (2016) \emph{The Right to Buy? Selling off public and social
-housing}. Bristol: Policy Press.
-\item Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) \emph{The Impact
-of the Existing Right to Buy and the Implications for the Proposed
-Extension of Right to Buy to Housing Associations}. Sheffield Hallam
-University.
-\item Disney, R., Gathergood, J., Machin, S. and Sandi, M., work on Right
-to Buy, crime and children's outcomes (for the exposure measure).
-\item Bevan, C. (2014) "The Localism Act 2011: the hollow housing law
-revolution", \emph{Modern Law Review} 77(6).
-\item MHCLG, \emph{Social housing sales and demolitions: Right to Buy sales}.
-\item MHCLG research report on social housing allocations (waiting lists
-and lettings, 2018/19).
 \item The Guardian, "Why council waiting lists are shrinking, despite
 more people in need of homes".
-\item National Audit Office (2025) \emph{Local government financial
-sustainability}.
 }
 }
 
@@ -107,8 +115,8 @@ social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
 sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE) / sum(social$value)
 
 # The Guardian: London's lists fell from 380,301 in 2012 to 255,729 in 2014
-london <- sh_areas(lists, region = "London")
-aggregate(waiting_list ~ year_label, london[london$year \%in\% c(2011, 2013), ], sum)
+london <- sh_totals(sh_areas(lists, region = "London"), by = "region")
+london[london$year \%in\% c(2011, 2013), c("year_label", "waiting_list")]
 
 # Tunstall (2020): Right to Buy sales peaked at 167,000 in 1982/83
 rtb <- sh_sales(landlord = "local_authority", type = "sale")

@@ -54,11 +54,18 @@ Unitary authorities outside the metropolitan counties and London
 belong to no county and are named with \code{la}. Most authorities belong
 to no combined authority.
 
-Tables keep one row per local authority. To get a figure for the
-whole place, add up the authorities yourself; that is right for
-counts and money and wrong for rents, rates and averages.
+Tables keep one row per local authority. \code{\link[=sh_totals]{sh_totals()}} adds them up
+into a figure for each region, county or combined authority, or for
+England.
 }
 \examples{
+\dontshow{
+# Run on the bundled sample, so that this page is checked without a download.
+old <- options(socialhousingR.use_samples = TRUE)
+x <- sh_areas(sh_lahs("council stock", years = 2023), county = "London")
+stopifnot(nrow(x) == 33)
+options(old)
+}
 # The larger places that can be named
 sh_areas()
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -84,5 +91,6 @@ try(sh_areas(lists, la = "Kent"))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
+\code{\link[=sh_totals]{sh_totals()}} to add the authorities in a place together;
 \code{\link[=sh_plot]{sh_plot()}} and \code{\link[=sh_map]{sh_map()}}, which take the same arguments.
 }

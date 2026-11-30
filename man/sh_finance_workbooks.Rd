@@ -32,7 +32,7 @@ with the package. Each row of that series names its workbook in the
 
 Download them to read a line that is not one of the headline measures,
 with \code{\link[=sh_ro4_annual]{sh_ro4_annual()}} and \code{\link[=sh_cor_annual]{sh_cor_annual()}}, or to rebuild the series
-yourself with \code{sh_housing_finance(annual_files = "download")}.
+yourself with \code{sh_housing_finance("all", annual_files = "download")}.
 
 Capital outturn for 2000-01 to 2006-07 is published as one zip file,
 named in \code{archive}. Links were read from GOV.UK in November 2026.

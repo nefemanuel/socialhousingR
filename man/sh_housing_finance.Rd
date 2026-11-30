@@ -18,7 +18,8 @@ sh_housing_finance(
 }
 \arguments{
 \item{measures}{Names of the measures wanted, such as \code{"ta_gross"} or
-\code{"hra_repairs"}. \code{NULL} returns all.}
+\code{"hra_repairs"}. Leave it out to list the measures there are.
+\code{"all"} returns every one.}
 
 \item{annual_files}{Not normally needed: with \code{NULL} the earlier years
 come from a series that was read from the annual workbooks and is
@@ -67,7 +68,8 @@ Returns a small set of headline housing finance measures under stable
 names, taking recent years from the multi-year revenue and capital
 data sets and earlier years (back to 2000-01 for capital, 2007-08 for
 revenue) from
-the series shipped with the package. Use \code{\link[=sh_finance_measures]{sh_finance_measures()}} to see
+the series shipped with the package. Call \code{sh_housing_finance()} with
+nothing in the brackets to see
 the measures and how each is matched in old and new sources.
 }
 \details{
@@ -102,7 +104,7 @@ often analysed alongside social housing. Housing capital totals are
 
 \examples{
 # What money measures are there?
-sh_finance_measures()[, c("measure", "label")]
+sh_housing_finance()[, c("measure", "label")]
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # 1. The National Audit Office (2025, Local government financial
 # sustainability) reports 2.13 billion pounds spent on temporary

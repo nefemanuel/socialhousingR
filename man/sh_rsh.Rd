@@ -7,7 +7,7 @@
 sh_rsh(
   measures = NULL,
   years = NULL,
-  level = c("la", "region", "england"),
+  level = c("la", "region", "england", "landlord"),
   file = NULL,
   refresh = FALSE
 )
@@ -21,7 +21,9 @@ there are. \code{"all"} returns every one.}
 position at 31 March 2026 is \code{2025} (2025-26).}
 
 \item{level}{\code{"la"} for local authority areas (the default),
-\code{"region"} or \code{"england"}.}
+\code{"region"} or \code{"england"}. \code{"landlord"} gives one row for each
+housing association in each area, for the latest year only; see the
+section below.}
 
 \item{file}{Path to a copy of the workbook. If \code{NULL} it is downloaded
 from GOV.UK and cached.}
@@ -62,7 +64,31 @@ The Regulator publishes a new workbook each October on a new page. If
 the package has not caught up, download the latest "trend look-up
 tool" from the Regulator's statistics pages and pass it with \code{file}.
 }
+\section{By landlord}{
+
+\code{level = "landlord"} reads the Regulator's geographic look-up tool: the
+homes each housing association owns in each local authority area at
+the latest 31 March, about 10,000 rows for 1,200 landlords. Seven
+stock measures are available this way: \code{ha_social_stock},
+\code{ha_general_needs}, \code{ha_general_needs_bedspaces},
+\code{ha_supported_housing}, \code{ha_older_people_housing},
+\code{ha_low_cost_home_ownership} and \code{ha_nondecent_homes}. The result has
+\code{landlord_name}, \code{landlord_code} (the Regulator's registration number)
+and \code{landlord_size} (large providers own 1,000 homes or more). Rents
+by landlord and earlier years are in the Regulator's full data
+release, which this package does not read.
+}
+
 \examples{
+\dontshow{
+# Run on the bundled sample, so that this page is checked without a download.
+old <- options(socialhousingR.use_samples = TRUE)
+if (requireNamespace("readxl", quietly = TRUE)) {
+  x <- sh_rsh("rent net", level = "england")
+  stopifnot(x$ha_rent_net[x$year == 2025] == 121.72)
+}
+options(old)
+}
 # What can be asked for? Nothing is downloaded for the list.
 sh_rsh()
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

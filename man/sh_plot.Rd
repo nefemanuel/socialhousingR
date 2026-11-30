@@ -20,8 +20,8 @@ sh_plot(
 
 \item{la}{Local authorities to show, by name or ONS code.}
 
-\item{region}{Regions to show; every authority in them gets a line. See
-\code{\link[=sh_regions]{sh_regions()}}.}
+\item{region}{Regions to show; every authority in them gets a line.
+\code{sh_areas()} lists them.}
 
 \item{measure}{Which measure to plot. For a long table, one or more
 values of its \code{measure} or \code{code} column. For a wide table, one or
