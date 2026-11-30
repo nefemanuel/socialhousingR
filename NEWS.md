@@ -188,3 +188,15 @@
 * The gap between summed council stock in 1980 and national estimates is
   explained: the returns are complete, but hold only each district's own
   homes.
+* `sh_rsh(level = "landlord")` now gives stock for each year from
+  2019-20 (`years = 2019:2025`) and general needs rents for the latest
+  year. Weighted by homes, the landlord rents give the Regulator's
+  England average exactly.
+* `sh_live_table(104)` reads the national dwelling stock series by
+  tenure. It settles the gap in early council stock: the sum of
+  authorities is below the national series before 1991 (6.3% in 1980)
+  and matches it from 1991, the year the national table first shows
+  other public sector homes separately.
+* `sh_checks()` takes its thresholds as arguments (`high_rate`,
+  `count_gap`, `stock_jump`, `min_stock`).
+* The check for new releases on GitHub runs monthly.

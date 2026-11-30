@@ -338,9 +338,14 @@ homes.
 sh_rsh()                                           # nothing asked for: the 33 measures
 
 # Who owns the housing association homes in one place?
-owners <- sh_rsh("social stock", level = "landlord")
+owners <- sh_rsh(c("social stock", "rent net"), level = "landlord")
 hackney <- sh_areas(owners, la = "Hackney")
-head(hackney[order(-hackney$ha_social_stock), c("landlord_name", "ha_social_stock")])
+head(hackney[order(-hackney$ha_social_stock), c("landlord_name", "ha_social_stock", "ha_rent_net")])
+
+# One landlord over time
+history <- sh_rsh("social stock", level = "landlord", years = 2019:2025)
+peabody <- history[history$landlord_name == "Peabody Trust", ]
+aggregate(ha_social_stock ~ year_label, peabody, sum)
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
 sh_rsh("ha_social_stock", level = "england")       # or "region"
@@ -405,10 +410,12 @@ sh_plot(sh_totals(lists, by = "region"))  # a line per region
 ```
 
 The result says how many authorities went into each total. Sums of
-authorities are not always the national figure: the publisher's totals
-include estimates for missing returns, and before 2001 the returns hold
-only the homes each district owned itself (4.76 million at 1 April 1980
-against national estimates of about 5.1 million). `?sh_totals` explains.
+authorities are not always the national figure. The publisher's totals
+include estimates for missing returns. And before 1991 the national
+series for council stock, `sh_live_table(104)`, counts other public
+sector homes with those of local authorities: the sum of authorities is
+6.3 per cent lower in 1980 and 1.2 per cent lower in 1990, and matches
+from 1991.
 
 ## Figures that cannot be right
 
@@ -423,10 +430,11 @@ doubt <- sh_checks(empty)
 table(doubt$problem)
 ```
 
-It checks for rates outside 0 to 100, rates of 50 per cent or more (a
-very small base), the two counts of vacant homes in the same return
-disagreeing, and council stock that more than doubles or halves in a
-year. The last matters for anything that uses an early year as its
+It checks for rates outside 0 to 100, unusually high rates (a very
+small base), the two counts of vacant homes in the same return
+disagreeing, and council stock that jumps or falls sharply in a year.
+Only the first is a matter of fact. The other three are judgements, and
+you set the thresholds: `sh_checks(x, high_rate = 20, stock_jump = 1.25)`. The last matters for anything that uses an early year as its
 base: Milton Keynes, Basildon, Redditch and Tower Hamlets all took in
 homes from another public landlord in the 1980s and 1990s.
 
@@ -451,7 +459,7 @@ new year:
   about once a week, so a page that moves can be corrected for everyone
   without reinstalling. `options(socialhousingR.registry = FALSE)` turns
   that off.
-- A scheduled check in this repository runs every week: it looks for
+- A scheduled check in this repository runs once a month: it looks for
   new releases, reads each one with the package, and opens an issue if a
   link has moved or a file's layout has changed.
 
@@ -586,12 +594,16 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
 - England only.
 - Housing association data by area starts at 31 March 2017, the first
   year in the Regulator's trend workbook. By landlord
-  (`sh_rsh(level = "landlord")`) there is stock for the latest year
-  only; rents by landlord are in the Regulator's full data release,
-  which is not read.
-- CORE lettings are the England summary tables only. The publisher does
-  not release lettings by local authority as open data, and the
+  (`sh_rsh(level = "landlord")`) there is stock for each year from
+  2019-20 and general needs rents for the latest year. Rents by landlord
+  for earlier years, by bedroom size, and for supported housing and
+  Affordable Rent are in the Regulator's full data release and not read.
+- CORE lettings are the England summary tables only. The release page
+  was checked on 30 November 2026: it carries three workbooks
+  (tenancies, tenants and data quality), all for England as a whole.
+  Lettings by local authority are in the publisher's dashboard and the
   letting-level records are held by the UK Data Service under licence.
+  For lettings by council see `sh_find("lettings")`.
 - A new release can change the layout of a file as well as its
   figures. If a reader then stops with a message about the layout, pass
   the previous file with `file` and report it.
