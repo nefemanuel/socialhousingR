@@ -17,6 +17,7 @@
 "finance","ta_gross","","Temporary accommodation: total (gross) expenditure","area",2007,NA,"sh_housing_finance(""ta_gross"")"
 "finance","bb_net","","Bed and breakfast accommodation: net current expenditure","area",2007,NA,"sh_housing_finance(""bb_net"")"
 "finance","bb_gross","","Bed and breakfast accommodation: total (gross) expenditure","area",2007,NA,"sh_housing_finance(""bb_gross"")"
+"live_table","dwellings_by_tenure","104","Dwelling stock by tenure, England: the national series, including council stock before 1991","all tenures",1961,NA,"sh_live_table(104)"
 "live_table","housing_association_stock","live_table_115","Private registered provider (housing association) dwelling stock by district","housing_association",NA,NA,"sh_live_table(115)"
 "live_table","council_stock","live_table_116","Local authority dwelling stock by district","local_authority",NA,NA,"sh_live_table(116)"
 "live_table","waiting_list","live_table_600","Households on local authority housing registers (waiting lists) by district","area",NA,NA,"sh_live_table(600)"
