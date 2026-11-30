@@ -22,7 +22,7 @@ change <- function(data, measure, from, to) {
   out$change_pct <- round(100 * (out[[4]] / out[[3]] - 1), 1)
   out[order(-out$change_pct), ]
 }
-head(change(sh_areas(lists, la = "London"), "waiting_list", 2019, 2024), 10)
+head(change(sh_areas(lists, region = "London"), "waiting_list", 2019, 2024), 10)
 
 # 2. Shelter: 110 households waiting for every social rent home delivered ----
 # "last year only 12,198 social rent homes were delivered ... an average of
@@ -157,7 +157,7 @@ lists <- sh_lahs("waiting list")
 england <- aggregate(waiting_list ~ year_label, lists, sum)
 england[england$year_label %in% c("2011-12", "2015-16", "2018-19"), ]
 #> 1,851,884; 1,184,750; 1,160,261.
-london <- sh_areas(lists, la = "London")
+london <- sh_areas(lists, region = "London")
 aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
 #> 380,301; 255,729.
 lets <- sh_core("1a")
