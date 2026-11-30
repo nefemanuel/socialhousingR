@@ -1,0 +1,91 @@
+LA code,LA name,District code,District name,Metropolitan code,Metropolitan name,Region code,Region name,LA code 202425,LA name 202425,LA type 202425,Year,Tenure,Completions,s106,Type,Provider,LT1000,Units
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2013-14,Affordable Home Ownership,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,1
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Home Ownership,Completion,N,NB,LA,Local Authority HE/GLA funded,9
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Home Ownership,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,36
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Home Ownership,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,16
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Home Ownership,Completion,N,U,U,Other,4
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Home Ownership,Completion,Y,NB,U,s106 nil grant,14
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,26
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Rent,Completion,N,AQ,RP,Affordable Homes Guarantees,12
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,12
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Rent,Completion,N,U,RP,Private Registered Provider HE/GLA funded,6
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Affordable Rent,Completion,Y,NB,U,s106 nil grant,8
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Intermediate Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,52
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Social Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,3
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Social Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,105
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Social Rent,Completion,N,NB,RP,Private Registered Provider other funding,185
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Social Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,51
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2013-14,Social Rent,Completion,Y,NB,U,s106 nil grant,18
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Affordable Home Ownership,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,174
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Affordable Home Ownership,Completion,N,U,U,Other,3
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Affordable Home Ownership,Completion,Y,NB,U,s106 nil grant,7
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Affordable Rent,Completion,N,U,RP,Private Registered Provider HE/GLA funded,10
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Social Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,98
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Social Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,22
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Social Rent,Completion,Y,NB,LA,s106 nil grant,12
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2013-14,Social Rent,Completion,Y,NB,U,s106 nil grant,10
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2023-24,Affordable Rent,Start,N,NB,LA,Local Authority other funding,40
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2023-24,Affordable Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,10
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2023-24,Affordable Rent,Completion,N,NB,LA,Local Authority other funding,4
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2023-24,Unknown,Start,N,NB,RP,Private Registered Provider HE/GLA funded,394
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Affordable Rent,Start,N,AQ,RP,Private Registered Provider HE/GLA funded,7
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Affordable Rent,Start,N,U,LA,Other,7
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Affordable Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,2
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Affordable Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,6
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Affordable Rent,Completion,N,U,LA,Other,7
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,London Affordable Rent,Completion,Y,NB,RP,s106 nil grant,3
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Shared Ownership,Start,N,NB,LA,Local Authority HE/GLA funded,19
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Shared Ownership,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,5
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Shared Ownership,Completion,Y,NB,RP,s106 nil grant,30
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Social Rent,Start,N,NB,LA,Local Authority HE/GLA funded,122
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Social Rent,Completion,N,AQ,LA,Local Authority other funding,13
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2023-24,Social Rent,Completion,Y,NB,RP,s106 nil grant,4
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Affordable Rent,Start,N,AQ,LA,Local Authority HE/GLA funded,31
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Affordable Rent,Start,N,U,LA,Other,9
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Affordable Rent,Completion,N,AQ,LA,Local Authority HE/GLA funded,38
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Affordable Rent,Completion,N,U,LA,Other,9
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,London Affordable Rent,Completion,Y,NB,RP,s106 nil grant,110
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Shared Ownership,Completion,N,NB,RP,Affordable Homes Guarantees,170
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Shared Ownership,Completion,Y,NB,RP,s106 nil grant,120
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Social Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,3
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2023-24,Social Rent,Completion,N,NB,RP,Affordable Homes Guarantees,142
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Affordable Rent,Start,Y,NB,RP,s106 nil grant,33
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Affordable Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,5
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Affordable Rent,Completion,Y,NB,RP,s106 nil grant,19
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Affordable Rent,Completion,Y,NB,RP,s106 part grant,40
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Shared Ownership,Start,Y,NB,RP,s106 nil grant,18
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Shared Ownership,Completion,N,NB,RP,Private Registered Provider other funding,20
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Shared Ownership,Completion,Y,NB,RP,s106 nil grant,4
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Shared Ownership,Completion,Y,NB,RP,s106 part grant,97
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Social Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,32
+E07000223,Adur,E10000032,West Sussex,NULL,NULL,E12000008,South East,E07000223,Adur,E07,2024-25,Social Rent,Completion,N,AQ,LA,Local Authority other funding,2
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Start,N,AQ,RP,Private Registered Provider HE/GLA funded,2
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Start,N,U,LA,Other,2
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Start,Y,AQ,RP,s106 nil grant,6
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Completion,N,NB,LA,Local Authority other funding,28
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Completion,N,AQ,LA,Local Authority other funding,24
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Completion,N,U,LA,Other,2
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Affordable Rent,Completion,Y,AQ,RP,s106 nil grant,6
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,London Affordable Rent,Completion,Y,NB,RP,s106 nil grant,1
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Shared Ownership,Start,N,NB,LA,Local Authority HE/GLA funded,1
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Shared Ownership,Start,N,NB,RP,Private Registered Provider HE/GLA funded,17
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Shared Ownership,Completion,Y,NB,RP,s106 nil grant,21
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Social Rent,Start,N,NB,LA,Local Authority HE/GLA funded,42
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Social Rent,Start,N,NB,RP,Private Registered Provider HE/GLA funded,13
+E09000012,Hackney,NULL,NULL,NULL,NULL,E12000007,London,E09000012,Hackney,E09,2024-25,Social Rent,Completion,N,NB,LA,Local Authority other funding,3
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Affordable Rent,Start,N,AQ,LA,Local Authority HE/GLA funded,28
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Affordable Rent,Start,N,U,LA,Other,6
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Affordable Rent,Completion,N,AQ,LA,Local Authority HE/GLA funded,16
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Affordable Rent,Completion,N,AQ,LA,Local Authority other funding,193
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Affordable Rent,Completion,N,U,LA,Other,6
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,London Affordable Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,12
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Shared Ownership,Start,N,NB,RP,Private Registered Provider HE/GLA funded,13
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Social Rent,Start,N,NB,RP,Private Registered Provider HE/GLA funded,6
+E09000019,Islington,NULL,NULL,NULL,NULL,E12000007,London,E09000019,Islington,E09,2024-25,Social Rent,Completion,N,NB,LA,Local Authority other funding,11
+NULL,LA Unknown,NULL,NULL,NULL,NULL,E12000007,London,NULL,LA Unknown,NULL,2023-24,Affordable Rent,Completion,Y,AQ,RP,s106 nil grant,50
+E06000028,Bournemouth,NULL,NULL,NULL,NULL,E12000009,South West,E06000058,"Bournemouth, Christchurch and Poole",E06,2013-14,Affordable Home Ownership,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,1
+E06000028,Bournemouth,NULL,NULL,NULL,NULL,E12000009,South West,E06000058,"Bournemouth, Christchurch and Poole",E06,2013-14,Affordable Rent,Completion,N,NB,LA,Local Authority HE/GLA funded,2
+E06000028,Bournemouth,NULL,NULL,NULL,NULL,E12000009,South West,E06000058,"Bournemouth, Christchurch and Poole",E06,2013-14,Affordable Rent,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,15
+E06000029,Poole,NULL,NULL,NULL,NULL,E12000009,South West,E06000058,"Bournemouth, Christchurch and Poole",E06,2013-14,Affordable Home Ownership,Completion,N,AQ,RP,Private Registered Provider HE/GLA funded,3
+E06000029,Poole,NULL,NULL,NULL,NULL,E12000009,South West,E06000058,"Bournemouth, Christchurch and Poole",E06,2013-14,Affordable Rent,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,1
+E07000004,Aylesbury Vale,E10000002,Buckinghamshire,NULL,NULL,E12000008,South East,E06000060,Buckinghamshire,E06,2013-14,Affordable Home Ownership,Completion,N,NB,RP,Private Registered Provider HE/GLA funded,26
