@@ -156,10 +156,10 @@
 * The LAHS sample now covers all 33 London authorities, so London figures
   can be reproduced without a download.
 
-* Any place can be named in `la`: `la = "London"`, `la = "Kent"`,
-  `la = "Greater Manchester"`. `county = "London"` means Inner and Outer
-  London together. `sh_areas()` with nothing asked for lists the regions,
-  counties and combined authorities, and `sh_counties()` and
+* `la` takes local authorities only; a county or region named there is
+  explained. `county = "London"` means Inner and Outer London together.
+  `sh_areas()` with nothing asked for lists the regions, counties and
+  combined authorities, and `sh_counties()` and
   `sh_combined_authorities()` are gone.
 * Examples on the help pages are plain calls on the full data. The
   bundled samples (`sh_example()`) are for working offline.

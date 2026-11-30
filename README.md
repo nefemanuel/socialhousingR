@@ -366,26 +366,26 @@ sh_core(release = "tenants")   # the 45 tenant tables
 sh_core("1a")                # new lettings by type since 1995-96
 ```
 
-## Places: name any of them in `la`
+## Places
 
-A local authority, a county, a combined authority or a region is named
-the same way, in `la`. A larger place keeps every authority inside it.
+Each kind of place has its own argument. `la` is for local authorities
+only; `region`, `county` and `combined_authority` keep every authority
+inside the place named.
 
 ```r
 stock <- sh_lahs("council_stock")
-sh_areas(stock, la = "Hackney")
-sh_areas(stock, la = "London")               # the 33 London authorities
-sh_plot(stock, la = "Kent")                  # a county: one line per district
-sh_map(stock, year = 2023, la = "Greater Manchester")
+sh_areas(stock, la = c("Hackney", "Islington"))
+sh_areas(stock, region = "London")           # the 33 London authorities
+sh_areas(stock, county = "London")           # the same: Inner and Outer London together
+sh_plot(stock, county = "Kent")              # one line per district
+sh_map(stock, year = 2023, combined_authority = "Greater Manchester")
 sh_areas()                                   # the regions, counties and combined authorities
 ```
 
-A name is tried as a local authority first, so `"Manchester"` is the
-city and `"Greater Manchester"` the county. Where one name covers two
-different places (`"West Midlands"` is a region and a county) the
-package asks you to say which, with `region =` or `county =`. Tables
-keep one row per local authority; the package does not add them up into
-a county figure.
+A county or region typed into `la` stops with a note saying which
+argument takes it. A unitary authority such as Cornwall is not in a
+county and is named with `la`. Tables keep one row per local authority;
+the package does not add them up into a county figure.
 
 ## Totals and rates worked out for you
 
