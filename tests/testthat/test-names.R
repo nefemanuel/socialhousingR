@@ -36,7 +36,7 @@ test_that("the catalogue can be searched across sources", {
 })
 
 test_that("finance measures have short names and accept the old ones", {
-  m <- sh_finance_measures()
+  m <- sh_housing_finance()
   expect_true(all(c("ta_gross", "hra_repairs", "gf_housing_net", "capital_housing") %in% m$measure))
   expect_true(all(nchar(m$measure) <= 20))
   expect_false(anyDuplicated(m$measure) > 0)
@@ -46,7 +46,7 @@ test_that("finance measures have short names and accept the old ones", {
                           capital_file = fx("sample_capital.csv"))
   expect_equal(unique(x$measure), "gf_housing_net")
   expect_error(sh_housing_finance("nonsense", history = FALSE,
-                                  revenue_file = fx("sample_revenue.csv")), "sh_finance_measures")
+                                  revenue_file = fx("sample_revenue.csv")), "sh_housing_finance")
 })
 
 test_that("the shipped history reproduces published totals", {

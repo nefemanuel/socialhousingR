@@ -62,7 +62,7 @@ test_that("a revenue workbook is not read as a capital one", {
 
 test_that("annual_files must be workbooks", {
   expect_error(
-    sh_housing_finance(annual_files = fx("sample_lahs.csv"),
+    sh_housing_finance("all", annual_files = fx("sample_lahs.csv"),
                        revenue_file = fx("sample_revenue.csv"),
                        capital_file = fx("sample_capital.csv"), history = FALSE),
     class = "socialhousingR_bad_argument")

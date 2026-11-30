@@ -176,7 +176,7 @@ test_that("the joined finance series is continuous across old and new sources", 
   wb <- list.files(test_path("fixtures"), pattern = "\\.xlsx?$", full.names = TRUE)
   wb <- wb[!grepl("^sample_", basename(wb))]
   skip_if(is.na(rv) || is.na(cp) || length(wb) == 0, "Real files not available")
-  x <- suppressMessages(sh_housing_finance(annual_files = wb, revenue_file = rv, capital_file = cp))
+  x <- suppressMessages(sh_housing_finance("all", annual_files = wb, revenue_file = rv, capital_file = cp))
   expect_false(anyDuplicated(x[, c("la_code", "year", "measure")]) > 0)
   tot <- tapply(x$value, list(x$measure, x$year), sum)
   if (all(c("2016", "2017") %in% colnames(tot))) {

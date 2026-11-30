@@ -7,7 +7,7 @@ series <- function(...) {
 samples <- list.files(fx_dir, pattern = "^sample_(ro4|cor).*\\.xlsx$", full.names = TRUE)
 
 test_that("concepts are listed with their old and new sources", {
-  cw <- sh_finance_measures()
+  cw <- sh_housing_finance()
   expect_true(all(c("hra_repairs", "gf_housing_net", "capital_housing") %in% cw$measure))
   expect_false(anyDuplicated(cw$measure) > 0)
   expect_true(all(cw$landlord %in% c("local_authority", "area")))
@@ -26,8 +26,12 @@ test_that("modern data alone gives the modern years", {
 })
 
 test_that("annual workbooks extend the series backwards without double counting", {
-  x <- series(c("hra_repairs", "gf_housing_net", "capital_hra"),
-              annual_files = samples)
+  # The capital fixture pads its sheet with filler rows that share one area
+  # code, so the reader reports the duplicates and keeps the first of each.
+  expect_warning(
+    x <- series(c("hra_repairs", "gf_housing_net", "capital_hra"), annual_files = samples),
+    class = "socialhousingR_duplicate_rows"
+  )
   rep <- x[x$measure == "hra_repairs", ]
   expect_equal(sort(unique(rep$year)), c(2012L, 2016L, 2022L, 2023L))
   expect_equal(rep$value[rep$la_name == "Islington" & rep$year == 2016], 700.5)
@@ -47,7 +51,7 @@ test_that("a folder of workbooks, years and current boundaries all work", {
   expect_equal(unique(x$year), 2022L)
   expect_equal(x$value[x$la_code == "E06000063"], 60)
   expect_equal(x$la_name[x$la_code == "E06000063"], "Cumberland")
-  expect_error(series("not_a_concept"), "sh_finance_measures")
+  expect_error(series("not_a_concept"), "sh_housing_finance")
 })
 
 test_that("homelessness measures are built from their component lines", {
@@ -75,7 +79,7 @@ test_that("homelessness measures are built from their component lines", {
 })
 
 test_that("every figure names the file it came from", {
-  out <- sh_housing_finance(revenue_file = test_path("fixtures", "sample_revenue.csv"),
+  out <- sh_housing_finance("all", revenue_file = test_path("fixtures", "sample_revenue.csv"),
                             capital_file = test_path("fixtures", "sample_capital.csv"))
   expect_true("source_file" %in% names(out))
   expect_false(anyNA(out$source_file))

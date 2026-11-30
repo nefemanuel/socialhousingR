@@ -21,7 +21,7 @@ test_that("areas can be chosen by name, code or region", {
   expect_error(sh_areas(x, region = "north"), class = "socialhousingR_bad_argument")
   expect_error(sh_areas(x, region = "Narnia"), class = "socialhousingR_bad_argument")
   expect_error(sh_areas(data.frame(a = 1), la = "Leeds"), class = "socialhousingR_bad_argument")
-  expect_equal(nrow(sh_regions()), 9)
+  expect_equal(sum(sh_areas()$kind == "region"), 9L)
 })
 
 test_that("every authority in the lookup has a region", {
