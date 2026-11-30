@@ -32,7 +32,7 @@ changed, the calculation changes with it and each period is listed.
 The result is missing for an authority and year when any of the
 figures it needs is missing, and a rate is missing when the figure it
 is divided by is zero. Nothing is estimated or filled in. With
-\code{geography = "current"} the parts are added into current districts
+\code{geography = "latest"} the parts are added into current districts
 first and the calculation is done afterwards, so rates are correct for
 merged authorities.
 
@@ -42,12 +42,16 @@ repeated here: use the published figure.
 }
 
 \examples{
+# What can the package work out, and how?
 sh_aggregates()
-sh_aggregates("vacant")
-\dontrun{
-empty <- sh_lahs(c("vacant_council_total", "vacant_unavailable_all", "vacancy_rate"))
-sh_notes(empty)
-}
+sh_aggregates("vacant")[, c("name", "start_year", "calculation")]
+
+# The series on homes unavailable for letting was split in two in 2022-23.
+# The aggregate carries it across the break; the last column shows it adds up.
+empty <- sh_lahs(c("vacant_unavailable_all", "e2db", "e2dd", "e2de"),
+                 years = 2020:2023, file = sh_example("lahs"))
+empty[empty$la_name == "Southwark", c("year_label", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
+sh_notes(empty)$note[1]
 }
 \seealso{
 \code{\link[=sh_notes]{sh_notes()}}, which gives the same explanation for the

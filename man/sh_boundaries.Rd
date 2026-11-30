@@ -25,8 +25,10 @@ The shapes are simplified for mapping and are not suitable for
 measuring areas or distances.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Draw the regions, or join the boundaries to your own data
 las <- sh_boundaries()
 plot(las["region_name"])
-}
+regions <- sh_boundaries("region")
+\dontshow{\}) # examplesIf}
 }

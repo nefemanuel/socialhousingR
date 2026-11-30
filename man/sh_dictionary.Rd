@@ -47,7 +47,8 @@ the basis \code{"section"} are the least certain.
 }
 
 \examples{
-\dontrun{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# The publisher's own description of every LAHS question about waiting lists
 sh_dictionary("lahs", search = "waiting list")
-}
+\dontshow{\}) # examplesIf}
 }

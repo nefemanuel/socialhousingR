@@ -34,8 +34,10 @@ housing only; Housing Revenue Account lines appear in later years.
 Figures are in thousands of pounds, in cash terms.
 }
 \examples{
-\dontrun{
-x <- sh_ro4_annual("RO4_2016-17_data_by_LA.xlsx")
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Read one year's housing revenue workbook, fetched with sh_finance_workbooks()
+books <- sh_finance_workbooks(download = TRUE)
+x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2016][1])
 x[x$line == "Repairs and maintenance", ]
-}
+\dontshow{\}) # examplesIf}
 }

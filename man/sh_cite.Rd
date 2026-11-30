@@ -19,5 +19,8 @@ the data. \code{sh_cite()} prints the attribution statement for a table and
 the citation for the package.
 }
 \examples{
+# How to cite the package, or the source of a table
 sh_cite()
+stock <- sh_lahs("council stock", file = sh_example("lahs"))
+sh_cite(stock)
 }

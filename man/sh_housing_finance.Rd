@@ -9,7 +9,7 @@ sh_housing_finance(
   annual_files = NULL,
   years = NULL,
   authorities = c("housing", "all"),
-  geography = c("as_published", "current"),
+  geography = "as_published",
   revenue_file = NULL,
   capital_file = NULL,
   refresh = FALSE,
@@ -35,7 +35,14 @@ districts, metropolitan districts and London boroughs. \code{"all"} adds
 county councils and other bodies, which also spend on housing
 services; studies of all councils use this wider total.}
 
-\item{geography}{\code{"as_published"} (default) or \code{"current"}.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{revenue_file, capital_file}{Optional paths to local copies of the
 multi-year revenue CSV and the capital time series CSV.}
@@ -94,9 +101,16 @@ often analysed alongside social housing. Housing capital totals are
 }
 
 \examples{
-sh_finance_measures()
-\dontrun{
-sh_housing_finance("hra_repairs", geography = "current")
-sh_housing_finance("gf_housing_net", authorities = "all")
-}
+# What money measures are there?
+sh_finance_measures()[, c("measure", "label")]
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Spending on council housing repairs and on temporary accommodation,
+# in today's prices, for two boroughs
+fin <- sh_housing_finance(c("hra_repairs", "ta_net"))
+real <- sh_deflate(fin)
+sh_plot(real, la = c("Hackney", "Islington"), measure = "ta_net")
+
+# On today's boundaries, for every authority (not only those with housing)
+sh_housing_finance("gf_housing_net", authorities = "all", geography = "latest")
+\dontshow{\}) # examplesIf}
 }

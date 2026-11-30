@@ -8,7 +8,7 @@ sh_sales(
   landlord = c("local_authority", "housing_association"),
   type = c("sale", "demolition"),
   years = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   file = NULL,
   refresh = FALSE
 )
@@ -21,9 +21,14 @@ both (the default).}
 
 \item{years}{Financial years to keep, given as the starting year.}
 
-\item{geography}{\code{"as_published"} keeps the authority that reported.
-\code{"current"} adds figures into the current authorities given in the
-file.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{file}{Path to a copy of the CSV. If \code{NULL} it is downloaded from
 GOV.UK and cached.}
@@ -53,11 +58,19 @@ totals are right: they have \code{la_code} \code{NA} and \code{la_name}
 \code{"Unknown local authority"}.
 }
 \examples{
-\dontrun{
-# Right to Buy sales of council homes in each area since 1980-81
-rtb <- sh_sales(landlord = "local_authority", type = "sale")
-rtb[rtb$disposal_scheme == "Right to Buy", ]
-}
+# Right to Buy sales of council homes in Inner London, by decade
+s <- sh_sales(landlord = "local_authority", type = "sale", file = sh_example("sales"))
+rtb <- s[s$disposal_scheme \%in\% "Right to Buy", ]
+aggregate(value ~ decade, transform(rtb, decade = 10 * (year \%/\% 10)), sum)
+
+# Demolitions in each borough since 2015-16
+d <- sh_sales(type = "demolition", years = 2015:2024, file = sh_example("sales"))
+aggregate(value ~ la_name, d, sum)
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Every authority in England since 1980-81
+sales <- sh_sales()
+table(sales$disposal_scheme)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_live_table]{sh_live_table()}} for quarterly Right to Buy sales.

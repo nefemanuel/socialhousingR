@@ -10,7 +10,7 @@ sh_capital(
   items = c("housing", "all"),
   form = NULL,
   authorities = c("housing", "all"),
-  geography = c("as_published", "current"),
+  geography = "as_published",
   format = c("wide", "long"),
   drop = c("not_applicable", "none", "missing"),
   totals = FALSE,
@@ -38,7 +38,14 @@ shire districts, metropolitan districts and London boroughs.
 \code{"all"} also keeps counties, police, fire, parks, waste, combined
 authorities and the Greater London Authority.}
 
-\item{geography}{\code{"as_published"} (default) or \code{"current"}.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{format}{\code{"wide"} (default) gives one column per variable.
 \code{"long"} gives one row per variable with \code{value}, \code{raw}, \code{flag} and
@@ -94,9 +101,12 @@ out unless \code{totals = TRUE}.
 }
 
 \examples{
-\dontrun{
-# Capital spending on council housing, on current boundaries
-sh_capital("EandR1_houshratot_exptot", geography = "current")
-sh_dictionary("capital", search = "Housing \\\\(HRA\\\\)")
-}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Capital spending on council housing in two boroughs
+cap <- sh_capital("EandR1_houshratot_exptot", geography = "latest")
+sh_compare(cap, c("Southwark", "Camden"), "EandR1_houshratot_exptot")
+
+# Find a line of the return by words
+sh_find("new construction", source = "capital")
+\dontshow{\}) # examplesIf}
 }

@@ -7,7 +7,7 @@
 sh_stock(
   landlord = c("local_authority", "housing_association"),
   years = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   drop = c("missing", "none"),
   refresh = FALSE
 )
@@ -29,8 +29,13 @@ associations (from 1997) in each local authority area, as counts at
 for how dates and boundaries are handled.
 }
 \examples{
-\dontrun{
-stock <- sh_stock(geography = "current")
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Who owns the social housing in each area: councils or housing associations?
+stock <- sh_stock()
+recent <- stock[stock$year == max(stock$year), ]
+aggregate(value ~ landlord, recent, sum)
+
+# England totals by year, on the boundaries of the time
 aggregate(value ~ period_end + landlord, stock, sum)
-}
+\dontshow{\}) # examplesIf}
 }

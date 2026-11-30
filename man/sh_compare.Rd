@@ -35,9 +35,12 @@ This is a convenience. The tables are ordinary data frames, so
 \code{dplyr::filter()} and \code{tidyr::pivot_wider()} do the same job and more.
 }
 \examples{
-\dontrun{
+# Put two boroughs side by side on one measure
+x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
+sh_compare(x, c("Islington", "Hackney"), "waiting_list", years = 2019:2024)
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# The same with spending on council housing repairs, from the full data
 fin <- sh_housing_finance("hra_repairs")
 sh_compare(fin, c("Islington", "Hackney"))
-sh_compare(sh_lahs(c("a1a", "cc1a")), c("Islington", "Hackney"), "cc1a", years = 2015:2024)
-}
+\dontshow{\}) # examplesIf}
 }

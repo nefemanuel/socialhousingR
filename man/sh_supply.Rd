@@ -10,7 +10,7 @@ sh_supply(
   provider = NULL,
   by = "tenure",
   years = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   file = NULL,
   refresh = FALSE
 )
@@ -35,9 +35,14 @@ one total per area and year.}
 
 \item{years}{Financial years to keep, given as the starting year.}
 
-\item{geography}{\code{"as_published"} keeps the authority at the time.
-\code{"current"} adds figures into the current authorities given in the
-file.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{file}{Path to a copy of the CSV. If \code{NULL} it is downloaded from
 GOV.UK and cached.}
@@ -72,15 +77,23 @@ authority; they are kept, with \code{la_code} \code{NA}, so national totals are
 right.
 }
 \examples{
-\dontrun{
-# Social rent homes completed in each area
-sr <- sh_supply(tenure = "social rent")
-sh_plot(sr, la = c("Hackney", "Islington"))
+# How many social rent homes were completed in each Inner London borough?
+sr <- sh_supply(tenure = "social rent", by = "none", file = sh_example("supply"))
+sr[sr$year == 2024, c("la_name", "year_label", "value")]
 
-# Who built them, England, by year
-who <- sh_supply(by = "provider")
-aggregate(value ~ year_label + provider, who, sum)
-}
+# Who provided the new affordable homes in Hackney?
+who <- sh_supply(by = "provider", years = 2022:2024, file = sh_example("supply"))
+who[who$la_name == "Hackney", c("year_label", "provider", "value")]
+
+# Completions against starts in Southwark, by tenure
+both <- sh_supply(activity = c("completions", "starts"), years = 2024, file = sh_example("supply"))
+both[both$la_name == "Southwark", c("activity", "tenure", "value")]
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# England: completions by tenure since 1991-92
+supply <- sh_supply()
+aggregate(value ~ year_label + tenure, supply[supply$year >= 2020, ], sum)
+sh_map(sh_supply(tenure = "social rent", by = "none"), year = 2024, region = "London")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_lahs]{sh_lahs()}} sections I and J for the homes authorities

@@ -7,7 +7,7 @@
 sh_live_table(
   table,
   years = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   drop = c("missing", "none"),
   file = NULL,
   refresh = FALSE
@@ -19,11 +19,14 @@ sh_live_table(
 \item{years}{Financial years to keep, given as the starting year
 (\code{2006} for 2006-07). \code{NULL} keeps every year.}
 
-\item{geography}{\code{"as_published"} keeps the authorities named in the
-table. \code{"current"} adds former districts into the authorities that
-replaced them; a total is missing if any part is missing. Rents are
-averages and cannot be added, so \code{"current"} is refused for rent
-tables.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{drop}{\code{"missing"} (the default) leaves out cells with no number.
 \code{"none"} keeps them, with the published marker in \code{flag}.}
@@ -49,7 +52,7 @@ Right to Buy sales by quarter.
 \details{
 Use \code{\link[=sh_live_tables]{sh_live_tables()}} to see which tables are supported.
 
-With \code{geography = "current"}, figures for authorities that have since
+With \code{geography = "latest"}, figures for authorities that have since
 merged are added together. A total is only given when every former
 authority has a figure for the period. Otherwise it is \code{NA}, flagged
 \code{"[incomplete]"}, and a warning says how many totals were affected. For
@@ -116,13 +119,19 @@ dwellings.
 }
 
 \examples{
-\dontrun{
+# Which tables are supported, and when is LAHS the longer series?
+sh_live_tables()[, c("table", "title", "coverage")]
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Housing association homes in each area since 1997
-sh_live_table(115)
+ha <- sh_live_table(115)
+sh_plot(ha, la = c("Hackney", "Islington"))
 
 # Right to Buy sales by quarter
 sh_live_table(691, years = 2012:2015)
-}
+
+# Council stock on the boundaries of 2015
+sh_live_table(116, geography = 2015)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_live_tables]{sh_live_tables()}}, \code{\link[=sh_lahs]{sh_lahs()}}, \code{\link[=sh_sales]{sh_sales()}}

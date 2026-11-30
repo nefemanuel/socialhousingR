@@ -8,7 +8,7 @@ sh_lahs(
   measures = NULL,
   years = NULL,
   section = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   format = c("wide", "long"),
   drop = c("not_applicable", "none", "missing"),
   names = c("auto", "plain", "code"),
@@ -31,7 +31,14 @@ as \code{"cc1a"}. Totals and rates this package works out, such as
 them. Section C codes begin \code{cc}, so \code{"c"} and \code{"cc"} both work.
 Ignored when \code{variables} is given.}
 
-\item{geography}{\code{"as_published"} (default) or \code{"current"}.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{format}{\code{"wide"} (default) gives one column per variable.
 \code{"long"} gives one row per variable with \code{value}, \code{raw}, \code{flag} and
@@ -92,24 +99,53 @@ returned as character columns.
 
 \section{Boundaries}{
 
-With \code{geography = "as_published"} rows use the authority that made the
-return in that year. With \code{geography = "current"} rows are added
-together into the current local authority districts, using the mapping
-the publisher supplies in the file. Adding is right for counts and
-money. It is wrong for averages, rents, rates and percentages, which
-you should recompute from their components. If any merged authority
-has a missing value the total is \code{NA}.
+
+
+Local authorities have been merged several times: in 2009, 2019, 2020,
+2021 and 2023. \code{geography} says which boundaries a table uses.
+\itemize{
+\item \code{"as_published"} (the default) leaves every figure with the
+authority that made the return that year. Nothing is added up.
+\item A year, for example \code{geography = 2015}, puts every figure on the
+boundaries in place that year. Authorities that had merged by then
+are added together. Authorities created later cannot be split back,
+so their rows are left as published and the console says which.
+\item \code{"latest"} uses the newest boundaries the package holds (those of
+2023-24 and 2024-25), which gives areas that match across every
+year. A year newer than that falls back to the latest, and the
+console says so.
+}
+
+Adding is right for counts and money. It is wrong for averages, rents,
+rates and percentages, which you should recompute from their
+components; the totals and rates in \code{\link[=sh_aggregates]{sh_aggregates()}} are worked out
+after the adding. If any merged authority has a missing value the
+total is \code{NA}.
 }
 
 \examples{
-\dontrun{
-# Everything in section A for 2010-11 onwards, on current boundaries
-sh_lahs(section = "a", years = 2010:2024, geography = "current")
+# How have council stock and the waiting list moved in Hackney and Islington?
+# (This runs on the sample for Inner London that comes with the package.)
+x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
+recent <- sh_areas(x, la = c("Hackney", "Islington"))
+recent[recent$year >= 2020, c("la_name", "year_label", "council_stock", "waiting_list")]
 
-# One variable, keeping missing-value markers
-sh_lahs("council_stock", format = "long")
+# What do the columns mean, and which LAHS questions are they?
+sh_notes(x)
 
-# What each column means, with the publisher's code in brackets
-sh_notes(sh_lahs(c("council_stock", "waiting_list")))
-}
+# How much of each borough's stock stands empty? A rate the package works out.
+empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023, file = sh_example("lahs"))
+empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")]
+
+# One measure with the publisher's missing-value markers kept
+long <- sh_lahs("rtb_sales", years = 2020:2024, format = "long", file = sh_example("lahs"))
+head(long[, c("la_name", "year_label", "measure", "code", "value", "flag")])
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# The same for every authority in England. The first call downloads the file.
+stock <- sh_lahs(c("council stock", "waiting list"))
+sh_plot(stock, la = c("Hackney", "Islington"))
+
+# Everything in section E (empty homes) on today's boundaries
+sh_lahs(section = "e", years = 2010:2024, geography = "latest")
+\dontshow{\}) # examplesIf}
 }

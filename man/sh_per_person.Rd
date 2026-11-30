@@ -30,9 +30,10 @@ matched to the mid-year estimate for the calendar year it starts in
 }
 \details{
 Use the same boundaries in both tables. Figures returned with
-\code{geography = "current"} match current local authority codes.
+\code{geography = "latest"} match current local authority codes.
 }
 \examples{
+# Spending per resident: divide by a population you supply
 spend <- data.frame(la_code = "E09000019", year = 2015L, value = 5000)
 pop <- data.frame(la_code = "E09000019", year = 2015L, population = 227692)
 sh_per_person(spend, pop)

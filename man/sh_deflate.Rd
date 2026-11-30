@@ -34,6 +34,7 @@ Only use this on money. The function cannot tell whether a column
 holds pounds, dwellings or households.
 }
 \examples{
+# Was 2,513 in 2009-10 more or less than 1,425 in 2017-18, in real terms?
 cash <- data.frame(year = c(2009, 2017), value = c(2513, 1425))
 sh_deflate(cash, base_year = 2017)
 }

@@ -52,16 +52,20 @@ With more than eight authorities the lines are drawn in one colour and
 the legend is left out.
 }
 \examples{
-sales <- data.frame(
-  la_code = rep(c("E09000012", "E09000019"), each = 3),
-  la_name = rep(c("Hackney", "Islington"), each = 3),
-  year = rep(2000:2002, 2),
-  value = c(410, 520, 610, 380, 450, 500)
-)
-if (requireNamespace("ggplot2", quietly = TRUE)) {
-  sh_plot(sales, la = c("Hackney", "Islington"), years = 2000:2002) +
-    ggplot2::labs(y = "Right to Buy sales")
-}
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Right to Buy sales in Hackney and Islington in the 2000s
+x <- sh_lahs(c("rtb sales", "council stock", "vacancy rate"), file = sh_example("lahs"))
+sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales", years = 2000:2010)
+
+# It is a ggplot, so change anything you like
+sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
+  ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
+  ggplot2::theme(legend.position = "top")
+
+# Several measures get a panel each; a county gives every borough a line
+sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
+sh_plot(x, county = "Inner London", measure = "council_stock", years = 2010:2024)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_map]{sh_map()}} for a map of one year; \code{\link[=sh_compare]{sh_compare()}} for the same

@@ -39,7 +39,9 @@ Account and the Major Repairs Reserve.
 Figures are in thousands of pounds, in cash terms.
 }
 \examples{
-\dontrun{
-sh_cor_annual("Capital_Outturn_Return__COR4__2007-08_data.xls")
-}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Read one year's capital outturn workbook, fetched with sh_finance_workbooks()
+books <- sh_finance_workbooks(download = TRUE)
+sh_cor_annual(books$path[books$form == "COR4" & books$year == 2007][1])
+\dontshow{\}) # examplesIf}
 }

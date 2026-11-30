@@ -29,9 +29,10 @@ longer updated. Rents are averages, so they cannot be added into
 current boundaries.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Council rents against housing association rents in two boroughs
 rents <- sh_rents()
-sh_compare(subset(rents, landlord == "local_authority"),
-           c("Islington", "Hackney"))
-}
+sh_compare(subset(rents, landlord == "local_authority"), c("Islington", "Hackney"))
+sh_compare(subset(rents, landlord == "housing_association"), c("Islington", "Hackney"))
+\dontshow{\}) # examplesIf}
 }

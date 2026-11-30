@@ -38,9 +38,12 @@ Capital outturn for 2000-01 to 2006-07 is published as one zip file,
 named in \code{archive}. Links were read from GOV.UK in November 2026.
 }
 \examples{
-sh_finance_workbooks()
-\dontrun{
+# Where each year's finance figures came from
+books <- sh_finance_workbooks()
+books[books$form == "RO4", c("year_label", "file", "page")]
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Fetch the workbooks themselves (110 MB) and read one in full
 books <- sh_finance_workbooks(download = TRUE)
 sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2009])
-}
+\dontshow{\}) # examplesIf}
 }

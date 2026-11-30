@@ -55,16 +55,29 @@ package, and returns a \code{ggplot} object that you can add to.
 \details{
 The map uses today's local authorities. Tables on older boundaries have
 councils that no longer exist, which cannot be placed; a message says
-how many. Ask for the data with \code{geography = "current"} to avoid this.
+how many. Ask for the data with \code{geography = "latest"} to avoid this.
 
 Authorities with no figure are drawn in grey.
 }
 \examples{
-\dontrun{
-stock <- sh_stock("local_authority", geography = "current")
+\dontshow{if (requireNamespace("sf", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Where in Inner London is council housing concentrated?
+stock <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
+sh_map(stock, measure = "council_stock", year = 2023,
+       boundaries = sh_example("boundaries"))
+
+# And where does most of it stand empty? Add to the map like any ggplot.
+sh_map(stock, measure = "vacancy_rate", year = 2023,
+       boundaries = sh_example("boundaries")) +
+  ggplot2::labs(title = "Empty council homes, Inner London")
+\dontshow{\}) # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# Whole regions, counties or combined authorities, with boundaries from the ONS
+stock <- sh_lahs("council_stock")
 sh_map(stock, year = 2023, region = "South East")
+sh_map(stock, year = 2023, combined_authority = "Greater Manchester")
 sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_plot]{sh_plot()}} for change over time.

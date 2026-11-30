@@ -9,7 +9,7 @@ sh_revenue(
   years = NULL,
   form = "RO4",
   authorities = c("housing", "all"),
-  geography = c("as_published", "current"),
+  geography = "as_published",
   format = c("wide", "long"),
   drop = c("not_applicable", "none", "missing"),
   totals = FALSE,
@@ -36,7 +36,14 @@ shire districts, metropolitan districts and London boroughs.
 \code{"all"} also keeps counties, police, fire, parks, waste, combined
 authorities and the Greater London Authority.}
 
-\item{geography}{\code{"as_published"} (default) or \code{"current"}.}
+\item{geography}{Which local authority boundaries to use.
+\code{"as_published"} (the default) leaves each figure with the authority
+that reported it. A year, such as \code{2015} or \code{"2015-16"}, puts every
+figure on the boundaries in place that year, adding merged
+authorities together. \code{"latest"} uses the newest boundaries the
+package holds. If the year asked for is newer than those, the latest
+are used and the console says which. See the section on boundaries
+in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
 \item{format}{\code{"wide"} (default) gives one column per variable.
 \code{"long"} gives one row per variable with \code{value}, \code{raw}, \code{flag} and
@@ -97,7 +104,7 @@ the rows. They are left out unless \code{totals = TRUE}.
 
 \section{Boundaries}{
 
-\code{geography = "current"} adds districts together into current local
+\code{geography = "latest"} adds districts together into current local
 authority districts using \code{\link[=sh_la_lookup]{sh_la_lookup()}}. Spending by a county
 council that was abolished is not shared out among the new unitary
 authorities, so it is right for housing lines, which counties rarely
@@ -105,11 +112,16 @@ report, and wrong for services that counties ran.
 }
 
 \examples{
-\dontrun{
-# Housing Revenue Account repairs spending, on current boundaries
-sh_revenue("RO4_hraexprepair_net_tot_cst", geography = "current")
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# What did each council spend on temporary accommodation last year?
+ta <- sh_revenue("ta_subtotal_gross")
+latest <- ta[ta$year == max(ta$year), ]
+head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year_label", "ta_subtotal_gross")], 10)
 
-# Everything on RO4, long, without empty rows
+# Find a line of the return, then ask for it
+sh_find("bed and breakfast", source = "revenue")
+
+# Everything on the housing form, long, without empty rows
 sh_revenue(format = "long", drop = "missing")
-}
+\dontshow{\}) # examplesIf}
 }

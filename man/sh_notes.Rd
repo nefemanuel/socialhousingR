@@ -22,13 +22,12 @@ the publisher's own description of each one, with the publisher's code
 in brackets, so that a figure can be traced back to its source.
 }
 \examples{
-\dontrun{
-stock <- sh_lahs(c("council_stock", "waiting_list"))
-sh_notes(stock)
-#> council_stock: Local authority owned dwellings located within local
-#>   authority area ... (a1a)
-#> waiting_list: Households on housing register (or waiting list) (cc1a)
-}
+# What are these columns, and where do they come from?
+stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"),
+                 file = sh_example("lahs"))
+notes <- sh_notes(stock)
+notes[, c("name", "code")]
+notes$note
 }
 \seealso{
 \code{\link[=sh_find]{sh_find()}} to look for a measure before asking for it.

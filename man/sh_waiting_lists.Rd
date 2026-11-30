@@ -6,7 +6,7 @@
 \usage{
 sh_waiting_lists(
   years = NULL,
-  geography = c("as_published", "current"),
+  geography = "as_published",
   drop = c("missing", "none"),
   refresh = FALSE
 )
@@ -25,8 +25,10 @@ changes over time partly reflect rules and not only need; see
 \code{sh_define(waiting_list)}.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# How long are waiting lists, and how has the England total moved?
 lists <- sh_waiting_lists()
 aggregate(value ~ period_end, lists, sum)
-}
+sh_plot(lists, la = c("Newham", "Tower Hamlets"))
+\dontshow{\}) # examplesIf}
 }

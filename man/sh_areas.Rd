@@ -50,15 +50,17 @@ that is right for counts and money and wrong for rents, rates and
 averages.
 }
 \examples{
-stock <- data.frame(
-  la_code = c("E09000012", "E09000019", "E08000035"),
-  la_name = c("Hackney", "Islington", "Leeds"),
-  year = 2020L, value = c(22000, 25000, 54000)
-)
-sh_areas(stock, la = c("Hackney", "Islington"))
-sh_areas(stock, region = "London")
-sh_areas(stock, county = "Inner London")
-sh_areas(stock, combined_authority = "West Yorkshire")
+stock <- sh_lahs("council stock", years = 2023, file = sh_example("lahs"))
+
+# Pick places by name, typed loosely, or by ONS code
+sh_areas(stock, la = c("hackney", "E09000019"))[, c("la_code", "la_name", "council_stock")]
+
+# Or a whole county, combined authority or region
+nrow(sh_areas(stock, county = "Inner London"))
+nrow(sh_areas(stock, region = "london"))
+
+# A name that could be two places, or is a county, is explained
+try(sh_areas(stock, la = "Kent"))
 }
 \seealso{
 \code{\link[=sh_plot]{sh_plot()}} and \code{\link[=sh_map]{sh_map()}}, which take the same arguments.
