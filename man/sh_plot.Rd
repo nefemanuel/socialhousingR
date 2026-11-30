@@ -18,7 +18,8 @@ sh_plot(
 \arguments{
 \item{data}{A table returned by this package.}
 
-\item{la}{Local authorities to show, by name or ONS code.}
+\item{la}{Places to show, by name or ONS code: local authorities, or a
+county, combined authority or region, as in \code{\link[=sh_areas]{sh_areas()}}.}
 
 \item{region}{Regions to show; every authority in them gets a line. See
 \code{\link[=sh_regions]{sh_regions()}}.}
@@ -33,7 +34,7 @@ more column names. Several measures are drawn in separate panels.}
 after \code{\link[=sh_deflate]{sh_deflate()}} or \code{"per_person"} after \code{\link[=sh_per_person]{sh_per_person()}}.}
 
 \item{county, combined_authority}{Counties or combined authorities to
-show; every authority in them gets a line. See \code{\link[=sh_counties]{sh_counties()}}.}
+show; every authority in them gets a line. \code{sh_areas()} lists them.}
 }
 \value{
 A \code{ggplot} object.
@@ -52,19 +53,28 @@ With more than eight authorities the lines are drawn in one colour and
 the legend is left out.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Right to Buy sales in Hackney and Islington in the 2000s
-x <- sh_lahs(c("rtb sales", "council stock", "vacancy rate"), file = sh_example("lahs"))
-sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales", years = 2000:2010)
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+x <- sh_lahs(c("rtb sales", "council stock", "waiting list", "vacancy rate"))
+
+# 1. Right to Buy in two boroughs: the 1980s peaks and the revival after the
+# higher discounts of April 2012
+sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales")
+
+# 2. Waiting lists either side of the Localism Act 2011
+sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
+        years = 2005:2020)
+
+# 3. A larger place gives every authority in it a line
+sh_plot(x, la = "London", measure = "council_stock", years = 2010:2024)
+sh_plot(x, la = "Kent", measure = "waiting_list")
+
+# 4. Several measures get a panel each
+sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
 
 # It is a ggplot, so change anything you like
 sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
   ggplot2::theme(legend.position = "top")
-
-# Several measures get a panel each; a county gives every borough a line
-sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
-sh_plot(x, county = "Inner London", measure = "council_stock", years = 2010:2024)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

@@ -2,7 +2,7 @@
 % Please edit documentation in R/example.R
 \name{sh_example}
 \alias{sh_example}
-\title{Small real samples that come with the package}
+\title{Small real samples for working offline}
 \usage{
 sh_example(name = NULL)
 }
@@ -15,19 +15,21 @@ The path to the sample file, or with no \code{name} a tibble
 listing the samples, what each holds and the function that reads it.
 }
 \description{
-The package ships a slice of each main data set for the 14 Inner
-London boroughs, with every figure exactly as published. They let you
-try a function, and let the examples on each help page run, without
-downloading anything. Pass the path to a function's \code{file} argument.
+You do not need this to use the package: every function downloads the
+full data for England the first time it is called and keeps a copy.
 }
 \details{
-Leave \code{file} out to work with the full data for England: the package
-downloads it the first time and keeps a copy.
+The samples are for when there is no internet connection, and for the
+package's own tests. They are slices of the published files for
+London, with every figure unchanged: all 33 authorities for the Local
+Authority Housing Statistics, and the 14 Inner London boroughs for the
+larger files. Pass the path to a function's \code{file} argument.
 }
 \examples{
+# What is included
 sh_example()
 
-# Council homes in Inner London, from the sample
+# Read a sample by passing its path as `file`. No download is needed.
 stock <- sh_lahs("council_stock", file = sh_example("lahs"))
-stock[stock$year == 2023, c("la_name", "year_label", "council_stock")]
+head(stock[stock$year == 2023, c("la_name", "year_label", "council_stock")])
 }

@@ -22,12 +22,13 @@ the publisher's own description of each one, with the publisher's code
 in brackets, so that a figure can be traced back to its source.
 }
 \examples{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # What are these columns, and where do they come from?
-stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"),
-                 file = sh_example("lahs"))
+stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"))
 notes <- sh_notes(stock)
 notes[, c("name", "code")]
 notes$note
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_find]{sh_find()}} to look for a measure before asking for it.

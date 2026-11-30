@@ -2,7 +2,6 @@
 % Please edit documentation in R/rsh.R
 \name{sh_rsh}
 \alias{sh_rsh}
-\alias{sh_rsh_measures}
 \title{Housing association stock, rents, sales and empty homes by area}
 \usage{
 sh_rsh(
@@ -12,13 +11,11 @@ sh_rsh(
   file = NULL,
   refresh = FALSE
 )
-
-sh_rsh_measures()
 }
 \arguments{
 \item{measures}{Plain names such as \code{"ha_social_stock"} or
-\code{"ha_rent_net"}, typed loosely. \code{NULL} returns all of them. See
-\code{sh_rsh_measures()} for the list.}
+\code{"ha_rent_net"}, typed loosely. Leave it out to list the measures
+there are. \code{"all"} returns every one.}
 
 \item{years}{Financial years to keep, given as the starting year: the
 position at 31 March 2026 is \code{2025} (2025-26).}
@@ -32,12 +29,12 @@ from GOV.UK and cached.}
 \item{refresh}{Download again even if a cached copy exists.}
 }
 \value{
-A tibble with the standard identifying columns and one column
+With no \code{measures}, a tibble listing every measure: \code{name},
+\code{label}, \code{unit} and \code{note}. No file is read.
+
+Otherwise a tibble with the standard identifying columns and one column
 per measure. \code{sh_notes()} gives the meaning of each, with the
 Regulator's own column name in brackets.
-
-\code{sh_rsh_measures()} returns a tibble listing every measure:
-\code{name}, \code{label}, \code{unit} and \code{note}.
 }
 \description{
 Reads the Regulator of Social Housing's local authority trend tool,
@@ -66,21 +63,32 @@ the package has not caught up, download the latest "trend look-up
 tool" from the Regulator's statistics pages and pass it with \code{file}.
 }
 \examples{
-# Housing association rents in Hackney and Islington since 2017
-ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"), file = sh_example("rsh"))
-sh_areas(ha, la = c("Hackney", "Islington"))[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net")]
-
-# How does London compare with England?
-sh_rsh("ha_rent_net", level = "england", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
-sh_rsh("ha_rent_net", level = "region", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
-
-# What each measure covers
-sh_rsh_measures()
+# What can be asked for? Nothing is downloaded for the list.
+sh_rsh()
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Every local authority area in England
-ha <- sh_rsh(c("social stock", "rent net"))
+# 1. The four years of rent cuts. From April 2016 social landlords had to cut
+# rents by 1 per cent a year for four years (Welfare Reform and Work Act
+# 2016). The Regulator's England average for general needs net rent falls
+# from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
+# rises to 121.72 by 31 March 2026.
+rent <- sh_rsh("rent net", level = "england")
+rent[, c("year_label", "ha_rent_net")]
+
+# 2. Housing association rents and empty homes in two boroughs
+ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
+two <- sh_areas(ha, la = c("Hackney", "Islington"))
+two[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+
+# 3. Regions against each other, then a chart and a map
+sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]
 sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_rent_net")
-sh_map(ha, measure = "ha_rent_net", year = 2025, region = "North West")
+sh_map(ha, measure = "ha_rent_net", year = 2025, la = "London")
+
+# What a measure covers, with the Regulator's own column name
+sh_notes(ha)
+
+# Every measure at once
+sh_rsh("all", years = 2025)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

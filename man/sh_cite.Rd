@@ -19,8 +19,11 @@ the data. \code{sh_cite()} prints the attribution statement for a table and
 the citation for the package.
 }
 \examples{
-# How to cite the package, or the source of a table
+# How to cite the package
 sh_cite()
-stock <- sh_lahs("council stock", file = sh_example("lahs"))
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# How to cite the source of a table
+stock <- sh_lahs("council stock")
 sh_cite(stock)
+\dontshow{\}) # examplesIf}
 }

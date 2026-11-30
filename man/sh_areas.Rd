@@ -2,10 +2,10 @@
 % Please edit documentation in R/areas.R
 \name{sh_areas}
 \alias{sh_areas}
-\title{Keep chosen local authorities, counties, combined authorities or regions}
+\title{Keep chosen places: local authorities, counties, regions}
 \usage{
 sh_areas(
-  data,
+  data = NULL,
   la = NULL,
   region = NULL,
   county = NULL,
@@ -13,54 +13,74 @@ sh_areas(
 )
 }
 \arguments{
-\item{data}{A table returned by this package.}
+\item{data}{A table returned by this package. Leave it out to list
+the larger places that can be named.}
 
-\item{la}{Local authorities to keep, by name or ONS code.}
+\item{la}{Places to keep, by name or ONS code. Usually local
+authorities, but the name of a county, combined authority or region
+works as well: \code{la = "London"} keeps the 33 London authorities.}
 
-\item{region}{Regions to keep, by name or ONS code. See \code{\link[=sh_regions]{sh_regions()}}.}
-
-\item{county}{Counties to keep, by name or ONS code: the shire
-counties, the metropolitan counties, and Inner and Outer London.
-See \code{\link[=sh_counties]{sh_counties()}}.}
-
-\item{combined_authority}{Combined authorities to keep, by name or
-ONS code. See \code{\link[=sh_combined_authorities]{sh_combined_authorities()}}.}
+\item{region, county, combined_authority}{Say which kind of place you
+mean. Only needed when a name is shared: \code{"West Midlands"} is a
+region and also a county, so \code{region = "West Midlands"} or
+\code{county = "West Midlands"}. \code{county = "London"} means Inner and
+Outer London together.}
 }
 \value{
-\code{data}, with fewer rows.
+\code{data}, with fewer rows. With no \code{data}, a tibble of the
+regions, counties and combined authorities: \code{kind}, \code{code}, \code{name}
+and how many of today's \code{authorities} each holds.
 }
 \description{
 Filters any table returned by this package to the places you name.
-Names are matched without regard to case or punctuation, and can be
-written loosely: \code{"south east"}, \code{"South East England"} and
-\code{"E12000008"} all mean the South East; \code{"greater manchester"} and
-\code{"Greater Manchester Combined Authority"} mean the same.
+Name them in \code{la}, whatever kind of place they are: \code{"Hackney"},
+\code{"Kent"}, \code{"London"} and \code{"Greater Manchester"} all work, and a larger
+place keeps every local authority inside it. Names are matched without
+regard to case or punctuation, and ONS codes work too.
 }
 \details{
-When more than one kind of area is given, an authority is kept if it
-matches any of them. All groupings follow today's boundaries: an
-authority that has since been merged is placed with its successor.
-Unitary authorities outside the metropolitan counties and London
-belong to no county, and most authorities belong to no combined
-authority.
+Call \code{sh_areas()} with nothing in the brackets to list the regions,
+counties and combined authorities. \code{\link[=sh_la_lookup]{sh_la_lookup()}} lists the local
+authorities.
+
+A name in \code{la} is tried as a local authority first, so \code{"Manchester"}
+is the city and \code{"Greater Manchester"} the county. The console says
+when a name was read as a larger place.
+
+All groupings follow today's boundaries: an authority that has since
+been merged is placed with its successor. Counties are the shire
+counties, the six metropolitan counties, and Inner and Outer London.
+Unitary authorities outside those belong to no county, and most
+authorities belong to no combined authority.
 
 Tables keep one row per local authority. To get a figure for the
-whole county or combined authority, add up the authorities yourself;
-that is right for counts and money and wrong for rents, rates and
-averages.
+whole place, add up the authorities yourself; that is right for
+counts and money and wrong for rents, rates and averages.
 }
 \examples{
-stock <- sh_lahs("council stock", years = 2023, file = sh_example("lahs"))
+# The larger places that can be named
+sh_areas()
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+lists <- sh_waiting_lists()
 
-# Pick places by name, typed loosely, or by ONS code
-sh_areas(stock, la = c("hackney", "E09000019"))[, c("la_code", "la_name", "council_stock")]
+# One authority, several, or a code
+sh_areas(lists, la = "Hackney")
+sh_areas(lists, la = c("hackney", "E09000019"))
 
-# Or a whole county, combined authority or region
-nrow(sh_areas(stock, county = "Inner London"))
-nrow(sh_areas(stock, region = "london"))
+# A larger place by name. London's waiting lists fell from 380,301 in 2012
+# to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
+# decide who may join.
+london <- sh_areas(lists, la = "London")
+aggregate(value ~ period_end, london[london$year \%in\% c(2011, 2013), ], sum)
 
-# A name that could be two places, or is a county, is explained
-try(sh_areas(stock, la = "Kent"))
+# Counties and combined authorities the same way
+kent <- sh_areas(lists, la = "Kent")
+gm <- sh_areas(lists, la = "Greater Manchester")
+
+# A name shared by two kinds of place needs you to say which
+try(sh_areas(lists, la = "West Midlands"))
+sh_areas(lists, region = "West Midlands")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=sh_plot]{sh_plot()}} and \code{\link[=sh_map]{sh_map()}}, which take the same arguments.

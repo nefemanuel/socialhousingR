@@ -26,7 +26,9 @@ than one.}
 \item{year}{The financial year to map, by starting year. The default
 is the latest year in the table.}
 
-\item{la}{Local authorities to show. Leave out to show every authority.}
+\item{la}{Places to show: local authorities, or a county, combined
+authority or region by name, as in \code{\link[=sh_areas]{sh_areas()}} (\code{la = "London"}).
+Leave out to show every authority.}
 
 \item{region}{Regions to show, for example \code{"South East"}.}
 
@@ -43,7 +45,7 @@ file. One of its columns must hold ONS area codes.}
 
 \item{county, combined_authority}{Counties or combined authorities to
 show, for example \code{county = "Kent"} or
-\code{combined_authority = "Greater Manchester"}. See \code{\link[=sh_counties]{sh_counties()}}.}
+\code{combined_authority = "Greater Manchester"}. \code{sh_areas()} lists them.}
 }
 \value{
 A \code{ggplot} object.
@@ -60,23 +62,23 @@ how many. Ask for the data with \code{geography = "latest"} to avoid this.
 Authorities with no figure are drawn in grey.
 }
 \examples{
-\dontshow{if (requireNamespace("sf", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Where in Inner London is council housing concentrated?
-stock <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
-sh_map(stock, measure = "council_stock", year = 2023,
-       boundaries = sh_example("boundaries"))
-
-# And where does most of it stand empty? Add to the map like any ggplot.
-sh_map(stock, measure = "vacancy_rate", year = 2023,
-       boundaries = sh_example("boundaries")) +
-  ggplot2::labs(title = "Empty council homes, Inner London")
-\dontshow{\}) # examplesIf}
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Whole regions, counties or combined authorities, with boundaries from the ONS
-stock <- sh_lahs("council_stock")
-sh_map(stock, year = 2023, region = "South East")
-sh_map(stock, year = 2023, combined_authority = "Greater Manchester")
-sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
+# Boundaries come from the ONS the first time and are kept.
+x <- sh_lahs(c("council stock", "vacancy rate", "waiting list"))
+
+# 1. Where in London is council housing concentrated, and where does most of
+# it stand empty?
+sh_map(x, measure = "council_stock", year = 2023, la = "London")
+sh_map(x, measure = "vacancy_rate", year = 2023, la = "London")
+
+# 2. Waiting lists across a region, a county and a combined authority
+sh_map(x, measure = "waiting_list", year = 2024, la = "South East")
+sh_map(x, measure = "waiting_list", year = 2024, la = "Kent")
+sh_map(x, measure = "waiting_list", year = 2024, la = "Greater Manchester")
+
+# 3. A few authorities, and a title of your own
+sh_map(x, measure = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
+  ggplot2::labs(title = "Council homes in three boroughs")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

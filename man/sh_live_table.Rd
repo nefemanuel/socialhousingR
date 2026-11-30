@@ -5,7 +5,7 @@
 \title{Housing live tables by local authority}
 \usage{
 sh_live_table(
-  table,
+  table = NULL,
   years = NULL,
   geography = "as_published",
   drop = c("missing", "none"),
@@ -14,7 +14,8 @@ sh_live_table(
 )
 }
 \arguments{
-\item{table}{Table number, for example \code{115} or \code{"702"}.}
+\item{table}{Table number, for example \code{115} or \code{"702"}. Leave it
+out to list the supported tables.}
 
 \item{years}{Financial years to keep, given as the starting year
 (\code{2006} for 2006-07). \code{NULL} keeps every year.}
@@ -37,7 +38,14 @@ downloaded from GOV.UK and cached.}
 \item{refresh}{Download again even if a cached copy exists.}
 }
 \value{
-A tibble with one row per authority and period: \code{nation},
+With no \code{table}, a tibble with one row per supported table:
+its number, title, the name used in the \code{measure} column, whose
+housing it describes, the unit, whether it is still updated, the
+years covered, a note, and \code{lahs} (whether the Local Authority
+Housing Statistics hold the same measure for longer, and when the
+live table is the better source).
+
+With a \code{table}, a tibble with one row per authority and period: \code{nation},
 \code{la_code}, \code{la_name}, \code{year}, \code{year_label}, \code{quarter} (quarterly
 tables only), \code{period_start}, \code{period_end}, \code{frequency}, \code{status},
 \code{measure}, \code{code}, \code{landlord}, \code{unit}, \code{value}, \code{raw} and \code{flag}.
@@ -50,7 +58,8 @@ housing association stock from 1997, council rents from the 1990s, and
 Right to Buy sales by quarter.
 }
 \details{
-Use \code{\link[=sh_live_tables]{sh_live_tables()}} to see which tables are supported.
+Call \code{sh_live_table()} with nothing in the brackets to list the
+tables it can read.
 
 With \code{geography = "latest"}, figures for authorities that have since
 merged are added together. A total is only given when every former
@@ -81,7 +90,8 @@ thousands of pounds, 2012-13 to 2020-21. Discontinued as a quarterly
 table.
 }
 
-\code{\link[=sh_live_tables]{sh_live_tables()}} returns the same list with units and notes.
+\code{sh_live_table()} on its own returns the same list with units and
+notes.
 }
 
 \section{Dates}{
@@ -106,7 +116,7 @@ for England and regional totals, which include the publisher's
 estimates for missing returns, for housing association stock and
 rents, for average council rents, and for quarterly Right to Buy
 sales. The first time a table is read in a session the console says
-which applies; \code{sh_live_tables()$lahs} says it for every table.
+which applies; \code{sh_live_table()$lahs} says it for every table.
 }
 
 \section{Housing association stock before 1997}{
@@ -120,19 +130,33 @@ dwellings.
 
 \examples{
 # Which tables are supported, and when is LAHS the longer series?
-sh_live_tables()[, c("table", "title", "coverage")]
+sh_live_table()[, c("table", "title", "coverage")]
+sh_live_table()$lahs[3]
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Housing association homes in each area since 1997
+# 1. Households on waiting lists. An MHCLG research report on allocations
+# gives 1.16 million at 31 March 2019.
+lists <- sh_live_table(600)
+aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+
+# 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
+stock <- sh_live_table(116, years = 2010)
+sum(stock$value)                                                  # 1,725,999
+
+# 3. Housing association homes in each area since 1997
 ha <- sh_live_table(115)
 sh_plot(ha, la = c("Hackney", "Islington"))
 
-# Right to Buy sales by quarter
-sh_live_table(691, years = 2012:2015)
+# 4. Right to Buy sales by quarter, either side of the higher discounts
+# brought in in April 2012
+q <- sh_live_table(691, years = 2011:2013)
+aggregate(value ~ year_label + quarter, q, sum)
+#> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 
 # Council stock on the boundaries of 2015
 sh_live_table(116, geography = 2015)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=sh_live_tables]{sh_live_tables()}}, \code{\link[=sh_lahs]{sh_lahs()}}, \code{\link[=sh_sales]{sh_sales()}}
+\code{\link[=sh_stock]{sh_stock()}}, \code{\link[=sh_rents]{sh_rents()}} and \code{\link[=sh_waiting_lists]{sh_waiting_lists()}}, which
+are shortcuts to these tables; \code{\link[=sh_lahs]{sh_lahs()}}; \code{\link[=sh_sales]{sh_sales()}}
 }

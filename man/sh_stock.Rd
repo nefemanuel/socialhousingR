@@ -30,12 +30,20 @@ for how dates and boundaries are handled.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Who owns the social housing in each area: councils or housing associations?
+# 1. Cole and others (2015) describe council stock in England falling to 1.7
+# million in 2014. Their starting figure of 5.1 million in 1980 is a national
+# estimate; the returns in this table add up to 4.8 million.
 stock <- sh_stock()
-recent <- stock[stock$year == max(stock$year), ]
-aggregate(value ~ landlord, recent, sum)
+totals <- aggregate(value ~ period_end + landlord, stock, sum)
+totals[format(totals$period_end, "\%Y") \%in\% c("1980", "2014"), ]
+#> council homes: 4,763,597 at 1 April 1980; 1,668,772 at 1 April 2014
 
-# England totals by year, on the boundaries of the time
-aggregate(value ~ period_end + landlord, stock, sum)
+# 2. When did housing associations come to own more homes than councils?
+wide <- reshape(totals, idvar = "period_end", timevar = "landlord", direction = "wide")
+wide[which(wide$value.housing_association > wide$value.local_authority)[1], ]
+#> 1 April 2007: 2,024,707 against 1,987,430
+
+# 3. Who owns the social housing in one place?
+sh_plot(sh_stock("housing_association"), la = c("Hackney", "Islington"))
 \dontshow{\}) # examplesIf}
 }

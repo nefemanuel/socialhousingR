@@ -11,8 +11,27 @@ A tibble with \code{region_code}, \code{region_name} and \code{authorities}.
 }
 \description{
 Lists the nine regions and how many of today's local authorities each
-holds.
+holds. \code{sh_areas()} with nothing in the brackets lists these together
+with the counties and combined authorities.
 }
 \examples{
 sh_regions()
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# A region is named like any other place
+lists <- sh_waiting_lists()
+london <- sh_areas(lists, la = "London")
+
+# Households on the waiting list for every social rent home completed, by
+# region, 2024-25. Shelter found between 61 and 237; the revised files give
+# 61 (West Midlands) to 231 (North West).
+lists <- sh_lahs("waiting list", years = 2024)
+social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
+lk <- sh_la_lookup()
+lists$region <- lk$region_name[match(lists$la_code, lk$la_code)]
+by_region <- merge(aggregate(waiting_list ~ region, lists, sum),
+                   aggregate(value ~ region_name, social, sum),
+                   by.x = "region", by.y = "region_name")
+by_region$households_per_home <- round(by_region$waiting_list / by_region$value)
+by_region[order(by_region$households_per_home), ]
+\dontshow{\}) # examplesIf}
 }

@@ -26,9 +26,19 @@ changes over time partly reflect rules and not only need; see
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# How long are waiting lists, and how has the England total moved?
+# 1. The fall after the Localism Act 2011. England's lists were 1.85 million
+# on 1 April 2012 and 1.18 million on 1 April 2016 (MHCLG); an MHCLG research
+# report on allocations gives 1.16 million at 31 March 2019.
 lists <- sh_waiting_lists()
-aggregate(value ~ period_end, lists, sum)
-sh_plot(lists, la = c("Newham", "Tower Hamlets"))
+england <- aggregate(value ~ period_end, lists, sum)
+england[format(england$period_end, "\%Y") \%in\% c("2012", "2016", "2019"), ]
+#> 1,851,884; 1,184,750; 1,160,260
+
+# 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
+london <- sh_areas(lists, la = "London")
+aggregate(value ~ period_end, london[london$year \%in\% c(2011, 2013), ], sum)
+
+# 3. Two boroughs that went different ways
+sh_plot(lists, la = c("Hammersmith and Fulham", "Islington"))
 \dontshow{\}) # examplesIf}
 }

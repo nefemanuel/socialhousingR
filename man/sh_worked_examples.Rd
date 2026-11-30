@@ -5,11 +5,14 @@
 \alias{worked_examples}
 \title{Worked examples: reproducing published figures}
 \description{
-Six short scenarios that take a published claim, give its source, and
-show the code that reproduces it with this package. They cover a
+Eleven short scenarios that take a figure from an official release, a
+charity's analysis or academic work, give its source, and show the
+code that reproduces it with this package. They cover a
 figure at a point in time, a change over a period, a ratio of two
 sources, and a ten-year net change. The same code is in a script you
-can open and run:
+can open and run. Each function's own help page carries the examples
+that belong to it (\code{?sh_sales}, \code{?sh_waiting_lists}, \code{?sh_stock} and so
+on); this page gathers them:
 }
 \details{
 \code{file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))}
@@ -30,12 +33,33 @@ are expected and are noted.\tabular{lll}{
    Social homes demolished, same period (Shelter) \tab 55,392 \tab 55,548 \cr
    Net loss over the ten years (Shelter) \tab 165,022 \tab 164,962 \cr
    Social housing sales, 2024-25 (MHCLG) \tab 19,941: 7,950 council, 11,991 housing association \tab 19,981: 7,990 and 11,991 \cr
+   Peak year of Right to Buy sales (Tunstall 2020; MHCLG) \tab 167,000 in 1982/83; 167,123 \tab 167,123 in 1982-83 \cr
+   Council homes bought in England, 1980/81 to 2017/18 (Tunstall 2020) \tab 1.9 million \tab 1,882,682 for all council sales; 1,843,801 for Right to Buy alone \cr
+   Right to Buy purchases in England, 1980/81 to 2013/14 (Cole and others 2015) \tab 1.8 million \tab 1,793,166 \cr
+   Council stock in 2014 (Cole and others 2015) \tab 1.7 million \tab 1,668,772 \cr
+   Council stock in 1980 (Cole and others 2015) \tab 5.1 million \tab 4,763,597: the early returns fall short of the national estimate \cr
+   Right to Buy sales in 1988-89 and 1989-90 (MHCLG) \tab over 130,000 each year \tab 135,701 and 133,804 \cr
+   Waiting lists in England, 1 April 2012 and 2016 (MHCLG) \tab 1.85 million and 1.18 million \tab 1,851,884 and 1,184,750 \cr
+   Waiting lists in London, 2012 and 2014 (The Guardian) \tab 380,301 and 255,729 \tab 380,301 and 255,729 \cr
+   Waiting lists at 31 March 2019; lettings in 2018/19 (MHCLG allocations research) \tab 1.16 million; 314,000 \tab 1,160,261; 313,964 \cr
+   Spending on temporary accommodation, 2023-24 (National Audit Office 2025) \tab 2.13 billion pounds \tab 2,127,183 thousand pounds \cr
 }
 
 
 The Shelter sales figure only matches when low cost home ownership
 sales are left out. The release it was drawn from does not say so in
 its headline; the package shows the split so the choice is yours.
+
+Two of the academic figures teach the same lesson. "1.9 million
+council homes" is every kind of council sale, and Right to Buy alone
+is 1.84 million. And the open returns for 1980 add up to less than
+the national estimate of council stock, so for England totals that
+far back a national series is the better source.
+
+The script also builds a measure with no published figure to match:
+the share of each authority's council stock sold under Right to Buy
+by 1991-92, the kind of exposure measure used in studies of the
+policy's effects.
 }
 
 \section{Sources}{
@@ -50,43 +74,59 @@ to clear housing waiting lists" (press release).
 households sit on waiting lists" (press release, 26 January 2023).
 \item Regulator of Social Housing, \emph{Private registered provider social
 housing stock and rents in England 2025 to 2026}, trend look-up tool.
+\item Tunstall, B. (2020) \emph{The Fall and Rise of Social Housing: 100 Years
+on 20 Estates}. Bristol: Policy Press.
+\item Murie, A. (2016) \emph{The Right to Buy? Selling off public and social
+housing}. Bristol: Policy Press.
+\item Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) \emph{The Impact
+of the Existing Right to Buy and the Implications for the Proposed
+Extension of Right to Buy to Housing Associations}. Sheffield Hallam
+University.
+\item Disney, R., Gathergood, J., Machin, S. and Sandi, M., work on Right
+to Buy, crime and children's outcomes (for the exposure measure).
+\item Bevan, C. (2014) "The Localism Act 2011: the hollow housing law
+revolution", \emph{Modern Law Review} 77(6).
+\item MHCLG, \emph{Social housing sales and demolitions: Right to Buy sales}.
+\item MHCLG research report on social housing allocations (waiting lists
+and lettings, 2018/19).
+\item The Guardian, "Why council waiting lists are shrinking, despite
+more people in need of homes".
+\item National Audit Office (2025) \emph{Local government financial
+sustainability}.
 }
 }
 
 \examples{
-# A change over a period, on the sample for Inner London: how did each
-# borough's waiting list move between 2019-20 and 2024-25?
-lists <- sh_lahs("waiting list", file = sh_example("lahs"))
-was <- lists[lists$year == 2019, c("la_name", "waiting_list")]
-now <- lists[lists$year == 2024, c("la_name", "waiting_list")]
-both <- merge(was, now, by = "la_name", suffixes = c("_2019", "_2024"))
-both$change_pct <- round(100 * (both$waiting_list_2024 / both$waiting_list_2019 - 1), 1)
-both[order(-both$change_pct), ]
-
-# Homes lost against homes gained over a period: social rent homes
-# completed in Inner London since 2015-16, against sales and demolitions
-# (low cost home ownership sales left out, as in Shelter's method).
-years <- 2015:2024
-built <- sum(sh_supply(tenure = "social rent", by = "none", years = years,
-                       file = sh_example("supply"))$value)
-sales <- sh_sales(type = "sale", years = years, file = sh_example("sales"))
-sold <- sum(sales$value[sales$disposal_group != "LCHO sales"])
-gone <- sum(sh_sales(type = "demolition", years = years, file = sh_example("sales"))$value)
-c(built = built, sold = sold, demolished = gone, net = built - sold - gone)
-
-# Empty council homes: the Inner London total, 2014-15 to 2024-25
-empty <- sh_lahs("vacant_council_total", file = sh_example("lahs"))
-aggregate(vacant_council_total ~ year_label, empty[empty$year \%in\% c(2014, 2019, 2024), ], sum)
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# England: households on waiting lists at 31 March 2025 (MHCLG: 1.34 million)
+# MHCLG: 1.34 million households on waiting lists at 31 March 2025
 lists <- sh_lahs("waiting list")
 tail(aggregate(waiting_list ~ year_label, lists, sum), 3)
 
-# Shelter's "110 households waiting for every social rent home delivered"
+# Shelter: 110 households waiting for every social rent home delivered
 social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
 sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE) / sum(social$value)
 
-# Open the full script, with all six scenarios
+# The Guardian: London's lists fell from 380,301 in 2012 to 255,729 in 2014
+london <- sh_areas(lists, la = "London")
+aggregate(waiting_list ~ year_label, london[london$year \%in\% c(2011, 2013), ], sum)
+
+# Tunstall (2020): Right to Buy sales peaked at 167,000 in 1982/83
+rtb <- sh_sales(landlord = "local_authority", type = "sale")
+rtb <- rtb[rtb$disposal_scheme == "Right to Buy", ]
+by_year <- aggregate(value ~ year_label, rtb, sum)
+by_year[which.max(by_year$value), ]
+
+# Cole and others (2015): 1.8 million bought, 1980/81 to 2013/14
+sum(rtb$value[rtb$year \%in\% 1980:2013])
+
+# MHCLG allocations research: 314,000 new social lettings in 2018/19
+lets <- sh_core("1a")
+lets[lets$year == 2018, c("year_label", "total")]
+
+# National Audit Office: 2.13 billion pounds on temporary accommodation
+sum(sh_housing_finance("ta_gross", authorities = "all", years = 2023)$value)
+
+# Open the full script, with all eleven scenarios
 file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))
 \dontshow{\}) # examplesIf}
 }

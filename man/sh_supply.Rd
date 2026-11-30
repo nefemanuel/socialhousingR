@@ -77,22 +77,28 @@ authority; they are kept, with \code{la_code} \code{NA}, so national totals are
 right.
 }
 \examples{
-# How many social rent homes were completed in each Inner London borough?
-sr <- sh_supply(tenure = "social rent", by = "none", file = sh_example("supply"))
-sr[sr$year == 2024, c("la_name", "year_label", "value")]
-
-# Who provided the new affordable homes in Hackney?
-who <- sh_supply(by = "provider", years = 2022:2024, file = sh_example("supply"))
-who[who$la_name == "Hackney", c("year_label", "provider", "value")]
-
-# Completions against starts in Southwark, by tenure
-both <- sh_supply(activity = c("completions", "starts"), years = 2024, file = sh_example("supply"))
-both[both$la_name == "Southwark", c("activity", "tenure", "value")]
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# England: completions by tenure since 1991-92
-supply <- sh_supply()
-aggregate(value ~ year_label + tenure, supply[supply$year >= 2020, ], sum)
-sh_map(sh_supply(tenure = "social rent", by = "none"), year = 2024, region = "London")
+# 1. Social rent homes completed in England. Shelter counted 12,198 delivered
+# in 2024-25 from this file; it has since been revised.
+social <- sh_supply(tenure = "social rent", by = "none")
+aggregate(value ~ year_label, social[social$year >= 2022, ], sum)   # 2024-25: 12,267
+
+# 2. Shelter: 84,215 social rent homes delivered between 2012-13 and 2021-22
+sum(social$value[social$year \%in\% 2012:2021])                       # 84,355
+
+# 3. Affordable Rent was introduced in 2011 and took over much of the grant
+# programme. Completions in England by tenure, three years apart:
+ten <- sh_supply(years = c(2011, 2014, 2017, 2020, 2023))
+xtabs(value ~ tenure + year_label, ten)
+
+# 4. One place: who provided the new affordable homes in Hackney?
+who <- sh_supply(by = "provider", years = 2022:2024)
+sh_areas(who, la = "Hackney")[, c("year_label", "provider", "value")]
+
+# Completions against starts, and a map of London
+both <- sh_supply(activity = c("completions", "starts"), years = 2024)
+aggregate(value ~ activity + tenure, both, sum)
+sh_map(social, year = 2024, la = "London")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

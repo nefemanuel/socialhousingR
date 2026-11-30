@@ -30,9 +30,28 @@ current boundaries.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# Council rents against housing association rents in two boroughs
-rents <- sh_rents()
-sh_compare(subset(rents, landlord == "local_authority"), c("Islington", "Hackney"))
-sh_compare(subset(rents, landlord == "housing_association"), c("Islington", "Hackney"))
+# 1. The four years of rent cuts. From April 2016 social landlords had to cut
+# rents by 1 per cent a year for four years (Welfare Reform and Work Act
+# 2016). Did average council rents fall?
+rents <- sh_rents("local_authority", years = 2013:2022)
+two <- sh_areas(rents, la = c("Islington", "Hackney"))
+two[, c("la_name", "year_label", "value")]
+#> Hackney: 102.57 in 2015-16, down to 98.18 in 2019-20, then 107.67 by 2022-23.
+#> Islington's average did not fall: 115.91, 117.77, 127.91.
+sh_plot(rents, la = c("Islington", "Hackney"))
+
+# 2. Council rents against housing association rents in the same boroughs
+both <- sh_rents(years = 2022)
+sh_areas(both, la = c("Islington", "Hackney"))[, c("la_name", "landlord", "value")]
+
+#> 2022-23: council 107.67 and 127.91; housing association 128.57 and 136.13.
+
+# 3. The spread of council rents across England in 2022-23
+la <- both[both$landlord == "local_authority", ]
+quantile(la$value, c(0.1, 0.5, 0.9))
+head(la[order(la$value), c("la_name", "value")], 3)
+
+# These tables stopped in 2022-23. For housing association rents since 2017
+# use sh_rsh("rent net").
 \dontshow{\}) # examplesIf}
 }
