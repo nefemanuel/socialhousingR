@@ -131,3 +131,12 @@
 * New: `county` and `combined_authority` in `sh_areas()`, `sh_plot()`
   and `sh_map()`, with `sh_counties()` and `sh_combined_authorities()`.
 * Every download has been run on a Windows machine (R 4.4.2).
+* `geography` now takes a year. `geography = 2015` puts every figure on
+  the local authority boundaries in place in 2015-16; `"latest"` uses
+  the newest held; a year newer than those falls back to the latest and
+  says so. `"current"` still works and means `"latest"`.
+* Every help page now has examples that run on real figures. The package
+  ships samples for the 14 Inner London boroughs (`sh_example()`), and
+  the examples that need the full data run when you call `example()`.
+* Maps and plots have a plain title, the place and year, the unit, and a
+  short caption giving what the figure is and its source.

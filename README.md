@@ -179,6 +179,71 @@ hand it to the same function:
 sh_lahs("council_stock", file = "C:/Downloads/LAHS_open_data_1978-79_to_2024-25.csv")
 ```
 
+**Try it without downloading anything.** The package ships real figures
+for the 14 Inner London boroughs. Every help page has examples that run
+on them, and so can you:
+
+```r
+sh_example()                                             # what is included
+x <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
+sh_map(x, measure = "vacancy_rate", year = 2023, boundaries = sh_example("boundaries"))
+example(sh_supply)                                       # run a help page's examples
+```
+
+## Worked examples: reproducing published figures
+
+`?sh_worked_examples` takes six published claims and shows the code that
+reproduces each one. The script is in the package:
+
+```r
+file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))
+```
+
+| Claim | Published | Package |
+|---|---|---|
+| Households on waiting lists, 31 March 2025 (MHCLG) | 1.34 million | 1,340,527 |
+| Households waiting per social rent home delivered, 2024-25 (Shelter) | 110 | 109 |
+| Years to clear waiting lists at the current pace (Shelter) | 119 | 119 |
+| Net loss of social homes, 2012-13 to 2021-22 (Shelter) | 165,022 | 164,962 |
+| Social housing sales, 2024-25 (MHCLG) | 19,941 | 19,981 |
+
+For example, Shelter's ten-year net loss:
+
+```r
+years <- 2012:2021
+delivered <- sum(sh_supply(tenure = "social rent", by = "none", years = years)$value)
+sales <- sh_sales(type = "sale", years = years)
+sold <- sum(sales$value[sales$disposal_group != "LCHO sales"])
+demolished <- sum(sh_sales(type = "demolition", years = years)$value)
+delivered - sold - demolished
+#> -164962
+```
+
+The small gaps are revisions to the open data since each release. The
+sales figure only matches Shelter's when low cost home ownership sales
+are left out; with them the total is 239,735.
+
+## Boundaries: choose them by year
+
+Councils have been merged several times (2009, 2019, 2020, 2021 and
+2023), so the same place can appear under different authorities in
+different years. `geography` says which boundaries you want.
+
+```r
+sh_lahs("council_stock")                        # as published: the authority that reported
+sh_lahs("council_stock", geography = 2015)      # every year on the boundaries of 2015-16
+sh_lahs("council_stock", geography = "latest")  # the newest boundaries held
+sh_lahs("council_stock", geography = 2030)      # not held yet: uses the latest and says so
+#> i Boundaries for 2030-31 are not held yet. Using the latest: those of 2023-24 to 2024-25.
+```
+
+The console always says which set was used. Authorities that had merged
+by the chosen year are added together, and rates such as `vacancy_rate`
+are worked out after the adding. An authority created after the chosen
+year cannot be split back, so its rows stay as published and are named
+in a message. `"latest"` is the choice that gives matching areas in
+every year. Rents are averages and are never added together.
+
 ## Names, codes and notes
 
 The publishers identify their measures by codes: `a1a` is the number of
@@ -363,7 +428,7 @@ The rules are the same for all of them:
 - A rate is missing when the figure it is divided by is zero.
 - Where the return changed, the formula changes with it, and the notes
   give each period.
-- With `geography = "current"` the parts are added into current
+- With `geography = "latest"` the parts are added into current
   districts first and the rate is worked out afterwards.
 - Totals the publisher already gives, such as `vacant_council_total` and
   `total_sales`, are not recalculated. Use the published figure.
@@ -397,7 +462,7 @@ sh_deflate(repairs, base_year = 2024)
 sh_live_table(691, years = 2012:2015)
 
 # The same figures on today's local authority boundaries
-sh_stock(geography = "current")
+sh_stock(geography = "latest")
 ```
 
 ### Plots and maps
@@ -415,7 +480,7 @@ sh_plot(rtb, la = c("Hackney", "Islington"), years = 2000:2010) +
   labs(title = "Right to Buy sales", y = "Homes sold")
 
 # Council homes across the South East
-stock <- sh_stock("local_authority", geography = "current")
+stock <- sh_stock("local_authority", geography = "latest")
 sh_map(stock, year = 2023, region = "South East")
 
 # Your own shapes instead of the downloaded ones
@@ -465,7 +530,7 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
   fetches the workbooks themselves.
 - Population estimates are not shipped; `sh_per_person()` needs you to
   supply them.
-- With `geography = "current"`, a total for a merged authority is `NA`
+- With `geography = "latest"`, a total for a merged authority is `NA`
   when any of the former authorities has no figure for the period.
 - About one sale in ten in the sales data is not assigned to a local
   authority by the publisher.
