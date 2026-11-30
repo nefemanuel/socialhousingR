@@ -106,3 +106,18 @@ test_that("the new sources can be found by searching", {
   expect_true("sh_core_tables(\"tenancies\")" %in% suppressMessages(sh_find("lettings"))$how)
   expect_true(all(c("supply", "rsh", "core_tenancies") %in% sh_sources()$id))
 })
+
+test_that("the bundled samples are real, readable and listed", {
+  s <- sh_example()
+  expect_equal(s$name, c("lahs", "supply", "sales", "rsh", "core", "boundaries"))
+  expect_true(all(file.exists(vapply(s$name, sh_example, character(1)))))
+  expect_error(sh_example("nothing"), class = "socialhousingR_bad_argument")
+  x <- suppressMessages(sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs")))
+  expect_equal(length(unique(x$la_code)), 14L)
+  expect_equal(x$council_stock[x$la_name == "Hackney" & x$year == 2024], 21552)   # as published
+  expect_equal(nrow(sh_core_tables(file = sh_example("core"))), 3L)
+  expect_gt(nrow(sh_supply(file = sh_example("supply"))), 100)
+  expect_gt(nrow(sh_sales(file = sh_example("sales"))), 100)
+  skip_if_not_installed("readxl")
+  expect_equal(sh_rsh("ha_social_stock", level = "england", years = 2025, file = sh_example("rsh"))$ha_social_stock, 3004583)
+})

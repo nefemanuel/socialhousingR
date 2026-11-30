@@ -81,7 +81,7 @@ test_that("sh_map joins figures to supplied boundaries", {
   shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084", "E06000001"))
   p <- sh_map(toy(), boundaries = shp)
   expect_s3_class(p, "ggplot")
-  expect_equal(p$labels$subtitle, "2002-03")
+  expect_equal(p$labels$subtitle, "England, 2002-03")
   expect_equal(p$data$value[match("E09000012", p$data$la_code)], 610)
   expect_true(is.na(p$data$value[p$data$la_code == "E06000001"]))
 
@@ -157,4 +157,25 @@ test_that("labels on plots and maps can be changed with labs()", {
     ggplot2::labs(fill = "Homes")
   expect_equal(m$labels$fill, "Homes")
   expect_equal(m$scales$get_scales("fill")$name, ggplot2::waiver())
+})
+
+test_that("charts carry a plain title, the place and year, a unit and a short caption", {
+  skip_if_not_installed("ggplot2")
+  expect_equal(chart_title("ha_rent_net"), "Housing association net rent")
+  expect_equal(chart_unit("vacancy_rate", data.frame(meaning = "Vacant homes as a percentage of homes"), "value"), "%")
+  expect_equal(chart_unit("ha_rent_net", data.frame(meaning = "average weekly net rent"), "value"), "£ per week")
+  expect_equal(chart_unit("waiting_list", data.frame(meaning = "Households on housing register"), "value"), "Households")
+  expect_null(chart_unit("evictions", data.frame(meaning = "Evictions carried out"), "value"))
+  expect_equal(chart_labels("%")(c(1, 2.54)), c("1.0%", "2.5%"))
+  expect_equal(chart_labels("£ per week")(1234), "£1,234")
+  expect_equal(chart_source("LAHS (a1a)"), "Source: MHCLG, Local Authority Housing Statistics (a1a).")
+  expect_equal(chart_source("Regulator of Social Housing SDR (Avg_GN_net_rent)"),
+               "Source: Regulator of Social Housing, Statistical Data Return.")
+  d <- data.frame(la_code = "E09000012", la_name = "Hackney")
+  expect_equal(chart_where(NULL, "london", NULL, NULL, d), "London")
+  expect_equal(chart_where(NULL, NULL, "kent", "west yorkshire", d), "Kent and West Yorkshire Combined Authority")
+  expect_equal(chart_where(NULL, NULL, NULL, NULL, d), "England")
+  m <- chart_meaning(data.frame(name = "vacancy_rate", stringsAsFactors = FALSE,
+    meaning = "Vacant council homes as a percentage of council homes in the area. Calculated by socialhousingR: 100 * e1a / a1a. Both are counted on the same basis."))
+  expect_equal(m, "Vacant council homes as a percentage of council homes in the area. Calculated: 100 * e1a / a1a.")
 })
