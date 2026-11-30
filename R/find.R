@@ -9,7 +9,7 @@
 #' @param text One or more words. A row is returned when it contains all
 #'   of them, in any order; case is ignored.
 #' @param source Optional: keep only `"lahs"`, `"revenue"`, `"capital"`,
-#'   `"finance"`, `"live_table"` or `"sales"`.
+#'   `"finance"`, `"live_table"`, `"sales"`, `"supply"`, `"rsh"` or `"core"`.
 #'
 #' @section Which source comes first:
 #' Matches are listed with the first place to look at the top. For money
@@ -45,6 +45,32 @@ sh_find <- function(text, source = NULL) {
     end_year = as.character(agg$end_year),
     how = sprintf('sh_lahs("%s")', agg$name), stringsAsFactors = FALSE
   )[names(cat)])
+  # So are the newer sources, each of which describes itself.
+  rsh <- rsh_spec()
+  extra <- data.frame(
+    source = c(rep("supply", 4), rep("rsh", nrow(rsh)), rep("core", 2)),
+    name = c("affordable_completions", "affordable_starts", "social_rent_completions",
+             "social_rent_starts", rsh$name, "lettings", "tenants"),
+    code = NA_character_,
+    label = c("Affordable homes completed, all tenures, providers and funding (new affordable housing supply)",
+              "Affordable homes started (new affordable housing supply)",
+              "Social rent homes completed (new supply, new build and acquisitions)",
+              "Social rent homes started (new supply)",
+              paste0("Housing association (private registered provider): ", rsh$label),
+              "New social housing lettings in England by type of letting, tenancy, rent and property (CORE)",
+              "New social housing lettings in England by tenant: household, age, income, previous housing (CORE)"),
+    landlord = c(rep("local_authority and housing_association", 4),
+                 rep("housing_association", nrow(rsh)),
+                 rep("local_authority and housing_association", 2)),
+    start_year = c("1991", "2015", "1991", "2015", rep("2016", nrow(rsh)), "1995", "2007"),
+    end_year = NA_character_,
+    how = c("sh_supply()", "sh_supply(activity = \"starts\")", "sh_supply(tenure = \"social rent\")",
+            "sh_supply(activity = \"starts\", tenure = \"social rent\")",
+            sprintf('sh_rsh("%s")', rsh$name),
+            "sh_core_tables(\"tenancies\")", "sh_core_tables(\"tenants\")"),
+    stringsAsFactors = FALSE
+  )
+  cat <- rbind(cat, extra[names(cat)])
   if (!is.null(source)) {
     bad <- setdiff(source, unique(cat$source))
     if (length(bad)) {
@@ -88,7 +114,12 @@ sh_find <- function(text, source = NULL) {
   nm <- ifelse(is.na(out$name), "", tolower(out$name))
   in_name <- Reduce(`&`, lapply(words, function(w) grepl(w, nm, fixed = TRUE)), rep(TRUE, nrow(out)))
   rank <- ifelse(nm == asked, 0L, ifelse(in_name, 1L, 2L))
-  out <- out[order(match(out$source, find_order), rank, is.na(out$name)), , drop = FALSE]
+  # A search about housing associations starts with the Regulator's data.
+  order_now <- find_order
+  if (grepl("housing association|registered provider|(^| )(ha|prp|rsh|regulator)( |$)", paste(words, collapse = " "))) {
+    order_now <- c("rsh", setdiff(find_order, "rsh"))
+  }
+  out <- out[order(match(out$source, order_now), rank, is.na(out$name)), , drop = FALSE]
   out$see_also <- find_see_also(out)
   if (!nrow(out)) {
     cli::cli_inform(c(
@@ -102,7 +133,7 @@ sh_find <- function(text, source = NULL) {
 }
 
 # The order sources are listed in: first port of call first.
-find_order <- c("finance", "lahs", "live_table", "sales", "revenue", "capital")
+find_order <- c("finance", "lahs", "supply", "rsh", "live_table", "sales", "core", "revenue", "capital")
 
 # When another source is the better choice for a row.
 find_see_also <- function(out) {
@@ -112,7 +143,9 @@ find_see_also <- function(out) {
   note[is_live] <- live$lahs[match(sub("^live_table_", "", out$code[is_live]), live$table)]
   code <- ifelse(is.na(out$code), "", tolower(out$code))
   lahs <- out$source == "lahs"
-  unreported <- "Counts only homes not reported to Homes England or the Greater London Authority. Live table 1008 has all affordable housing supply."
+  unreported <- "Counts only homes not reported to Homes England or the Greater London Authority. For all affordable housing supply use sh_supply()."
+  note[out$source == "core"] <- "England only. For lettings by authority (councils) search sh_find(\"lettings\", source = \"lahs\")."
+  note[out$source == "rsh"] <- "From 31 March 2017. For housing association stock back to 1997 use sh_live_table(115)."
   note[lahs & grepl("^[ij][0-9]", code)] <- unreported
   note[lahs & grepl("^(newbuild|non_new|starts)_", ifelse(is.na(out$name), "", out$name)) & !nzchar(code)] <- unreported
   total <- "By authority this is the longest series. For an England total use the live table, which includes estimates for missing returns:"

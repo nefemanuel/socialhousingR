@@ -6,6 +6,9 @@
 #' @inheritParams sh_plot
 #' @param la Local authorities to show. Leave out to show every authority.
 #' @param region Regions to show, for example `"South East"`.
+#' @param county,combined_authority Counties or combined authorities to
+#'   show, for example `county = "Kent"` or
+#'   `combined_authority = "Greater Manchester"`. See [sh_counties()].
 #' @param measure The measure to map. Needed when the table holds more
 #'   than one.
 #' @param year The financial year to map, by starting year. The default
@@ -34,7 +37,8 @@
 #' sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
 #' }
 sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
-                   value = "value", boundaries = NULL, refresh = FALSE) {
+                   value = "value", boundaries = NULL, refresh = FALSE,
+                   county = NULL, combined_authority = NULL) {
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
   check_frame(data)
   if (!is.null(year) && length(year) != 1L) {
@@ -45,7 +49,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
     year <- max(data$year[!is.na(v)], na.rm = TRUE)
   }
-  d <- tidy_for_chart(data, la, region, measure, year, value)
+  d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
   x <- d$data
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
@@ -62,14 +66,26 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
 
   own <- !is.null(boundaries)
   shp <- map_boundaries(boundaries, refresh, x$la_code)
-  if (!is.null(region)) shp <- shp[region_of(shp$la_code) %in% resolve_region(region), ]
-  if (!is.null(la) && is.null(region)) shp <- shp[shp$la_code %in% x$la_code, ]
+  # Draw every authority in the chosen grouping, with or without a figure.
+  grouped <- !is.null(region) || !is.null(county) || !is.null(combined_authority)
+  if (grouped) {
+    inside <- rep(FALSE, nrow(shp))
+    if (!is.null(region)) inside <- inside | region_of(shp$la_code) %in% resolve_region(region)
+    if (!is.null(county)) inside <- inside | group_of(shp$la_code, "county") %in% resolve_group(county, "county")
+    if (!is.null(combined_authority)) {
+      inside <- inside | group_of(shp$la_code, "combined_authority") %in%
+        resolve_group(combined_authority, "combined_authority")
+    }
+    if (!is.null(la)) inside <- inside | shp$la_code %in% x$la_code
+    shp <- shp[inside, ]
+  }
+  if (!is.null(la) && !grouped) shp <- shp[shp$la_code %in% x$la_code, ]
   if (!nrow(shp)) {
     cli::cli_abort("None of the chosen areas are in the boundaries.", class = "socialhousingR_no_data")
   }
   lost <- setdiff(x$la_code[!is.na(x$value)], shp$la_code)
   lost <- lost[!is.na(lost)]
-  if (length(lost) && is.null(la) && is.null(region)) {
+  if (length(lost) && is.null(la) && !grouped) {
     cli::cli_inform(c(
       "!" = "{length(lost)} area{?s} in the data {?is/are} not on the map.",
       "i" = "They are councils that no longer exist, or areas the boundaries leave out.",

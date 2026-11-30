@@ -182,3 +182,21 @@ ods_text <- function(x) {
   x <- gsub("&amp;", "&", x, fixed = TRUE)
   trimws(x)
 }
+
+# The names of the sheets in an ODS file, in order.
+ods_sheet_names <- function(path) {
+  con <- unz(path, "content.xml", open = "rb")
+  on.exit(close(con))
+  found <- character()
+  carry <- raw()
+  repeat {
+    buf <- readBin(con, "raw", 8e6)
+    if (length(buf) == 0L) break
+    x <- rawToChar(c(carry, buf))
+    Encoding(x) <- "UTF-8"
+    hits <- regmatches(x, gregexpr('<table:table table:name="[^"]*"', x, useBytes = TRUE))[[1]]
+    found <- c(found, sub('"$', "", sub('^<table:table table:name="', "", hits)))
+    carry <- utils::tail(c(carry, buf), 600L)
+  }
+  unique(ods_text(found))
+}

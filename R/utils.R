@@ -54,6 +54,8 @@ source_line <- function(data, measures = NULL) {
   if (grepl("^Revenue outturn multi-year", src, ignore.case = TRUE)) short <- "Revenue outturn"
   if (grepl("^Capital outturn time series", src, ignore.case = TRUE)) short <- "Capital outturn"
   if (grepl("^Revenue outturn \\(RO4, RS\\) and capital", src)) short <- "Revenue outturn (RO4, RS) and capital outturn (COR)"
+  if (grepl("^Regulator of Social Housing", src)) short <- "Regulator of Social Housing SDR"
+  if (grepl("^Social housing lettings", src)) short <- "CORE lettings"
   short <- sub(" \\(MHCLG\\)$", "", short)
   notes <- attr(data, "sh_notes")
   if (is.null(notes)) return(short)

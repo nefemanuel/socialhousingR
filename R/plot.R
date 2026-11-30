@@ -8,6 +8,8 @@
 #' @param la Local authorities to show, by name or ONS code.
 #' @param region Regions to show; every authority in them gets a line. See
 #'   [sh_regions()].
+#' @param county,combined_authority Counties or combined authorities to
+#'   show; every authority in them gets a line. See [sh_counties()].
 #' @param measure Which measure to plot. For a long table, one or more
 #'   values of its `measure` or `code` column. For a wide table, one or
 #'   more column names. Several measures are drawn in separate panels.
@@ -39,9 +41,10 @@
 #'     ggplot2::labs(y = "Right to Buy sales")
 #' }
 sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
-                    years = NULL, value = "value") {
+                    years = NULL, value = "value", county = NULL,
+                    combined_authority = NULL) {
   rlang::check_installed("ggplot2", reason = "to draw plots.")
-  d <- tidy_for_chart(data, la, region, measure, years, value)
+  d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
   x <- d$data
   n_la <- length(unique(x$la_name))
   many <- n_la > 8L
@@ -88,6 +91,7 @@ chart_colours <- function(n) {
 # "council_stock" -> "Council stock", keeping common abbreviations upper case.
 chart_title <- function(x) {
   x <- gsub("_", " ", x, fixed = TRUE)
+  x <- sub("^ha ", "housing association ", x)
   for (a in c("rtb", "hra", "epc", "gf", "ta", "la", "lsvt", "gbp")) {
     x <- gsub(paste0("\\b", a, "\\b"), toupper(a), x)
   }
@@ -103,6 +107,7 @@ chart_number <- function(x) format(x, big.mark = ",", scientific = FALSE, trim =
 # Shared by sh_plot() and sh_map(): filter, pick the measure, and leave one
 # row per authority, period and measure.
 tidy_for_chart <- function(data, la, region, measure, years, value,
+                           county = NULL, combined_authority = NULL,
                            call = rlang::caller_env()) {
   check_frame(data, call)
   src <- attr(data, "sh_source")
@@ -115,7 +120,7 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
                    class = "socialhousingR_bad_argument", call = call)
   }
   data <- as.data.frame(data, stringsAsFactors = FALSE)
-  data <- sh_areas(data, la, region)
+  data <- sh_areas(data, la, region, county, combined_authority)
 
   long <- value %in% names(data)
   if (long) {
