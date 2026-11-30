@@ -91,10 +91,14 @@
   was 91) and related measures share a pattern, such as
   `vacant_under_6wk_temp_unavailable` and `social_rent_starts_council_no_dev`.
   The full wording is unchanged in `sh_notes()`, and codes work as before.
-* New: 30 totals and rates worked out from published LAHS figures, asked
+* New: 31 totals and rates worked out from published LAHS figures, asked
   for by name in `sh_lahs()` (for example `vacant_unavailable_all`,
   `vacancy_rate`, `rtb_average_discount`, `newbuild_all`,
   `hra_net_change`). `sh_aggregates()` lists them with the formula and
   method for each, `sh_notes()` gives the same for a table, and the
   source line names the codes they were calculated from. A result is
   missing whenever a figure it needs is missing.
+* `vacancy_rate` now goes back to 1979-80. It divides vacant council homes
+  in the area by council homes in the area, the two counts the return has
+  always had. The rate on homes owned (2011-12 onwards) is kept as
+  `vacancy_rate_owned`.

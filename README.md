@@ -198,7 +198,7 @@ sh_find("social rent starts")
 
 Some useful figures are not in the published files as they stand: a
 series the return broke when it split a question in two, a count added
-across kinds of owner, or a rate. The package calculates 30 of these.
+across kinds of owner, or a rate. The package calculates 31 of these.
 Ask for them by name like any other measure.
 
 ```r
@@ -206,7 +206,7 @@ empty <- sh_lahs(c("vacant_council_total", "vacant_unavailable_all", "vacancy_ra
 #> i "vacant_unavailable_all" and "vacancy_rate" are calculated by this package
 #>   from published figures.
 empty
-#> # Source:   LAHS (e2dc; calculated from e2db, e2dd, e2de, e2dc, a2ia)
+#> # Source:   LAHS (e2dc; calculated from e2db, e2dd, e2de, e1a, a1a)
 ```
 
 Nothing is hidden about how. `sh_notes()` gives the formula and the
@@ -226,7 +226,7 @@ sh_aggregates("vacant")    # look for one
 
 | Topic | Aggregates |
 |---|---|
-| Empty homes | `vacant_unavailable_all` and the same by time empty (`vacant_under_6wk_unavailable_all`, `vacant_6wk_6mo_unavailable_all`, `vacant_over_6mo_unavailable_all`), `vacancy_rate`, `vacant_over_6mo_rate` |
+| Empty homes | `vacant_unavailable_all` and the same by time empty (`vacant_under_6wk_unavailable_all`, `vacant_6wk_6mo_unavailable_all`, `vacant_over_6mo_unavailable_all`), `vacancy_rate` (from 1979-80), `vacancy_rate_owned` (from 2011-12), `vacant_over_6mo_rate` (from 1989-90) |
 | Waiting lists | `waiting_list_1_2bed_all`, `waiting_list_3bed_plus`, `waiting_list_preference_share` |
 | Stock | `new_builds_and_acquisitions`, `conversions_net`, `hra_gains_all`, `hra_losses_all`, `hra_net_change` |
 | Sales | `non_rtb_sales`, `rtb_sales_houses`, `rtb_average_price`, `rtb_average_discount`, `rtb_discount_share` |
