@@ -1,55 +1,80 @@
-#' Keep chosen local authorities, counties, combined authorities or regions
+#' Keep chosen places: local authorities, counties, regions
 #'
 #' Filters any table returned by this package to the places you name.
-#' Names are matched without regard to case or punctuation, and can be
-#' written loosely: `"south east"`, `"South East England"` and
-#' `"E12000008"` all mean the South East; `"greater manchester"` and
-#' `"Greater Manchester Combined Authority"` mean the same.
+#' Name them in `la`, whatever kind of place they are: `"Hackney"`,
+#' `"Kent"`, `"London"` and `"Greater Manchester"` all work, and a larger
+#' place keeps every local authority inside it. Names are matched without
+#' regard to case or punctuation, and ONS codes work too.
 #'
-#' @param data A table returned by this package.
-#' @param la Local authorities to keep, by name or ONS code.
-#' @param region Regions to keep, by name or ONS code. See [sh_regions()].
-#' @param county Counties to keep, by name or ONS code: the shire
-#'   counties, the metropolitan counties, and Inner and Outer London.
-#'   See [sh_counties()].
-#' @param combined_authority Combined authorities to keep, by name or
-#'   ONS code. See [sh_combined_authorities()].
+#' Call `sh_areas()` with nothing in the brackets to list the regions,
+#' counties and combined authorities. [sh_la_lookup()] lists the local
+#' authorities.
+#'
+#' @param data A table returned by this package. Leave it out to list
+#'   the larger places that can be named.
+#' @param la Places to keep, by name or ONS code. Usually local
+#'   authorities, but the name of a county, combined authority or region
+#'   works as well: `la = "London"` keeps the 33 London authorities.
+#' @param region,county,combined_authority Say which kind of place you
+#'   mean. Only needed when a name is shared: `"West Midlands"` is a
+#'   region and also a county, so `region = "West Midlands"` or
+#'   `county = "West Midlands"`. `county = "London"` means Inner and
+#'   Outer London together.
 #'
 #' @details
-#' When more than one kind of area is given, an authority is kept if it
-#' matches any of them. All groupings follow today's boundaries: an
-#' authority that has since been merged is placed with its successor.
-#' Unitary authorities outside the metropolitan counties and London
-#' belong to no county, and most authorities belong to no combined
-#' authority.
+#' A name in `la` is tried as a local authority first, so `"Manchester"`
+#' is the city and `"Greater Manchester"` the county. The console says
+#' when a name was read as a larger place.
+#'
+#' All groupings follow today's boundaries: an authority that has since
+#' been merged is placed with its successor. Counties are the shire
+#' counties, the six metropolitan counties, and Inner and Outer London.
+#' Unitary authorities outside those belong to no county, and most
+#' authorities belong to no combined authority.
 #'
 #' Tables keep one row per local authority. To get a figure for the
-#' whole county or combined authority, add up the authorities yourself;
-#' that is right for counts and money and wrong for rents, rates and
-#' averages.
+#' whole place, add up the authorities yourself; that is right for
+#' counts and money and wrong for rents, rates and averages.
 #'
-#' @return `data`, with fewer rows.
+#' @return `data`, with fewer rows. With no `data`, a tibble of the
+#'   regions, counties and combined authorities: `kind`, `code`, `name`
+#'   and how many of today's `authorities` each holds.
 #' @seealso [sh_plot()] and [sh_map()], which take the same arguments.
 #' @export
 #' @examples
-#' stock <- sh_lahs("council stock", years = 2023, file = sh_example("lahs"))
+#' # The larger places that can be named
+#' sh_areas()
+#' @examplesIf interactive()
+#' lists <- sh_waiting_lists()
 #'
-#' # Pick places by name, typed loosely, or by ONS code
-#' sh_areas(stock, la = c("hackney", "E09000019"))[, c("la_code", "la_name", "council_stock")]
+#' # One authority, several, or a code
+#' sh_areas(lists, la = "Hackney")
+#' sh_areas(lists, la = c("hackney", "E09000019"))
 #'
-#' # Or a whole county, combined authority or region
-#' nrow(sh_areas(stock, county = "Inner London"))
-#' nrow(sh_areas(stock, region = "london"))
+#' # A larger place by name. London's waiting lists fell from 380,301 in 2012
+#' # to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
+#' # decide who may join.
+#' london <- sh_areas(lists, la = "London")
+#' aggregate(value ~ period_end, london[london$year %in% c(2011, 2013), ], sum)
 #'
-#' # A name that could be two places, or is a county, is explained
-#' try(sh_areas(stock, la = "Kent"))
-sh_areas <- function(data, la = NULL, region = NULL, county = NULL,
+#' # Counties and combined authorities the same way
+#' kent <- sh_areas(lists, la = "Kent")
+#' gm <- sh_areas(lists, la = "Greater Manchester")
+#'
+#' # A name shared by two kinds of place needs you to say which
+#' try(sh_areas(lists, la = "West Midlands"))
+#' sh_areas(lists, region = "West Midlands")
+sh_areas <- function(data = NULL, la = NULL, region = NULL, county = NULL,
                      combined_authority = NULL) {
+  if (is.null(data)) return(areas_list())
   check_frame(data)
   la <- check_names(la, "la")
   region <- check_names(region, "region")
   county <- check_names(county, "county")
   combined_authority <- check_names(combined_authority, "combined_authority")
+  placed <- sort_places(la, region, county, combined_authority, data)
+  la <- placed$la; region <- placed$region; county <- placed$county
+  combined_authority <- placed$combined_authority
   if (is.null(la) && is.null(region) && is.null(county) && is.null(combined_authority)) return(data)
   keep <- rep(FALSE, nrow(data))
   if (!is.null(la)) {
@@ -75,12 +100,30 @@ sh_areas <- function(data, la = NULL, region = NULL, county = NULL,
 #' Regions of England
 #'
 #' Lists the nine regions and how many of today's local authorities each
-#' holds.
+#' holds. `sh_areas()` with nothing in the brackets lists these together
+#' with the counties and combined authorities.
 #'
 #' @return A tibble with `region_code`, `region_name` and `authorities`.
 #' @export
 #' @examples
 #' sh_regions()
+#' @examplesIf interactive()
+#' # A region is named like any other place
+#' lists <- sh_waiting_lists()
+#' london <- sh_areas(lists, la = "London")
+#'
+#' # Households on the waiting list for every social rent home completed, by
+#' # region, 2024-25. Shelter found between 61 and 237; the revised files give
+#' # 61 (West Midlands) to 231 (North West).
+#' lists <- sh_lahs("waiting list", years = 2024)
+#' social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
+#' lk <- sh_la_lookup()
+#' lists$region <- lk$region_name[match(lists$la_code, lk$la_code)]
+#' by_region <- merge(aggregate(waiting_list ~ region, lists, sum),
+#'                    aggregate(value ~ region_name, social, sum),
+#'                    by.x = "region", by.y = "region_name")
+#' by_region$households_per_home <- round(by_region$waiting_list / by_region$value)
+#' by_region[order(by_region$households_per_home), ]
 sh_regions <- function() {
   lk <- sh_extdata("la_lookup.csv")
   cur <- unique(lk[c("current_code", "region_code", "region_name")])
@@ -91,26 +134,60 @@ sh_regions <- function() {
                  authorities = as.integer(n[out$region_code]))
 }
 
-#' Counties and combined authorities of England
-#'
-#' Lists the counties and the combined authorities, with how many of
-#' today's local authorities each holds. Counties are the shire
-#' counties, the six metropolitan counties, and Inner and Outer London
-#' (April 2024). Combined authorities are those in place in May 2025.
-#' Both come from the Office for National Statistics.
-#'
-#' @return A tibble with the code, the name and `authorities`.
-#' @seealso [sh_areas()], [sh_plot()] and [sh_map()], which take
-#'   `county` and `combined_authority`.
-#' @export
-#' @examples
-#' sh_counties()
-#' sh_combined_authorities()
-sh_counties <- function() list_groups("county")
+# Every region, county and combined authority, as sh_areas() lists them.
+areas_list <- function() {
+  reg <- sh_regions()
+  cty <- list_groups("county")
+  ca <- list_groups("combined_authority")
+  tibble::tibble(
+    kind = rep(c("region", "county", "combined_authority"), c(nrow(reg), nrow(cty), nrow(ca))),
+    code = c(reg$region_code, cty$county_code, ca$combined_authority_code),
+    name = c(reg$region_name, cty$county_name, ca$combined_authority_name),
+    authorities = c(reg$authorities, cty$authorities, ca$authorities)
+  )
+}
 
-#' @rdname sh_counties
-#' @export
-sh_combined_authorities <- function() list_groups("combined_authority")
+# A place typed into `la` that is not a local authority but is the exact
+# name of a region, county or combined authority is moved to the right
+# argument, so la = "Kent" or la = "London" does what was meant.
+sort_places <- function(la, region, county, combined_authority, data,
+                        quiet = FALSE, call = rlang::caller_env()) {
+  out <- list(la = NULL, region = region, county = county, combined_authority = combined_authority)
+  if (is.null(la)) return(out)
+  plain <- function(x) trimws(gsub("[^a-z0-9]+", " ", gsub("&", " and ", tolower(x), fixed = TRUE)))
+  known <- unique(data[!is.na(data$la_name), c("la_code", "la_name")])
+  lk <- sh_extdata("la_lookup.csv")
+  la_names <- plain(c(known$la_name, lk$la_name, lk$current_name))
+  la_codes <- toupper(c(known$la_code, lk$la_code))
+  groups <- areas_list()
+  gkey <- plain(sub(" combined authority$", "", plain(groups$name)))
+  for (a in la) {
+    k <- plain(a)
+    if (toupper(a) %in% la_codes || k %in% la_names) { out$la <- c(out$la, a); next }
+    k <- sub("^greater london$", "london", sub(" (region|county|combined authority)$", "", k))
+    hit <- which(gkey == k | gkey == sub(" england$", "", k) | toupper(groups$code) == toupper(a))
+    if (!length(hit)) { out$la <- c(out$la, a); next }
+    members <- lapply(hit, function(i) {
+      col <- paste0(groups$kind[i], "_code")
+      sort(unique(lk$current_code[lk[[col]] %in% groups$code[i]]))
+    })
+    same <- all(vapply(members, identical, logical(1), members[[1]]))
+    if (!same) {
+      kinds <- gsub("_", " ", groups$kind[hit])
+      args <- groups$kind[hit]
+      cli::cli_abort(c(
+        "{.val {a}} is the name of a {kinds}, and they cover different places.",
+        "i" = "Say which with {.or {.arg {args}}}."
+      ), class = "socialhousingR_bad_argument", call = call)
+    }
+    i <- hit[1]
+    out[[groups$kind[i]]] <- c(out[[groups$kind[i]]], groups$code[i])
+    if (!quiet) {
+      cli::cli_inform(c("i" = "{.val {a}} is a {gsub('_', ' ', groups$kind[i])}: keeping its {length(members[[1]])} local authorities."))
+    }
+  }
+  out
+}
 
 list_groups <- function(kind) {
   lk <- sh_extdata("la_lookup.csv")
@@ -148,6 +225,11 @@ resolve_group <- function(x, kind, call = rlang::caller_env()) {
     gsub("\\s+", " ", trimws(v))
   }
   key <- squash(all[[2]])
+  if (kind == "county") {
+    # "London" is the two London counties together.
+    is_london <- squash(x) %in% c("london", "greater london")
+    x <- c(x[!is_london], if (any(is_london)) c("Inner London", "Outer London"))
+  }
   one <- function(r) {
     if (toupper(r) %in% codes) return(toupper(r))
     k <- squash(r)
@@ -155,15 +237,14 @@ resolve_group <- function(x, kind, call = rlang::caller_env()) {
     if (!length(hit) && nzchar(k)) hit <- which(startsWith(key, k))
     if (length(hit) != 1L) {
       near <- near_matches(r, all[[2]], 4)
-      lister <- if (kind == "county") "sh_counties" else "sh_combined_authorities"
       cli::cli_abort(c(
         "{.val {r}} is not one {label} of England.",
         "i" = if (length(hit) > 1L) "It could be {.val {all[[2]][hit]}}." else
           if (length(near)) "Did you mean {.val {near}}?",
         "i" = if (kind == "county") {
-          "{.fn sh_counties} lists them. A unitary authority is not in a county: name it with {.arg la}."
+          "{.code sh_areas()} lists them. A unitary authority is not in a county: name it with {.arg la}."
         } else {
-          "{.fn sh_combined_authorities} lists them."
+          "{.code sh_areas()} lists them."
         }
       ), class = "socialhousingR_bad_argument", call = call)
     }
@@ -238,11 +319,7 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
       cli::cli_abort(c(
         "No local authority in the table matches {.val {a}}.",
         "i" = if (length(near)) "Did you mean {.val {near}}?",
-        "i" = if (tolower(trimws(a)) %in% tolower(sh_counties()$county_name)) {
-          "{.val {a}} is a county, not a district. Use {.arg county} for all its districts."
-        } else {
-          "Areas are local authority districts, not counties. For a county, combined authority or region use {.arg county}, {.arg combined_authority} or {.arg region}."
-        }
+        "i" = "{.code sh_areas()} lists the regions, counties and combined authorities, which can be named here too."
       ), class = "socialhousingR_bad_argument", call = call)
     }
     if (length(hit) > 1L) {

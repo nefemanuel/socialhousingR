@@ -6,7 +6,8 @@
 #' housing association stock from 1997, council rents from the 1990s, and
 #' Right to Buy sales by quarter.
 #'
-#' Use [sh_live_tables()] to see which tables are supported.
+#' Call `sh_live_table()` with nothing in the brackets to list the
+#' tables it can read.
 #'
 #' @section What each table is:
 #' The numbers are the government's own table numbers.
@@ -26,7 +27,8 @@
 #'   thousands of pounds, 2012-13 to 2020-21. Discontinued as a quarterly
 #'   table.
 #'
-#' [sh_live_tables()] returns the same list with units and notes.
+#' `sh_live_table()` on its own returns the same list with units and
+#' notes.
 #'
 #' @section Dates:
 #' Stock and waiting list tables are counts on one day, 1 April. A column
@@ -47,7 +49,7 @@
 #' estimates for missing returns, for housing association stock and
 #' rents, for average council rents, and for quarterly Right to Buy
 #' sales. The first time a table is read in a session the console says
-#' which applies; `sh_live_tables()$lahs` says it for every table.
+#' which applies; `sh_live_table()$lahs` says it for every table.
 #'
 #' @section Housing association stock before 1997:
 #' Table 115 starts in 1997 and no earlier figures by local authority
@@ -56,7 +58,8 @@
 #' variables are council-owned dwellings and other public sector
 #' dwellings.
 #'
-#' @param table Table number, for example `115` or `"702"`.
+#' @param table Table number, for example `115` or `"702"`. Leave it
+#'   out to list the supported tables.
 #' @param years Financial years to keep, given as the starting year
 #'   (`2006` for 2006-07). `NULL` keeps every year.
 #' @param geography Which local authority boundaries to use.
@@ -83,36 +86,58 @@
 #' If `file` is a different live table from the one asked for, the
 #' function stops and does not relabel it.
 #'
-#' @return A tibble with one row per authority and period: `nation`,
+#' @return With no `table`, a tibble with one row per supported table:
+#'   its number, title, the name used in the `measure` column, whose
+#'   housing it describes, the unit, whether it is still updated, the
+#'   years covered, a note, and `lahs` (whether the Local Authority
+#'   Housing Statistics hold the same measure for longer, and when the
+#'   live table is the better source).
+#'
+#'   With a `table`, a tibble with one row per authority and period: `nation`,
 #'   `la_code`, `la_name`, `year`, `year_label`, `quarter` (quarterly
 #'   tables only), `period_start`, `period_end`, `frequency`, `status`,
 #'   `measure`, `code`, `landlord`, `unit`, `value`, `raw` and `flag`.
+#' @seealso [sh_stock()], [sh_rents()] and [sh_waiting_lists()], which
+#'   are shortcuts to these tables; [sh_lahs()]; [sh_sales()]
 #' @examples
 #' # Which tables are supported, and when is LAHS the longer series?
-#' sh_live_tables()[, c("table", "title", "coverage")]
+#' sh_live_table()[, c("table", "title", "coverage")]
+#' sh_live_table()$lahs[3]
 #' @examplesIf interactive()
-#' # Housing association homes in each area since 1997
+#' # 1. Households on waiting lists. An MHCLG research report on allocations
+#' # gives 1.16 million at 31 March 2019.
+#' lists <- sh_live_table(600)
+#' aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+#'
+#' # 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
+#' stock <- sh_live_table(116, years = 2010)
+#' sum(stock$value)                                                  # 1,725,999
+#'
+#' # 3. Housing association homes in each area since 1997
 #' ha <- sh_live_table(115)
 #' sh_plot(ha, la = c("Hackney", "Islington"))
 #'
-#' # Right to Buy sales by quarter
-#' sh_live_table(691, years = 2012:2015)
+#' # 4. Right to Buy sales by quarter, either side of the higher discounts
+#' # brought in in April 2012
+#' q <- sh_live_table(691, years = 2011:2013)
+#' aggregate(value ~ year_label + quarter, q, sum)
+#' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 #'
 #' # Council stock on the boundaries of 2015
 #' sh_live_table(116, geography = 2015)
-#' @seealso [sh_live_tables()], [sh_lahs()], [sh_sales()]
 #' @export
-sh_live_table <- function(table, years = NULL,
+sh_live_table <- function(table = NULL, years = NULL,
                           geography = "as_published",
                           drop = c("missing", "none"),
                           file = NULL, refresh = FALSE) {
+  if (is.null(table)) return(live_tables_list())
   geo <- check_geography(geography)
   drop <- arg_match(drop)
   years <- check_years(years)
   check_flag(refresh, "refresh")
   if (length(table) != 1L || is.na(table)) {
     cli::cli_abort(c("{.arg table} must be one table number, for example {.code 116}.",
-                     "i" = "See {.fn sh_live_tables}."),
+                     "i" = "{.code sh_live_table()} lists the tables."),
                    class = "socialhousingR_bad_argument")
   }
   reg <- sh_extdata("live_tables.csv")
@@ -121,7 +146,7 @@ sh_live_table <- function(table, years = NULL,
   if (nrow(spec) != 1L) {
     cli::cli_abort(c(
       "Live table {.val {table}} is not supported.",
-      "i" = "Supported tables: {.val {reg$table}}. See {.fn sh_live_tables}."
+      "i" = "Supported tables: {.val {reg$table}}. {.code sh_live_table()} lists them."
     ), class = "socialhousingR_unknown_table")
   }
   if (geo$mode == "current" || geo$regroup) {
@@ -171,18 +196,8 @@ sh_live_table <- function(table, years = NULL,
   set_provenance(out, paste("Live Table", id), got$url, got$retrieved)
 }
 
-#' List the supported live tables
-#'
-#' @return A tibble with one row per table: its number, title, the name
-#'   used in the `measure` column, whose housing it describes, the unit,
-#'   whether it is still updated, the years covered, a note, and `lahs`:
-#'   whether the Local Authority Housing Statistics hold the same measure
-#'   for longer or in more detail, and when this table is the better
-#'   source.
-#' @examples
-#' sh_live_tables()
-#' @export
-sh_live_tables <- function() {
+# The supported live tables, as sh_live_table() returns them with no table.
+live_tables_list <- function() {
   reg <- sh_extdata("live_tables.csv")
   tibble::as_tibble(reg[, c("table", "title", "measure", "landlord", "unit",
                             "timing", "status", "coverage", "scope", "note", "lahs")])

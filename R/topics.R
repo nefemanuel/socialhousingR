@@ -11,13 +11,21 @@
 #' @return A tibble in the layout of [sh_live_table()], with the
 #'   `landlord` column saying whose homes each row counts.
 #' @examplesIf interactive()
-#' # Who owns the social housing in each area: councils or housing associations?
+#' # 1. Cole and others (2015) describe council stock in England falling to 1.7
+#' # million in 2014. Their starting figure of 5.1 million in 1980 is a national
+#' # estimate; the returns in this table add up to 4.8 million.
 #' stock <- sh_stock()
-#' recent <- stock[stock$year == max(stock$year), ]
-#' aggregate(value ~ landlord, recent, sum)
+#' totals <- aggregate(value ~ period_end + landlord, stock, sum)
+#' totals[format(totals$period_end, "%Y") %in% c("1980", "2014"), ]
+#' #> council homes: 4,763,597 at 1 April 1980; 1,668,772 at 1 April 2014
 #'
-#' # England totals by year, on the boundaries of the time
-#' aggregate(value ~ period_end + landlord, stock, sum)
+#' # 2. When did housing associations come to own more homes than councils?
+#' wide <- reshape(totals, idvar = "period_end", timevar = "landlord", direction = "wide")
+#' wide[which(wide$value.housing_association > wide$value.local_authority)[1], ]
+#' #> 1 April 2007: 2,024,707 against 1,987,430
+#'
+#' # 3. Who owns the social housing in one place?
+#' sh_plot(sh_stock("housing_association"), la = c("Hackney", "Islington"))
 #' @export
 sh_stock <- function(landlord = c("local_authority", "housing_association"),
                      years = NULL, geography = "as_published",
@@ -39,10 +47,29 @@ sh_stock <- function(landlord = c("local_authority", "housing_association"),
 #' @return A tibble in the layout of [sh_live_table()], in pounds per
 #'   week.
 #' @examplesIf interactive()
-#' # Council rents against housing association rents in two boroughs
-#' rents <- sh_rents()
-#' sh_compare(subset(rents, landlord == "local_authority"), c("Islington", "Hackney"))
-#' sh_compare(subset(rents, landlord == "housing_association"), c("Islington", "Hackney"))
+#' # 1. The four years of rent cuts. From April 2016 social landlords had to cut
+#' # rents by 1 per cent a year for four years (Welfare Reform and Work Act
+#' # 2016). Did average council rents fall?
+#' rents <- sh_rents("local_authority", years = 2013:2022)
+#' two <- sh_areas(rents, la = c("Islington", "Hackney"))
+#' two[, c("la_name", "year_label", "value")]
+#' #> Hackney: 102.57 in 2015-16, down to 98.18 in 2019-20, then 107.67 by 2022-23.
+#' #> Islington's average did not fall: 115.91, 117.77, 127.91.
+#' sh_plot(rents, la = c("Islington", "Hackney"))
+#'
+#' # 2. Council rents against housing association rents in the same boroughs
+#' both <- sh_rents(years = 2022)
+#' sh_areas(both, la = c("Islington", "Hackney"))[, c("la_name", "landlord", "value")]
+#'
+#' #> 2022-23: council 107.67 and 127.91; housing association 128.57 and 136.13.
+#'
+#' # 3. The spread of council rents across England in 2022-23
+#' la <- both[both$landlord == "local_authority", ]
+#' quantile(la$value, c(0.1, 0.5, 0.9))
+#' head(la[order(la$value), c("la_name", "value")], 3)
+#'
+#' # These tables stopped in 2022-23. For housing association rents since 2017
+#' # use sh_rsh("rent net").
 #' @export
 sh_rents <- function(landlord = c("local_authority", "housing_association"),
                      years = NULL, drop = c("missing", "none"), refresh = FALSE) {
@@ -61,10 +88,20 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #' @param years,geography,drop,refresh Passed to [sh_live_table()].
 #' @return A tibble in the layout of [sh_live_table()].
 #' @examplesIf interactive()
-#' # How long are waiting lists, and how has the England total moved?
+#' # 1. The fall after the Localism Act 2011. England's lists were 1.85 million
+#' # on 1 April 2012 and 1.18 million on 1 April 2016 (MHCLG); an MHCLG research
+#' # report on allocations gives 1.16 million at 31 March 2019.
 #' lists <- sh_waiting_lists()
-#' aggregate(value ~ period_end, lists, sum)
-#' sh_plot(lists, la = c("Newham", "Tower Hamlets"))
+#' england <- aggregate(value ~ period_end, lists, sum)
+#' england[format(england$period_end, "%Y") %in% c("2012", "2016", "2019"), ]
+#' #> 1,851,884; 1,184,750; 1,160,260
+#'
+#' # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
+#' london <- sh_areas(lists, la = "London")
+#' aggregate(value ~ period_end, london[london$year %in% c(2011, 2013), ], sum)
+#'
+#' # 3. Two boroughs that went different ways
+#' sh_plot(lists, la = c("Hammersmith and Fulham", "Islington"))
 #' @export
 sh_waiting_lists <- function(years = NULL, geography = "as_published",
                              drop = c("missing", "none"), refresh = FALSE) {

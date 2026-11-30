@@ -4,11 +4,13 @@
 #' package, and returns a `ggplot` object that you can add to.
 #'
 #' @inheritParams sh_plot
-#' @param la Local authorities to show. Leave out to show every authority.
+#' @param la Places to show: local authorities, or a county, combined
+#'   authority or region by name, as in [sh_areas()] (`la = "London"`).
+#'   Leave out to show every authority.
 #' @param region Regions to show, for example `"South East"`.
 #' @param county,combined_authority Counties or combined authorities to
 #'   show, for example `county = "Kent"` or
-#'   `combined_authority = "Greater Manchester"`. See [sh_counties()].
+#'   `combined_authority = "Greater Manchester"`. `sh_areas()` lists them.
 #' @param measure The measure to map. Needed when the table holds more
 #'   than one.
 #' @param year The financial year to map, by starting year. The default
@@ -29,23 +31,24 @@
 #'
 #' @return A `ggplot` object.
 #' @seealso [sh_plot()] for change over time.
-#' @export
-#' @examplesIf requireNamespace("sf", quietly = TRUE) && requireNamespace("ggplot2", quietly = TRUE)
-#' # Where in Inner London is council housing concentrated?
-#' stock <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
-#' sh_map(stock, measure = "council_stock", year = 2023,
-#'        boundaries = sh_example("boundaries"))
-#'
-#' # And where does most of it stand empty? Add to the map like any ggplot.
-#' sh_map(stock, measure = "vacancy_rate", year = 2023,
-#'        boundaries = sh_example("boundaries")) +
-#'   ggplot2::labs(title = "Empty council homes, Inner London")
 #' @examplesIf interactive()
-#' # Whole regions, counties or combined authorities, with boundaries from the ONS
-#' stock <- sh_lahs("council_stock")
-#' sh_map(stock, year = 2023, region = "South East")
-#' sh_map(stock, year = 2023, combined_authority = "Greater Manchester")
-#' sh_map(stock, year = 2023, la = c("Hackney", "Islington", "Camden"))
+#' # Boundaries come from the ONS the first time and are kept.
+#' x <- sh_lahs(c("council stock", "vacancy rate", "waiting list"))
+#'
+#' # 1. Where in London is council housing concentrated, and where does most of
+#' # it stand empty?
+#' sh_map(x, measure = "council_stock", year = 2023, la = "London")
+#' sh_map(x, measure = "vacancy_rate", year = 2023, la = "London")
+#'
+#' # 2. Waiting lists across a region, a county and a combined authority
+#' sh_map(x, measure = "waiting_list", year = 2024, la = "South East")
+#' sh_map(x, measure = "waiting_list", year = 2024, la = "Kent")
+#' sh_map(x, measure = "waiting_list", year = 2024, la = "Greater Manchester")
+#'
+#' # 3. A few authorities, and a title of your own
+#' sh_map(x, measure = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
+#'   ggplot2::labs(title = "Council homes in three boroughs")
+#' @export
 sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
                    county = NULL, combined_authority = NULL) {
@@ -58,6 +61,11 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   if (is.null(year)) {
     v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
     year <- max(data$year[!is.na(v)], na.rm = TRUE)
+  }
+  if (is.character(la) && is.data.frame(data) && all(c("la_code", "la_name") %in% names(data))) {
+    placed <- sort_places(la, region, county, combined_authority, data)
+    la <- placed$la; region <- placed$region; county <- placed$county
+    combined_authority <- placed$combined_authority
   }
   d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
   x <- d$data

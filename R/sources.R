@@ -24,9 +24,11 @@ sh_sources <- function() {
 #'   given, the statement names the exact file and retrieval date.
 #' @return A character vector of citation lines, invisibly.
 #' @examples
-#' # How to cite the package, or the source of a table
+#' # How to cite the package
 #' sh_cite()
-#' stock <- sh_lahs("council stock", file = sh_example("lahs"))
+#' @examplesIf interactive()
+#' # How to cite the source of a table
+#' stock <- sh_lahs("council stock")
 #' sh_cite(stock)
 #' @export
 sh_cite <- function(data = NULL) {

@@ -77,7 +77,7 @@ sh_find <- function(text, source = NULL) {
     how = c("sh_supply()", "sh_supply(activity = \"starts\")", "sh_supply(tenure = \"social rent\")",
             "sh_supply(activity = \"starts\", tenure = \"social rent\")",
             sprintf('sh_rsh("%s")', rsh$name),
-            "sh_core_tables(\"tenancies\")", "sh_core_tables(\"tenants\")"),
+            "sh_core(release = \"tenancies\")", "sh_core(release = \"tenants\")"),
     stringsAsFactors = FALSE
   )
   cat <- rbind(cat, extra[names(cat)])

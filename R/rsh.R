@@ -12,8 +12,8 @@
 #' landlord based elsewhere is counted where its homes are.
 #'
 #' @param measures Plain names such as `"ha_social_stock"` or
-#'   `"ha_rent_net"`, typed loosely. `NULL` returns all of them. See
-#'   `sh_rsh_measures()` for the list.
+#'   `"ha_rent_net"`, typed loosely. Leave it out to list the measures
+#'   there are. `"all"` returns every one.
 #' @param years Financial years to keep, given as the starting year: the
 #'   position at 31 March 2026 is `2025` (2025-26).
 #' @param level `"la"` for local authority areas (the default),
@@ -22,7 +22,10 @@
 #'   from GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
 #'
-#' @return A tibble with the standard identifying columns and one column
+#' @return With no `measures`, a tibble listing every measure: `name`,
+#'   `label`, `unit` and `note`. No file is read.
+#'
+#'   Otherwise a tibble with the standard identifying columns and one column
 #'   per measure. `sh_notes()` gives the meaning of each, with the
 #'   Regulator's own column name in brackets.
 #'
@@ -43,24 +46,37 @@
 #' @seealso [sh_stock()] and [sh_rents()] for the older live tables,
 #'   which go back to 1997 but stopped in 2022-23 for rents.
 #' @examples
-#' # Housing association rents in Hackney and Islington since 2017
-#' ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"), file = sh_example("rsh"))
-#' sh_areas(ha, la = c("Hackney", "Islington"))[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net")]
-#'
-#' # How does London compare with England?
-#' sh_rsh("ha_rent_net", level = "england", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
-#' sh_rsh("ha_rent_net", level = "region", file = sh_example("rsh"))[, c("la_name", "year_label", "ha_rent_net")]
-#'
-#' # What each measure covers
-#' sh_rsh_measures()
+#' # What can be asked for? Nothing is downloaded for the list.
+#' sh_rsh()
 #' @examplesIf interactive()
-#' # Every local authority area in England
-#' ha <- sh_rsh(c("social stock", "rent net"))
+#' # 1. The four years of rent cuts. From April 2016 social landlords had to cut
+#' # rents by 1 per cent a year for four years (Welfare Reform and Work Act
+#' # 2016). The Regulator's England average for general needs net rent falls
+#' # from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
+#' # rises to 121.72 by 31 March 2026.
+#' rent <- sh_rsh("rent net", level = "england")
+#' rent[, c("year_label", "ha_rent_net")]
+#'
+#' # 2. Housing association rents and empty homes in two boroughs
+#' ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
+#' two <- sh_areas(ha, la = c("Hackney", "Islington"))
+#' two[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+#'
+#' # 3. Regions against each other, then a chart and a map
+#' sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]
 #' sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_rent_net")
-#' sh_map(ha, measure = "ha_rent_net", year = 2025, region = "North West")
+#' sh_map(ha, measure = "ha_rent_net", year = 2025, la = "London")
+#'
+#' # What a measure covers, with the Regulator's own column name
+#' sh_notes(ha)
+#'
+#' # Every measure at once
+#' sh_rsh("all", years = 2025)
 #' @export
 sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england"),
                    file = NULL, refresh = FALSE) {
+  if (is.null(measures)) return(rsh_measures_list())
+  if (identical(tolower(measures), "all")) measures <- rsh_spec()$name
   level <- arg_match(level)
   years <- check_years(years)
   check_flag(refresh, "refresh")
@@ -74,7 +90,7 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
       cli::cli_abort(c(
         "{.val {bad}} {?is/are} not in the Regulator's local authority data.",
         "i" = if (length(near)) "Did you mean {.val {near}}?",
-        "i" = "{.fn sh_rsh_measures} lists all {nrow(spec)} measures."
+        "i" = "{.code sh_rsh()} lists all {nrow(spec)} measures."
       ), class = "socialhousingR_bad_argument")
     }
     measures <- squashed
@@ -160,11 +176,8 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
                  got$url, got$retrieved)
 }
 
-#' @rdname sh_rsh
-#' @return `sh_rsh_measures()` returns a tibble listing every measure:
-#'   `name`, `label`, `unit` and `note`.
-#' @export
-sh_rsh_measures <- function() {
+# The measures, as sh_rsh() returns them with no measures.
+rsh_measures_list <- function() {
   s <- rsh_spec()
   tibble::tibble(name = s$name, label = s$label, unit = s$unit, note = s$note)
 }

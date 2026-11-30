@@ -1,12 +1,13 @@
-#' Small real samples that come with the package
+#' Small real samples for working offline
 #'
-#' The package ships a slice of each main data set for the 14 Inner
-#' London boroughs, with every figure exactly as published. They let you
-#' try a function, and let the examples on each help page run, without
-#' downloading anything. Pass the path to a function's `file` argument.
+#' You do not need this to use the package: every function downloads the
+#' full data for England the first time it is called and keeps a copy.
 #'
-#' Leave `file` out to work with the full data for England: the package
-#' downloads it the first time and keeps a copy.
+#' The samples are for when there is no internet connection, and for the
+#' package's own tests. They are slices of the published files for
+#' London, with every figure unchanged: all 33 authorities for the Local
+#' Authority Housing Statistics, and the 14 Inner London boroughs for the
+#' larger files. Pass the path to a function's `file` argument.
 #'
 #' @param name Which sample: `"lahs"`, `"supply"`, `"sales"`, `"rsh"`,
 #'   `"core"` or `"boundaries"`. Leave empty to list them.
@@ -14,18 +15,19 @@
 #' @return The path to the sample file, or with no `name` a tibble
 #'   listing the samples, what each holds and the function that reads it.
 #' @examples
+#' # What is included
 #' sh_example()
 #'
-#' # Council homes in Inner London, from the sample
+#' # Read a sample by passing its path as `file`. No download is needed.
 #' stock <- sh_lahs("council_stock", file = sh_example("lahs"))
-#' stock[stock$year == 2023, c("la_name", "year_label", "council_stock")]
+#' head(stock[stock$year == 2023, c("la_name", "year_label", "council_stock")])
 #' @export
 sh_example <- function(name = NULL) {
   all <- tibble::tibble(
     name = c("lahs", "supply", "sales", "rsh", "core", "boundaries"),
-    file = c("lahs_inner_london.csv", "supply_inner_london.csv", "sales_inner_london.csv",
+    file = c("lahs_london.csv", "supply_inner_london.csv", "sales_inner_london.csv",
              "rsh_inner_london.xlsx", "core_tenancies_sample.ods", "boundaries_inner_london.geojson"),
-    holds = c("Local Authority Housing Statistics: 35 variables, 1978-79 onwards, Inner London",
+    holds = c("Local Authority Housing Statistics: 35 variables, 1978-79 onwards, all 33 London authorities",
               "Affordable housing supply, 2010-11 onwards, Inner London",
               "Social housing sales and demolitions, Inner London",
               "Regulator of Social Housing data, 2017 onwards: England, London and Inner London",

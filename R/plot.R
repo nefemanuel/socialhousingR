@@ -5,11 +5,12 @@
 #' way.
 #'
 #' @param data A table returned by this package.
-#' @param la Local authorities to show, by name or ONS code.
+#' @param la Places to show, by name or ONS code: local authorities, or a
+#'   county, combined authority or region, as in [sh_areas()].
 #' @param region Regions to show; every authority in them gets a line. See
 #'   [sh_regions()].
 #' @param county,combined_authority Counties or combined authorities to
-#'   show; every authority in them gets a line. See [sh_counties()].
+#'   show; every authority in them gets a line. `sh_areas()` lists them.
 #' @param measure Which measure to plot. For a long table, one or more
 #'   values of its `measure` or `code` column. For a wide table, one or
 #'   more column names. Several measures are drawn in separate panels.
@@ -28,24 +29,38 @@
 #' @return A `ggplot` object.
 #' @seealso [sh_map()] for a map of one year; [sh_compare()] for the same
 #'   comparison as a table.
-#' @export
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
-#' # Right to Buy sales in Hackney and Islington in the 2000s
-#' x <- sh_lahs(c("rtb sales", "council stock", "vacancy rate"), file = sh_example("lahs"))
-#' sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales", years = 2000:2010)
+#' @examplesIf interactive()
+#' x <- sh_lahs(c("rtb sales", "council stock", "waiting list", "vacancy rate"))
+#'
+#' # 1. Right to Buy in two boroughs: the 1980s peaks and the revival after the
+#' # higher discounts of April 2012
+#' sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales")
+#'
+#' # 2. Waiting lists either side of the Localism Act 2011
+#' sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
+#'         years = 2005:2020)
+#'
+#' # 3. A larger place gives every authority in it a line
+#' sh_plot(x, la = "London", measure = "council_stock", years = 2010:2024)
+#' sh_plot(x, la = "Kent", measure = "waiting_list")
+#'
+#' # 4. Several measures get a panel each
+#' sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
 #'
 #' # It is a ggplot, so change anything you like
 #' sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
 #'   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
 #'   ggplot2::theme(legend.position = "top")
-#'
-#' # Several measures get a panel each; a county gives every borough a line
-#' sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
-#' sh_plot(x, county = "Inner London", measure = "council_stock", years = 2010:2024)
+#' @export
 sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL) {
   rlang::check_installed("ggplot2", reason = "to draw plots.")
+  if (is.character(la) && is.data.frame(data) && all(c("la_code", "la_name") %in% names(data))) {
+    placed <- sort_places(la, region, county, combined_authority, data)
+    la <- placed$la; region <- placed$region; county <- placed$county
+    combined_authority <- placed$combined_authority
+  }
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
   x <- d$data
   n_la <- length(unique(x$la_name))
@@ -157,11 +172,11 @@ chart_where <- function(la, region, county, combined_authority, out) {
     parts <- c(parts, reg$region_name[match(resolve_region(region), reg$region_code)])
   }
   if (!is.null(county)) {
-    cty <- sh_counties()
+    cty <- list_groups("county")
     parts <- c(parts, cty$county_name[match(resolve_group(county, "county"), cty$county_code)])
   }
   if (!is.null(combined_authority)) {
-    ca <- sh_combined_authorities()
+    ca <- list_groups("combined_authority")
     parts <- c(parts, paste(ca$combined_authority_name[match(
       resolve_group(combined_authority, "combined_authority"), ca$combined_authority_code)],
       "Combined Authority"))

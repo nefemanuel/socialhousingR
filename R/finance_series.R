@@ -74,13 +74,19 @@
 #' # What money measures are there?
 #' sh_finance_measures()[, c("measure", "label")]
 #' @examplesIf interactive()
-#' # Spending on council housing repairs and on temporary accommodation,
-#' # in today's prices, for two boroughs
-#' fin <- sh_housing_finance(c("hra_repairs", "ta_net"))
-#' real <- sh_deflate(fin)
+#' # 1. The National Audit Office (2025, Local government financial
+#' # sustainability) reports 2.13 billion pounds spent on temporary
+#' # accommodation by local authorities in 2023-24. Figures here are in
+#' # thousands of pounds.
+#' ta <- sh_housing_finance("ta_gross", authorities = "all")
+#' by_year <- aggregate(value ~ year_label, ta, sum)
+#' by_year[by_year$year_label %in% c("2015-16", "2023-24"), ]   # 850,150 and 2,127,183
+#'
+#' # 2. The same in today's prices, for two boroughs
+#' real <- sh_deflate(sh_housing_finance(c("hra_repairs", "ta_net")))
 #' sh_plot(real, la = c("Hackney", "Islington"), measure = "ta_net")
 #'
-#' # On today's boundaries, for every authority (not only those with housing)
+#' # 3. On today's boundaries, for every authority (not only those with housing)
 #' sh_housing_finance("gf_housing_net", authorities = "all", geography = "latest")
 #' @export
 sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NULL,

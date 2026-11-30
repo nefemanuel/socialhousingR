@@ -13,39 +13,49 @@
 #' (`sh_find("lettings")`), which covers councils only.
 #'
 #' @param table The table wanted, as in the publisher's contents list,
-#'   for example `"1a"` or `"Table 2c"`. `sh_core_tables()` lists them.
+#'   for example `"1a"` or `"Table 2c"`. Leave it out to list the tables
+#'   in the release.
 #' @param release `"tenancies"` (lettings, properties and rents) or
 #'   `"tenants"` (who the homes were let to).
 #' @param file Path to a copy of the workbook. If `NULL` it is downloaded
 #'   from GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
 #'
-#' @return A tibble holding the table as published, one row per line of
+#' @return With no `table`, a tibble with one row per table in the
+#'   release: `table` and `title`.
+#'
+#'   Otherwise a tibble holding the table as published, one row per line of
 #'   the table. Columns that are numbers are returned as numbers, with
 #'   the publisher's markers such as `[nc]` (not collected) as `NA`.
 #'   When the first column is a financial year, `year` (the starting
 #'   year) is added. The table's title and the publisher's notes are
 #'   attached: `sh_notes()` gives them column by column and
 #'   `attr(x, "title")` is the table's title.
-#' @examples
-#' # How many new social lettings are there each year, and who makes them?
-#' sh_core_tables(file = sh_example("core"))
-#' lets <- sh_core("1a", file = sh_example("core"))
-#' lets[1:5, c("year_label", "total", "sr_general_needs_la", "sr_general_needs_prp")]
-#'
-#' # What share of the stock is let afresh each year?
-#' turnover <- sh_core("1c", file = sh_example("core"))
-#' turnover[1:5, c(2, 5, 8)]
-#' attr(turnover, "title")
 #' @examplesIf interactive()
-#' # All 80 tables, from the latest release
-#' sh_core_tables()
-#' sh_core_tables("tenants")
+#' # Which tables are there?
+#' sh_core()                       # the tenancy tables
+#' sh_core(release = "tenants")    # the tenant tables
+#'
+#' # 1. How many new social lettings are there each year? An MHCLG research
+#' # report on allocations counted 314,000 lettings during 2018/19.
+#' lets <- sh_core("1a")
+#' lets[lets$year %in% c(2018, 2024), c("year_label", "total")]   # 313,964 and 262,942
+#'
+#' # 2. And how far have they fallen since the series began?
+#' lets[c(1, nrow(lets)), c("year_label", "total")]
+#'
+#' # 3. What share of the stock is let afresh each year?
+#' turnover <- sh_core("1c")
+#' attr(turnover, "title")
+#' turnover
+#'
+#' # Who the homes were let to
 #' sh_core("3a", "tenants")
 #' @export
-sh_core <- function(table, release = c("tenancies", "tenants"), file = NULL, refresh = FALSE) {
+sh_core <- function(table = NULL, release = c("tenancies", "tenants"), file = NULL, refresh = FALSE) {
   release <- arg_match(release)
   check_flag(refresh, "refresh")
+  if (is.null(table)) return(core_tables_list(release, file, refresh))
   if (!is.character(table) && !is.numeric(table) || length(table) != 1L || is.na(table)) {
     cli::cli_abort("{.arg table} must be one table name, for example {.val 1a}.",
                    class = "socialhousingR_bad_argument")
@@ -58,7 +68,7 @@ sh_core <- function(table, release = c("tenancies", "tenants"), file = NULL, ref
   if (length(hit) != 1L) {
     cli::cli_abort(c(
       "There is no table {.val {table}} in the CORE {release} summary tables.",
-      "i" = "{.code sh_core_tables(\"{release}\")} lists the {sum(grepl('^table', tolower(sheets)))} tables."
+      "i" = "{.code sh_core(release = \"{release}\")} lists the {sum(grepl('^table', tolower(sheets)))} tables."
     ), class = "socialhousingR_bad_argument")
   }
   rows <- read_guard(ods_sheet_rows(got$path, paste0("\"", hit, "\"")), got$path, "the CORE summary tables")
@@ -113,12 +123,8 @@ sh_core <- function(table, release = c("tenancies", "tenants"), file = NULL, ref
                  got$url, got$retrieved)
 }
 
-#' @rdname sh_core
-#' @return `sh_core_tables()` returns a tibble with one row per table in
-#'   the workbook: `table` and `title`.
-#' @export
-sh_core_tables <- function(release = c("tenancies", "tenants"), file = NULL, refresh = FALSE) {
-  release <- arg_match(release)
+# The tables in a release, as sh_core() returns them with no table.
+core_tables_list <- function(release, file, refresh) {
   got <- core_file(release, file, refresh)
   sheets <- core_sheets(got$path)
   rows <- ods_sheet_rows(got$path, "\"Contents\"")

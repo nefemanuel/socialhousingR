@@ -86,30 +86,55 @@
 #' @return A tibble. Identifying columns are `nation`, `la_code`,
 #'   `la_name`, `year`, `year_label`, `period_start`, `period_end`,
 #'   `frequency` and `status`.
-#' @examples
-#' # How have council stock and the waiting list moved in Hackney and Islington?
-#' # (This runs on the sample for Inner London that comes with the package.)
-#' x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
-#' recent <- sh_areas(x, la = c("Hackney", "Islington"))
-#' recent[recent$year >= 2020, c("la_name", "year_label", "council_stock", "waiting_list")]
+#' @examplesIf interactive()
+#' # The first call downloads the file (about 30 MB) and keeps a copy.
+#' x <- sh_lahs(c("waiting list", "council stock", "rtb sales"))
+#'
+#' # 1. Waiting lists after the Localism Act 2011, which let councils decide who
+#' # may join their list. England's lists were 1.85 million on 1 April 2012 and
+#' # 1.18 million on 1 April 2016 (MHCLG). Lists are counted on 1 April, the end
+#' # of the financial year, so 1 April 2012 is the row for 2011-12.
+#' england <- aggregate(waiting_list ~ year_label, x, sum)
+#' england[england$year_label %in% c("2011-12", "2015-16"), ]   # 1,851,884 and 1,184,750
+#'
+#' # The Guardian reported London's lists falling from 380,301 in 2012 to
+#' # 255,729 in 2014
+#' london <- sh_areas(x, la = "London")
+#' aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
+#'
+#' # Which London boroughs cut their lists most between those two dates?
+#' was <- london[london$year == 2011, c("la_name", "waiting_list")]
+#' now <- london[london$year == 2013, c("la_name", "waiting_list")]
+#' change <- merge(was, now, by = "la_name", suffixes = c("_2012", "_2014"))
+#' change$percent <- round(100 * (change$waiting_list_2014 / change$waiting_list_2012 - 1))
+#' head(change[order(change$percent), ])        # Hammersmith and Fulham: down 95%
+#'
+#' # 2. Council stock. Cole and others (2015) put it at 1.7 million in 2014.
+#' sum(x$council_stock[x$year == 2013], na.rm = TRUE)           # 1,668,772
+#'
+#' # 3. How much of each authority's council housing was sold under Right to Buy?
+#' # Research on the policy's effects compares places by the share of their
+#' # stock that was sold (for example Disney, Gathergood, Machin and Sandi on
+#' # crime). Sales from 1980-81 to 1991-92 as a percentage of the stock in
+#' # 1980-81, on today's boundaries so it can be joined to later outcomes:
+#' b <- sh_lahs(c("council stock", "rtb sales"), years = 1980:1991, geography = "latest")
+#' base <- b[b$year == 1980, c("la_code", "la_name", "council_stock")]
+#' sold <- aggregate(rtb_sales ~ la_code, b, sum)
+#' exposure <- merge(base, sold)
+#' exposure <- exposure[exposure$council_stock > 1000, ]
+#' exposure$percent_sold <- round(100 * exposure$rtb_sales / exposure$council_stock, 1)
+#' summary(exposure$percent_sold)               # median about 26%
+#' head(exposure[order(-exposure$percent_sold), ])
+#'
+#' # 4. A rate the package works out: the share of council homes standing empty
+#' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023)
+#' head(empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")])
 #'
 #' # What do the columns mean, and which LAHS questions are they?
 #' sh_notes(x)
 #'
-#' # How much of each borough's stock stands empty? A rate the package works out.
-#' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023, file = sh_example("lahs"))
-#' empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")]
-#'
-#' # One measure with the publisher's missing-value markers kept
-#' long <- sh_lahs("rtb_sales", years = 2020:2024, format = "long", file = sh_example("lahs"))
-#' head(long[, c("la_name", "year_label", "measure", "code", "value", "flag")])
-#' @examplesIf interactive()
-#' # The same for every authority in England. The first call downloads the file.
-#' stock <- sh_lahs(c("council stock", "waiting list"))
-#' sh_plot(stock, la = c("Hackney", "Islington"))
-#'
-#' # Everything in section E (empty homes) on today's boundaries
-#' sh_lahs(section = "e", years = 2010:2024, geography = "latest")
+#' # Everything in section E (empty homes), with the publisher's markers kept
+#' sh_lahs(section = "e", years = 2020:2024, format = "long")
 #' @export
 sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
                     geography = "as_published",

@@ -263,14 +263,13 @@ set_notes <- function(x, notes) {
 #'   `meaning` (the publisher's description) and `note`, which joins the
 #'   two as `"description (code)"`.
 #' @seealso [sh_find()] to look for a measure before asking for it.
-#' @export
-#' @examples
+#' @examplesIf interactive()
 #' # What are these columns, and where do they come from?
-#' stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"),
-#'                  file = sh_example("lahs"))
+#' stock <- sh_lahs(c("council stock", "waiting list", "vacancy rate"))
 #' notes <- sh_notes(stock)
 #' notes[, c("name", "code")]
 #' notes$note
+#' @export
 sh_notes <- function(data) {
   notes <- attr(data, "sh_notes")
   if (is.null(notes)) {

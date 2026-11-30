@@ -19,12 +19,13 @@
 #' @return A tibble with `year`, `year_label` and one column per
 #'   authority; with two authorities, also `difference` (first minus
 #'   second) and `ratio` (first divided by second).
-#' @examples
-#' # Put two boroughs side by side on one measure
-#' x <- sh_lahs(c("council stock", "waiting list"), file = sh_example("lahs"))
-#' sh_compare(x, c("Islington", "Hackney"), "waiting_list", years = 2019:2024)
 #' @examplesIf interactive()
-#' # The same with spending on council housing repairs, from the full data
+#' # Two boroughs that went different ways after the Localism Act 2011:
+#' # Hammersmith and Fulham cut its waiting list by 95 per cent, Islington's grew
+#' x <- sh_lahs(c("council stock", "waiting list"))
+#' sh_compare(x, c("Hammersmith and Fulham", "Islington"), "waiting_list", years = 2010:2015)
+#'
+#' # Spending on council housing repairs, side by side
 #' fin <- sh_housing_finance("hra_repairs")
 #' sh_compare(fin, c("Islington", "Hackney"))
 #' @export

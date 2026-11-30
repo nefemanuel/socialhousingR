@@ -29,19 +29,6 @@
 #' @return A tibble with the standard identifying columns, then
 #'   `landlord`, `disposal_type`, `disposal_group`, `disposal_scheme`,
 #'   `disposal_detail` and `value` (number of dwellings).
-#' @examples
-#' # Right to Buy sales of council homes in Inner London, by decade
-#' s <- sh_sales(landlord = "local_authority", type = "sale", file = sh_example("sales"))
-#' rtb <- s[s$disposal_scheme %in% "Right to Buy", ]
-#' aggregate(value ~ decade, transform(rtb, decade = 10 * (year %/% 10)), sum)
-#'
-#' # Demolitions in each borough since 2015-16
-#' d <- sh_sales(type = "demolition", years = 2015:2024, file = sh_example("sales"))
-#' aggregate(value ~ la_name, d, sum)
-#' @examplesIf interactive()
-#' # Every authority in England since 1980-81
-#' sales <- sh_sales()
-#' table(sales$disposal_scheme)
 #' @details
 #' About one sale in ten in the published file is not assigned to a local
 #' authority, mostly before 2000. Those rows are kept so that national
@@ -49,6 +36,37 @@
 #' `"Unknown local authority"`.
 #'
 #' @seealso [sh_live_table()] for quarterly Right to Buy sales.
+#' @examplesIf interactive()
+#' # Council sales in every authority in England since 1980-81
+#' sales <- sh_sales(landlord = "local_authority", type = "sale")
+#' rtb <- sales[sales$disposal_scheme == "Right to Buy", ]
+#' by_year <- aggregate(value ~ year_label, rtb, sum)
+#'
+#' # 1. Tunstall (2020, The Fall and Rise of Social Housing) has sales peaking at
+#' # 167,000 in 1982/83, and 1.9 million council homes bought in England
+#' # between 1980/81 and 2017/18
+#' by_year[which.max(by_year$value), ]              # 1982-83: 167,123
+#' sum(sales$value[sales$year %in% 1980:2017])      # 1,882,682, all council sales
+#' sum(rtb$value[rtb$year %in% 1980:2017])          # 1,843,801, Right to Buy alone
+#'
+#' # 2. Cole and others (2015): 1.8 million bought under Right to Buy in England
+#' # between 1980/81 and 2013/14
+#' sum(rtb$value[rtb$year %in% 1980:2013])          # 1,793,166
+#'
+#' # 3. MHCLG: over 130,000 sold in each of 1988-89 and 1989-90
+#' by_year[by_year$year_label %in% c("1988-89", "1989-90"), ]   # 135,701 and 133,804
+#'
+#' # 4. MHCLG: 19,941 social housing sales in 2024-25, 7,950 by councils and
+#' # 11,991 by housing associations
+#' aggregate(value ~ landlord, sh_sales(type = "sale", years = 2024), sum)   # 7,990 and 11,991
+#'
+#' # 5. The same for one place: Right to Buy in London by decade
+#' lon <- sh_areas(rtb, la = "London")
+#' aggregate(value ~ decade, transform(lon, decade = 10 * (year %/% 10)), sum)
+#'
+#' # Demolitions, and the kinds of sale there are
+#' aggregate(value ~ year_label, sh_sales(type = "demolition", years = 2015:2024), sum)
+#' table(sh_sales()$disposal_scheme)
 #' @export
 sh_sales <- function(landlord = c("local_authority", "housing_association"),
                      type = c("sale", "demolition"), years = NULL,
