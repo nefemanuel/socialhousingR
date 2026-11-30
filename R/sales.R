@@ -61,7 +61,7 @@
 #' aggregate(value ~ landlord, sh_sales(type = "sale", years = 2024), sum)   # 7,990 and 11,991
 #'
 #' # 5. The same for one place: Right to Buy in London by decade
-#' lon <- sh_areas(rtb, la = "London")
+#' lon <- sh_areas(rtb, region = "London")
 #' aggregate(value ~ decade, transform(lon, decade = 10 * (year %/% 10)), sum)
 #'
 #' # Demolitions, and the kinds of sale there are

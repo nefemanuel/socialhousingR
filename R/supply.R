@@ -74,7 +74,7 @@
 #' # Completions against starts, and a map of London
 #' both <- sh_supply(activity = c("completions", "starts"), years = 2024)
 #' aggregate(value ~ activity + tenure, both, sum)
-#' sh_map(social, year = 2024, la = "London")
+#' sh_map(social, year = 2024, region = "London")
 #' @export
 sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
                       by = "tenure", years = NULL,

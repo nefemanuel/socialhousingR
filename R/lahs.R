@@ -99,7 +99,7 @@
 #'
 #' # The Guardian reported London's lists falling from 380,301 in 2012 to
 #' # 255,729 in 2014
-#' london <- sh_areas(x, la = "London")
+#' london <- sh_areas(x, region = "London")
 #' aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
 #'
 #' # Which London boroughs cut their lists most between those two dates?

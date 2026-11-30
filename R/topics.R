@@ -97,7 +97,7 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #' #> 1,851,884; 1,184,750; 1,160,260
 #'
 #' # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
-#' london <- sh_areas(lists, la = "London")
+#' london <- sh_areas(lists, region = "London")
 #' aggregate(value ~ period_end, london[london$year %in% c(2011, 2013), ], sum)
 #'
 #' # 3. Two boroughs that went different ways

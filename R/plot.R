@@ -5,8 +5,7 @@
 #' way.
 #'
 #' @param data A table returned by this package.
-#' @param la Places to show, by name or ONS code: local authorities, or a
-#'   county, combined authority or region, as in [sh_areas()].
+#' @param la Local authorities to show, by name or ONS code.
 #' @param region Regions to show; every authority in them gets a line. See
 #'   [sh_regions()].
 #' @param county,combined_authority Counties or combined authorities to
@@ -40,9 +39,9 @@
 #' sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
 #'         years = 2005:2020)
 #'
-#' # 3. A larger place gives every authority in it a line
-#' sh_plot(x, la = "London", measure = "council_stock", years = 2010:2024)
-#' sh_plot(x, la = "Kent", measure = "waiting_list")
+#' # 3. A region or county gives every authority in it a line
+#' sh_plot(x, region = "London", measure = "council_stock", years = 2010:2024)
+#' sh_plot(x, county = "Kent", measure = "waiting_list")
 #'
 #' # 4. Several measures get a panel each
 #' sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
@@ -56,11 +55,6 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL) {
   rlang::check_installed("ggplot2", reason = "to draw plots.")
-  if (is.character(la) && is.data.frame(data) && all(c("la_code", "la_name") %in% names(data))) {
-    placed <- sort_places(la, region, county, combined_authority, data)
-    la <- placed$la; region <- placed$region; county <- placed$county
-    combined_authority <- placed$combined_authority
-  }
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
   x <- d$data
   n_la <- length(unique(x$la_name))
