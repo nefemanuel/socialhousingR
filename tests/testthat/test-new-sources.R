@@ -127,7 +127,7 @@ test_that("the bundled samples are real, readable and listed", {
 })
 
 test_that("a function with nothing asked for lists what it can read", {
-  expect_equal(nrow(sh_live_table()), 7L)
+  expect_equal(nrow(sh_live_table()), 8L)
   expect_true(all(c("table", "title", "lahs") %in% names(sh_live_table())))
   expect_equal(names(sh_rsh()), c("name", "label", "unit", "note"))
   expect_equal(sh_core(file = sh_example("core"))$table, c("1a", "1c", "2c"))

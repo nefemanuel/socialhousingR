@@ -69,7 +69,7 @@ test_that("doubtful figures are listed and never changed", {
   k <- sh_checks(x)
   expect_true(all(c("la_name", "year_label", "measure", "value", "problem") %in% names(k)))
   expect_true(any(k$la_name == "Bromley" & k$year == 2020 & k$problem == "outside 0 to 100 per cent"))
-  expect_true(any(k$la_name == "Tower Hamlets" & k$year == 1985 & grepl("doubled", k$problem)))
+  expect_true(any(k$la_name == "Tower Hamlets" & k$year == 1985 & grepl("jumped", k$problem)))
   expect_equal(nrow(sh_checks(x[x$la_name == "Hackney" & x$year == 2024, ])), 0L)
   expect_equal(round(x$vacancy_rate[x$la_name == "Bromley" & x$year == 2020]), 5867)
 })
@@ -79,6 +79,8 @@ test_that("housing association stock is read by landlord and area", {
   f <- test_path("fixtures", "sample_rsh_geo.xlsx")
   x <- sh_rsh("all", level = "landlord", file = f)
   expect_equal(nrow(x), 40L)
+  expect_false("ha_rent_net" %in% names(x))   # rents come from a second file
+  expect_error(sh_rsh("rent net", level = "landlord", file = f), "second file")
   expect_true(all(c("landlord_name", "landlord_code", "landlord_size", "ha_social_stock",
                     "ha_nondecent_homes") %in% names(x)))
   expect_equal(unique(x$la_name), "Hackney")
@@ -86,10 +88,38 @@ test_that("housing association stock is read by landlord and area", {
   expect_true(all(x$landlord_size %in% c("large", "small")))
   one <- sh_rsh("social stock", level = "landlord", file = f)
   expect_equal(one$ha_social_stock, x$ha_social_stock)
-  expect_error(sh_rsh("rent net", level = "landlord", file = f), "not published by landlord")
+  expect_error(sh_rsh("vacancy rate", level = "landlord", file = f), "not published by landlord")
   expect_error(sh_rsh("social stock", level = "landlord", years = 2019, file = f), class = "socialhousingR_no_data")
   expect_error(sh_rsh("social stock", level = "landlord", file = test_path("fixtures", "sample_rsh_trend.xlsx")),
                class = "socialhousingR_wrong_file")
   t <- suppressMessages(sh_totals(one, by = "region"))
   expect_equal(t$authorities, 1L)
+})
+
+test_that("the national stock series is read by date and tenure", {
+  x <- sh_live_table(104, file = test_path("fixtures", "sample_live_table_104.ods"))
+  expect_equal(unique(x$la_name), "England")
+  expect_setequal(unique(x$measure), c("owner_occupied", "private_rented", "housing_association",
+                                       "local_authority", "other_public_sector", "all_dwellings"))
+  la <- x[x$measure == "local_authority", ]
+  expect_equal(la$value[la$period_end == as.Date("1980-12-31")], 5119000)
+  expect_equal(la$year[la$period_end == as.Date("1980-12-31")], 1980L)
+  expect_equal(la$value[la$period_end == as.Date("2014-03-31")], 1668772)
+  expect_equal(la$year[la$period_end == as.Date("2014-03-31")], 2013L)
+  other <- x[x$measure == "other_public_sector", ]
+  expect_equal(min(other$period_end), as.Date("1991-03-31"))
+  expect_error(sh_live_table(104, file = test_path("fixtures", "sample_core_tenancies.ods")))
+})
+
+test_that("the thresholds of the checks can be set", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs(c("council stock", "vacancy rate")))
+  base <- sh_checks(x)
+  expect_gt(nrow(sh_checks(x, high_rate = 10)), nrow(base))
+  expect_gt(nrow(sh_checks(x, stock_jump = 1.2)), nrow(base))
+  expect_lt(nrow(sh_checks(x, high_rate = Inf, count_gap = Inf, stock_jump = Inf)), nrow(base))
+  only <- sh_checks(x, high_rate = Inf, count_gap = Inf, stock_jump = Inf)
+  expect_true(all(only$problem == "outside 0 to 100 per cent"))
+  expect_error(sh_checks(x, stock_jump = 0.5), class = "socialhousingR_bad_argument")
+  expect_error(sh_checks(x, high_rate = "high"), class = "socialhousingR_bad_argument")
 })
