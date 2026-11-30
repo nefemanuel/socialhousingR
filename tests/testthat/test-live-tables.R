@@ -53,7 +53,7 @@ test_that("a rent table is read by financial year and cannot be added up", {
 
 test_that("unknown tables are refused and the list is complete", {
   expect_error(sh_live_table(999), class = "socialhousingR_unknown_table")
-  l <- sh_live_tables()
+  l <- sh_live_table()
   expect_true(all(c("115", "116", "600", "702", "704", "691", "692") %in% l$table))
   expect_true(all(l$landlord %in% c("local_authority", "housing_association", "area")))
 })

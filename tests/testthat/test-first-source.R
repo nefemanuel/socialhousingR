@@ -28,7 +28,7 @@ test_that("see_also says when another source is the better choice", {
 })
 
 test_that("every live table says how it stands next to the housing statistics", {
-  reg <- sh_live_tables()
+  reg <- sh_live_table()
   expect_true(all(!is.na(reg$lahs) & nzchar(reg$lahs)))
   expect_match(reg$lahs[reg$table == "116"], "1978-79")
   expect_match(reg$lahs[reg$table == "702"], "source for rents")

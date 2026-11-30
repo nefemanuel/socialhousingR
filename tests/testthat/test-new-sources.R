@@ -37,7 +37,7 @@ test_that("supply keeps homes with no authority and merges into current ones", {
 test_that("the Regulator's housing association data is read by area and year", {
   skip_if_not_installed("readxl")
   f <- fxn("sample_rsh_trend.xlsx")
-  x <- sh_rsh(file = f)
+  x <- sh_rsh("all", file = f)
   expect_setequal(unique(x$la_name), c("Adur", "Hackney", "Islington"))
   expect_equal(sort(unique(x$year)), c(2016L, 2017L))   # 31 March 2017 and 2018
   hk <- x[x$la_name == "Hackney" & x$year == 2016, ]
@@ -58,14 +58,14 @@ test_that("the Regulator's measures are explained and mistakes are caught", {
   expect_match(n$note[n$name == "ha_rent_net"], "(Avg_GN_net_rent|Average_GN_NET)")
   expect_match(n$note[n$name == "ha_nondecent_share"], "Calculated by socialhousingR")
   expect_error(sh_rsh("rents", file = f), class = "socialhousingR_bad_argument")
-  expect_error(sh_rsh(file = fxn("sample_cor1_2007-08.xlsx")), class = "socialhousingR_wrong_file")
-  expect_equal(nrow(sh_rsh_measures()), 33L)
-  expect_true(all(nchar(sh_rsh_measures()$name) <= 40))
+  expect_error(sh_rsh("all", file = fxn("sample_cor1_2007-08.xlsx")), class = "socialhousingR_wrong_file")
+  expect_equal(nrow(sh_rsh()), 33L)
+  expect_true(all(nchar(sh_rsh()$name) <= 40))
 })
 
 test_that("CORE summary tables are listed and read as published", {
   f <- fxn("sample_core_tenancies.ods")
-  tabs <- sh_core_tables(file = f)
+  tabs <- sh_core(file = f)
   expect_equal(tabs$table, c("1a", "2c"))
   x <- sh_core("1a", file = f)
   expect_equal(names(x), c("year", "year_label", "total", "sr_general_needs_la", "sr_general_needs_prp"))
@@ -103,7 +103,7 @@ test_that("the new sources can be found by searching", {
   expect_equal(ha$source[1], "rsh")
   expect_true("ha_rent_net" %in% ha$name)
   expect_equal(chart_title("ha_social_stock"), "Housing association social stock")
-  expect_true("sh_core_tables(\"tenancies\")" %in% suppressMessages(sh_find("lettings"))$how)
+  expect_true("sh_core(release = \"tenancies\")" %in% suppressMessages(sh_find("lettings"))$how)
   expect_true(all(c("supply", "rsh", "core_tenancies") %in% sh_sources()$id))
 })
 
@@ -113,11 +113,28 @@ test_that("the bundled samples are real, readable and listed", {
   expect_true(all(file.exists(vapply(s$name, sh_example, character(1)))))
   expect_error(sh_example("nothing"), class = "socialhousingR_bad_argument")
   x <- suppressMessages(sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs")))
-  expect_equal(length(unique(x$la_code)), 14L)
+  expect_equal(length(unique(x$la_code)), 33L)   # every London authority
+  # London waiting lists as reported: 380,301 on 1 April 2012, 255,729 on 1 April 2014
+  w <- suppressMessages(sh_lahs("waiting list", years = c(2011, 2013), file = sh_example("lahs")))
+  expect_equal(as.vector(tapply(w$waiting_list, w$year, sum)), c(380301, 255729))
   expect_equal(x$council_stock[x$la_name == "Hackney" & x$year == 2024], 21552)   # as published
-  expect_equal(nrow(sh_core_tables(file = sh_example("core"))), 3L)
+  expect_equal(nrow(sh_core(file = sh_example("core"))), 3L)
   expect_gt(nrow(sh_supply(file = sh_example("supply"))), 100)
   expect_gt(nrow(sh_sales(file = sh_example("sales"))), 100)
   skip_if_not_installed("readxl")
   expect_equal(sh_rsh("ha_social_stock", level = "england", years = 2025, file = sh_example("rsh"))$ha_social_stock, 3004583)
+})
+
+test_that("a function with nothing asked for lists what it can read", {
+  expect_equal(nrow(sh_live_table()), 7L)
+  expect_true(all(c("table", "title", "lahs") %in% names(sh_live_table())))
+  expect_equal(names(sh_rsh()), c("name", "label", "unit", "note"))
+  expect_equal(sh_core(file = sh_example("core"))$table, c("1a", "1c", "2c"))
+  expect_false(any(c("sh_live_tables", "sh_rsh_measures", "sh_core_tables") %in%
+                     getNamespaceExports("socialhousingR")))
+  skip_if_not_installed("readxl")
+  r <- sh_rsh("rent net", level = "england", file = sh_example("rsh"))
+  expect_equal(r$ha_rent_net[r$year %in% c(2016, 2019, 2025)], c(96.61, 94.25, 121.72))
+  lets <- sh_core("1a", file = sh_example("core"))
+  expect_equal(lets$total[lets$year == 2018], 313964)
 })
