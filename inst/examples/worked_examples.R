@@ -126,13 +126,20 @@ sum(rtb$value[rtb$year %in% 1980:2013])
 stock <- sh_lahs("council stock")
 aggregate(council_stock ~ year_label, stock[stock$year %in% c(1979, 2013), ], sum)
 #> 1979-80 (1 April 1980): 4,763,597.  2013-14 (1 April 2014): 1,668,772.
-# The 2014 figure matches. The 1980 one does not: the returns in the open file
-# add up to 4.8 million against the national estimate of 5.1 million. Every
-# authority has a figure, so nothing is missing: the file holds each district's
-# own homes, and homes then owned by other public landlords appear when they
-# were transferred. sh_checks() shows the years that happened:
+# The 2014 figure matches. The 1980 one does not: the authorities add up to 4.8
+# million. The 5.1 million is the national series, live table 104:
+national <- sh_live_table(104)
+council <- national[national$measure == "local_authority", ]
+council[format(council$period_end, "%Y") %in% c("1980", "1990", "1991", "2014"), c("period_end", "value")]
+#> 5,119,000 at 31 December 1980; 3,899,000 at 31 March 1991; 1,668,772 in 2014.
+# The sum of authorities is 6.3% below the national series in 1980 and 1.2%
+# below in 1990, and matches it from 31 March 1991. That is the first year the
+# national table shows "other public sector dwellings" as its own column
+# (166,691 homes): before then they are counted with local authority homes.
+national[national$measure == "other_public_sector", c("period_end", "value")][1:3, ]
+# sh_checks() shows the years in which an authority's own stock jumped:
 breaks <- sh_checks(stock)
-breaks[grepl("doubled", breaks$problem), c("la_name", "year_label", "value")]
+breaks[grepl("jumped", breaks$problem), c("la_name", "year_label", "value")]
 #> Solihull 1980-81; Redditch and West Lancashire 1984-85; Tower Hamlets
 #> 1985-86; City of London 1986-87; Milton Keynes 1991-92; Basildon 1993-94.
 
@@ -149,7 +156,7 @@ sold <- aggregate(rtb_sales ~ la_code, x[x$year %in% 1980:1991, ], sum)
 exposure <- merge(base, sold)
 exposure <- exposure[exposure$council_stock > 1000, ]
 # Leave out authorities whose stock later jumped: their 1980 base is too small
-jumped <- unique(breaks$la_name[grepl("doubled", breaks$problem)])
+jumped <- unique(breaks$la_name[grepl("jumped", breaks$problem)])
 exposure <- exposure[!exposure$la_name %in% jumped, ]
 exposure$percent_sold <- round(100 * exposure$rtb_sales / exposure$council_stock, 1)
 summary(exposure$percent_sold)
@@ -162,7 +169,7 @@ head(exposure[order(-exposure$percent_sold), ], 10)
 # (2014) "The Localism Act 2011: The Hollow Housing Law Revolution", Modern Law
 # Review 77(6), 964-982). England's lists were 1.85 million on 1 April 2012 and 1.18
 # million on 1 April 2016 (MHCLG); London's fell from 380,301 in 2012 to
-# 255,729 in 2014 (The Guardian); an MHCLG research report on allocations
+# 255,729 in 2014 (Dawn Foster in The Guardian); an MHCLG research report on allocations
 # gives 1.16 million at 31 March 2019 and 314,000 lettings in 2018/19.
 lists <- sh_lahs("waiting list")
 england <- aggregate(waiting_list ~ year_label, lists, sum)
