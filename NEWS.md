@@ -87,3 +87,7 @@
 * Tables print a `Source` line, such as `LAHS (a1a, cc1a)` or
   `Live Table 600`. `sh_compare()`, `sh_plot()` and `sh_map()` say the
   same in the console, and plots carry it in their caption.
+* Plain names are shorter. None is longer than 40 characters (the longest
+  was 91) and related measures share a pattern, such as
+  `vacant_under_6wk_temp_unavailable` and `social_rent_starts_council_no_dev`.
+  The full wording is unchanged in `sh_notes()`, and codes work as before.

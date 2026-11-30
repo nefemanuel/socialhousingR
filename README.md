@@ -156,6 +156,43 @@ Plots carry the same line in their caption, with the meaning and code of
 each measure. To have the publisher's codes as column names instead, use
 `names = "code"`.
 
+Names are short: none is longer than 40 characters, and the full wording
+is always in `sh_notes()`. Related measures share a pattern, so one name
+tells you how to find its neighbours.
+
+| Name | Code | What the publisher calls it |
+|---|---|---|
+| `rtb_1bed_sales` | `b2aaa` | Right to Buy 1 bedroom dwellings sold |
+| `waiting_list_reasonable_preference` | `cc5a` | Households on housing register (or waiting list) with reasonable preference |
+| `vacant_2bed_available` | `e3ba` | Vacant dwellings owned by local authority, 2 bedrooms, available for letting |
+| `vacant_under_6wk_temp_unavailable` | `e2ad` | Vacant dwellings owned by local authority, vacant for 0-6 weeks, temporarily unavailable for letting |
+| `homes_made_decent` | `f13a` | Dwellings made decent during year |
+| `newbuild_other_social_rent_dev` | `i5ab` | New build Affordable Housing, owned by non-registered providers - Social Rent - With developer contributions |
+| `social_rent_starts_council_no_dev` | `j1aa` | Social Rent starts, owned by the local authority, not reported to Homes England or the Greater London Authority, funded without Developer Contributions |
+| `hra_gain_new_build_total` | `k1af` | Gains to rental local authority Housing Revenue Account stock - New Build - Total |
+
+The short words used throughout:
+
+| In a name | Means |
+|---|---|
+| `council`, `ha`, `other` | owned by the local authority, by private registered providers (housing associations), by non-registered providers |
+| `dev`, `no_dev`, `dev_rtb` | funded with developer contributions, without them, with them and Right to Buy receipts |
+| `newbuild`, `non_new` | new build affordable housing, and affordable housing provided in other ways |
+| `hra_gain`, `hra_loss` | gains and losses to rented council stock in the Housing Revenue Account |
+| `owned_gain`, `owned_loss` | gains and losses to other stock the authority owns |
+| `rtb` | Right to Buy |
+| `ta`, `bnb` | temporary accommodation, bed and breakfast |
+| `hb` | housing benefit |
+| `staff`, `running`, `spend`, `fees`, `income`, `net` | the columns of the revenue return: employees, running expenses, total expenditure, sales fees and charges, total income, net current expenditure |
+| `1bed`, `2bed`, `6wk`, `6mo` | bedrooms, weeks, months |
+
+A name can be found from any of its words:
+
+```r
+sh_find("vacant")
+sh_find("social rent starts")
+```
+
 ## Examples
 
 ```r
@@ -166,6 +203,12 @@ sh_find("waiting list")
 
 # Council homes and waiting lists for every authority and year
 sh_lahs(c("council_stock", "waiting_list"))
+
+# Empty council homes by how long they have been empty
+sh_lahs(c("vacant_under_6wk", "vacant_6wk_6mo", "vacant_over_6mo"))
+
+# Everything in one section of the return, with plain names
+sh_lahs(section = "e")
 
 # Housing Revenue Account repairs spending in 2024-25 prices
 repairs <- sh_housing_finance("hra_repairs")
@@ -244,4 +287,7 @@ Economic and Social Research Council, grant ES/P000649/1.
 
 ## Licence
 
-MIT.
+The code is MIT licensed. The data are published by the Ministry of
+Housing, Communities and Local Government and the Office for National
+Statistics under the Open Government Licence v3.0, and work that uses
+them should say so. `sh_cite()` gives the wording for each table.
