@@ -2,6 +2,7 @@
 
 S3method(print,sh_definition)
 S3method(tbl_sum,sh_tbl)
+export(sh_aggregates)
 export(sh_areas)
 export(sh_boundaries)
 export(sh_cache_clear)

@@ -33,7 +33,8 @@ Helpers: `sh_find()` searches every source for a measure, `sh_deflate()`
 puts money in real terms with the HM Treasury GDP deflator,
 `sh_per_person()` divides by a population you supply, `sh_compare()` lays
 out one measure for chosen authorities, `sh_define()` gives the statutory
-basis of common terms, and `sh_cite()` gives the citation for a table.
+basis of common terms, `sh_aggregates()` lists the totals and rates the
+package works out, and `sh_cite()` gives the citation for a table.
 
 ## Getting started
 
@@ -193,6 +194,59 @@ sh_find("vacant")
 sh_find("social rent starts")
 ```
 
+## Totals and rates worked out for you
+
+Some useful figures are not in the published files as they stand: a
+series the return broke when it split a question in two, a count added
+across kinds of owner, or a rate. The package calculates 30 of these.
+Ask for them by name like any other measure.
+
+```r
+empty <- sh_lahs(c("vacant_council_total", "vacant_unavailable_all", "vacancy_rate"))
+#> i "vacant_unavailable_all" and "vacancy_rate" are calculated by this package
+#>   from published figures.
+empty
+#> # Source:   LAHS (e2dc; calculated from e2db, e2dd, e2de, e2dc, a2ia)
+```
+
+Nothing is hidden about how. `sh_notes()` gives the formula and the
+reason for it, and `sh_aggregates()` lists them all:
+
+```r
+sh_notes(empty)$note[2]
+#> Vacant council homes unavailable for letting. Calculated by
+#> socialhousingR: 1985-86 to 2021-22: e2db; 2022-23 onwards: e2dd + e2de.
+#> In 2022-23 the return split 'unavailable for letting' into temporarily
+#> and permanently unavailable; from then the two are added so the series
+#> carries on.
+
+sh_aggregates()            # every one, with its formula and method
+sh_aggregates("vacant")    # look for one
+```
+
+| Topic | Aggregates |
+|---|---|
+| Empty homes | `vacant_unavailable_all` and the same by time empty (`vacant_under_6wk_unavailable_all`, `vacant_6wk_6mo_unavailable_all`, `vacant_over_6mo_unavailable_all`), `vacancy_rate`, `vacant_over_6mo_rate` |
+| Waiting lists | `waiting_list_1_2bed_all`, `waiting_list_3bed_plus`, `waiting_list_preference_share` |
+| Stock | `new_builds_and_acquisitions`, `conversions_net`, `hra_gains_all`, `hra_losses_all`, `hra_net_change` |
+| Sales | `non_rtb_sales`, `rtb_sales_houses`, `rtb_average_price`, `rtb_average_discount`, `rtb_discount_share` |
+| Lettings and rents | `nominations_all`, `arrears_total`, `void_loss_share` |
+| Affordable supply not reported to Homes England or the GLA | `newbuild_council_all`, `newbuild_ha_all`, `newbuild_other_all`, `newbuild_all`, `newbuild_social_rent_all`, `non_new_all`, `starts_council_all`, `starts_all` |
+
+The rules are the same for all of them:
+
+- Each is a sum, difference or ratio of published figures. Nothing is
+  estimated or filled in.
+- If any figure it needs is missing for an authority and year, the
+  result is missing. A partial sum is never returned.
+- A rate is missing when the figure it is divided by is zero.
+- Where the return changed, the formula changes with it, and the notes
+  give each period.
+- With `geography = "current"` the parts are added into current
+  districts first and the rate is worked out afterwards.
+- Totals the publisher already gives, such as `vacant_council_total` and
+  `total_sales`, are not recalculated. Use the published figure.
+
 ## Examples
 
 ```r
@@ -206,6 +260,10 @@ sh_lahs(c("council_stock", "waiting_list"))
 
 # Empty council homes by how long they have been empty
 sh_lahs(c("vacant_under_6wk", "vacant_6wk_6mo", "vacant_over_6mo"))
+
+# Empty homes as a share of council stock, two boroughs
+rate <- sh_lahs("vacancy_rate")
+sh_plot(rate, la = c("Hackney", "Islington"))
 
 # Everything in one section of the return, with plain names
 sh_lahs(section = "e")
