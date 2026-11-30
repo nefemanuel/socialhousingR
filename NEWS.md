@@ -110,3 +110,12 @@
   a table is read). The README has a "Which source to use" section.
 * `sh_find()` matches whole-word starts, so "rent" no longer finds
   "current".
+* Easier to use without knowing the data. Measure names can be typed
+  loosely (`"council stock"`), unknown names come back with the closest
+  matches and a search to run, `sh_find()` understands everyday words
+  ("empty", "council", "sold") and shows the closest matches when nothing
+  has every word, place names ignore punctuation and prefer whole-word
+  matches (`"St Helens"`, `"Hull"`), and `sh_plot()` draws every measure
+  in a small table without being told which.
+* `sh_lahs()` says when a result includes returns the authority saved or
+  did not submit, which the file still carries some figures for.

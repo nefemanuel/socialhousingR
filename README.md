@@ -58,8 +58,14 @@ Three things to keep in mind when using LAHS:
 - It holds what authorities returned. Nothing is estimated for the ones
   that did not, so sums across authorities fall short of the published
   England totals in years with missing returns.
-- From 2021-22 the stock and vacancy questions are answered by about
-  160 authorities, against 300 or more before.
+- Some sections are only for authorities that still own council
+  housing. In March 2025 that was 162 authorities, so recent years have
+  figures for about 160 on stock and vacancy questions, against 300 or
+  more on waiting lists.
+- A handful of rows (28 of about 16,000) come from returns the authority
+  saved or never submitted. The file still shows some figures for them,
+  such as stock and the waiting list. The `status` column marks them and
+  the console says so when a result includes any.
 - Figures are self-reported. Where the return asks the same thing two
   ways the answers do not always agree.
 
@@ -100,6 +106,10 @@ sh_find("repairs")
 sh_sources()     # every data set, its coverage and its GOV.UK page
 ```
 
+Everyday words work: "empty" finds vacant homes, "council" finds local
+authority, "sold" finds sales. If nothing has all your words it shows
+what has most of them.
+
 **4. Ask for it.** The first call for a data set downloads the current
 file from GOV.UK and says so. This needs an internet connection and takes
 from a few seconds to about a minute, depending on the file.
@@ -109,8 +119,21 @@ stock <- sh_lahs(c("council_stock", "waiting_list"))
 #> Downloading "Local Authority Housing Statistics open data" from GOV.UK.
 ```
 
+Names do not have to be typed exactly. `"council stock"` and
+`"Council-Stock"` are read as `council_stock`, and a name the package
+does not know gets the closest ones back:
+
+```r
+sh_lahs("waitng_list")
+#> Error: "waitng_list" is not in the Local Authority Housing Statistics.
+#> i Did you mean "waiting_list", "waiting_list_1bed", ...?
+#> i Search by words: sh_find("waitng list").
+```
+
 **5. Use it.** Every table has the same first columns: area code, area
-name, financial year and reporting period.
+name, financial year and reporting period. Places can be typed loosely
+too: `"hackney"`, `"St Helens"` and `"Hull"` all find the right
+authority, and a name that fits two (`"Newcastle"`) asks which.
 
 ```r
 sh_areas(stock, la = c("Hackney", "Islington"))
