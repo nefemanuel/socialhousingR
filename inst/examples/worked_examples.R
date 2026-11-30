@@ -100,7 +100,7 @@ round(100 * (rent$ha_rent_net[rent$year == 2025] / rent$ha_rent_net[rent$year ==
 # "Annual Right to Buy and other sales peaked at 167,000 in 1982/83", and
 # between 1980/81 and 2017/18 1.9 million council homes were bought in England.
 # Source: Tunstall, B. (2020) The Fall and Rise of Social Housing: 100 Years on
-# 20 Estates. Bristol: Policy Press, chapter 14.
+# 20 Estates. Bristol: Policy Press, chapter 14. ISBN 978-1447351375.
 council <- sh_sales(landlord = "local_authority", type = "sale")
 rtb <- council[council$disposal_scheme == "Right to Buy", ]
 by_year <- aggregate(value ~ year_label, rtb, sum)
@@ -118,21 +118,29 @@ sum(rtb$value[rtb$year %in% 1980:2017])           # Right to Buy alone: 1,843,80
 # million in 2014".
 # Source: Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) The Impact
 # of the Existing Right to Buy and the Implications for the Proposed Extension
-# of Right to Buy to Housing Associations. Sheffield Hallam University.
+# of Right to Buy to Housing Associations. Project report for the Communities
+# and Local Government Select Committee. CRESR, Sheffield Hallam University.
+# https://shura.shu.ac.uk/14930
 sum(rtb$value[rtb$year %in% 1980:2013])
 #> 1,793,166.
 stock <- sh_lahs("council stock")
 aggregate(council_stock ~ year_label, stock[stock$year %in% c(1979, 2013), ], sum)
 #> 1979-80 (1 April 1980): 4,763,597.  2013-14 (1 April 2014): 1,668,772.
 # The 2014 figure matches. The 1980 one does not: the returns in the open file
-# add up to 4.8 million, short of the national estimate of 5.1 million. Use a
-# national series for England totals that far back, and this file for the
-# authorities.
+# add up to 4.8 million against the national estimate of 5.1 million. Every
+# authority has a figure, so nothing is missing: the file holds each district's
+# own homes, and homes then owned by other public landlords appear when they
+# were transferred. sh_checks() shows the years that happened:
+breaks <- sh_checks(stock)
+breaks[grepl("doubled", breaks$problem), c("la_name", "year_label", "value")]
+#> Solihull 1980-81; Redditch and West Lancashire 1984-85; Tower Hamlets
+#> 1985-86; City of London 1986-87; Milton Keynes 1991-92; Basildon 1993-94.
 
 # 9. A Right to Buy exposure measure for each authority -----------------------
 # Studies of what the policy did compare places by how much of their council
-# stock was sold: Disney, Gathergood, Machin and Sandi on crime and on
-# children's later outcomes, for example. This builds such a measure: sales
+# stock was sold, for example Disney, R., Gathergood, J., Machin, S. and Sandi,
+# M. (2023) "Does Homeownership Reduce Crime? A Radical Housing Reform from the
+# UK", The Economic Journal 133(655), 2640-2675. This builds such a measure: sales
 # from 1980-81 to 1991-92 as a percentage of the stock in 1980-81, on today's
 # boundaries so that it can be joined to later outcomes.
 x <- sh_lahs(c("council stock", "rtb sales"), geography = "latest")
@@ -140,6 +148,9 @@ base <- x[x$year == 1980, c("la_code", "la_name", "council_stock")]
 sold <- aggregate(rtb_sales ~ la_code, x[x$year %in% 1980:1991, ], sum)
 exposure <- merge(base, sold)
 exposure <- exposure[exposure$council_stock > 1000, ]
+# Leave out authorities whose stock later jumped: their 1980 base is too small
+jumped <- unique(breaks$la_name[grepl("doubled", breaks$problem)])
+exposure <- exposure[!exposure$la_name %in% jumped, ]
 exposure$percent_sold <- round(100 * exposure$rtb_sales / exposure$council_stock, 1)
 summary(exposure$percent_sold)
 head(exposure[order(-exposure$percent_sold), ], 10)
@@ -148,8 +159,8 @@ head(exposure[order(-exposure$percent_sold), ], 10)
 
 # 10. The Localism Act 2011 and waiting lists ---------------------------------
 # The Act let councils decide who qualifies for their list (see Bevan, C.
-# (2014) "The Localism Act 2011: the hollow housing law revolution", Modern Law
-# Review 77(6)). England's lists were 1.85 million on 1 April 2012 and 1.18
+# (2014) "The Localism Act 2011: The Hollow Housing Law Revolution", Modern Law
+# Review 77(6), 964-982). England's lists were 1.85 million on 1 April 2012 and 1.18
 # million on 1 April 2016 (MHCLG); London's fell from 380,301 in 2012 to
 # 255,729 in 2014 (The Guardian); an MHCLG research report on allocations
 # gives 1.16 million at 31 March 2019 and 314,000 lettings in 2018/19.
