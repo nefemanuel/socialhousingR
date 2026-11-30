@@ -1,0 +1,50 @@
+# Every Monday: look for new releases of the published files, read each
+# one with the package, and say what was found.
+#
+# - A new link is written to inst/extdata/sources.csv and committed, so
+#   that installed copies of the package pick it up from here.
+# - A link that cannot be found, or a file the package can no longer
+#   read, opens an issue.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+name: check-sources
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check-sources:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload, any::readxl, any::data.table
+      - name: Check the sources
+        id: check
+        run: Rscript data-raw/check_sources.R
+        continue-on-error: true
+      - name: Commit new links
+        run: |
+          if ! git diff --quiet -- inst/extdata/sources.csv; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add inst/extdata/sources.csv
+            git commit -m "Update source links (weekly check)"
+            git push
+          fi
+      - name: Open an issue if something failed
+        if: steps.check.outcome == 'failure'
+        run: |
+          gh issue create --title "Source check failed on $(date +%F)" --body-file source-report.md
