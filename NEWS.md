@@ -136,7 +136,30 @@
   the newest held; a year newer than those falls back to the latest and
   says so. `"current"` still works and means `"latest"`.
 * Every help page now has examples that run on real figures. The package
-  ships samples for the 14 Inner London boroughs (`sh_example()`), and
+  ships samples for London (`sh_example()`), and
   the examples that need the full data run when you call `example()`.
 * Maps and plots have a plain title, the place and year, the unit, and a
   short caption giving what the figure is and its source.
+* One function per source. `sh_live_table()`, `sh_rsh()` and `sh_core()`
+  with nothing asked for now list what they can read, and
+  `sh_live_tables()`, `sh_rsh_measures()` and `sh_core_tables()` are
+  gone. `sh_rsh("all")` returns every measure.
+* The examples on each help page now follow published figures: Right to
+  Buy sales against Tunstall (2020) and Cole and others (2015) in
+  `sh_sales()`, waiting lists after the Localism Act 2011 in `sh_lahs()`,
+  `sh_waiting_lists()`, `sh_regions()` and `sh_counties()`, the four
+  years of rent cuts in `sh_rsh()` and `sh_rents()`, lettings in
+  `sh_core()`, and National Audit Office spending on temporary
+  accommodation in `sh_housing_finance()`.
+* `?sh_worked_examples` gains five scenarios from academic work, eleven
+  in all, including a Right to Buy exposure measure by authority.
+* The LAHS sample now covers all 33 London authorities, so London figures
+  can be reproduced without a download.
+
+* Any place can be named in `la`: `la = "London"`, `la = "Kent"`,
+  `la = "Greater Manchester"`. `county = "London"` means Inner and Outer
+  London together. `sh_areas()` with nothing asked for lists the regions,
+  counties and combined authorities, and `sh_counties()` and
+  `sh_combined_authorities()` are gone.
+* Examples on the help pages are plain calls on the full data. The
+  bundled samples (`sh_example()`) are for working offline.

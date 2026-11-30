@@ -76,7 +76,7 @@ Three things to keep in mind when using LAHS:
 
 The package says the same in use: `sh_find()` has a `see_also` column,
 each live table says once per session whether LAHS has the measure for
-longer, and `sh_live_tables()$lahs` gives that for every table.
+longer, and `sh_live_table()$lahs` gives that for every table.
 
 ## Getting started
 
@@ -179,21 +179,18 @@ hand it to the same function:
 sh_lahs("council_stock", file = "C:/Downloads/LAHS_open_data_1978-79_to_2024-25.csv")
 ```
 
-**Try it without downloading anything.** The package ships real figures
-for the 14 Inner London boroughs. Every help page has examples that run
-on them, and so can you:
-
-```r
-sh_example()                                             # what is included
-x <- sh_lahs(c("council stock", "vacancy rate"), file = sh_example("lahs"))
-sh_map(x, measure = "vacancy_rate", year = 2023, boundaries = sh_example("boundaries"))
-example(sh_supply)                                       # run a help page's examples
-```
+**No internet?** The package ships small real samples for London.
+`sh_example()` lists them, and any function reads one through its `file`
+argument: `sh_lahs("council_stock", file = sh_example("lahs"))`. You do
+not need them otherwise.
 
 ## Worked examples: reproducing published figures
 
-`?sh_worked_examples` takes six published claims and shows the code that
-reproduces each one. The script is in the package:
+`?sh_worked_examples` takes eleven published figures, from official
+releases, charities and academic work, and shows the code that
+reproduces each one. The help page of each function carries its own:
+`?sh_sales` has the Right to Buy figures, `?sh_lahs` and
+`?sh_waiting_lists` the waiting lists, `?sh_rsh` the rent cuts. The script is in the package:
 
 ```r
 file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))
@@ -206,6 +203,14 @@ file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR
 | Years to clear waiting lists at the current pace (Shelter) | 119 | 119 |
 | Net loss of social homes, 2012-13 to 2021-22 (Shelter) | 165,022 | 164,962 |
 | Social housing sales, 2024-25 (MHCLG) | 19,941 | 19,981 |
+| Peak year of Right to Buy sales (Tunstall 2020) | 167,000 in 1982/83 | 167,123 in 1982-83 |
+| Council homes bought, 1980/81 to 2017/18 (Tunstall 2020) | 1.9 million | 1,882,682 (Right to Buy alone: 1,843,801) |
+| Right to Buy purchases, 1980/81 to 2013/14 (Cole and others 2015) | 1.8 million | 1,793,166 |
+| Council stock in 2014 (Cole and others 2015) | 1.7 million | 1,668,772 |
+| Waiting lists in London, 2012 and 2014 (The Guardian) | 380,301 and 255,729 | 380,301 and 255,729 |
+| Waiting lists at 31 March 2019 (MHCLG allocations research) | 1.16 million | 1,160,261 |
+| New social lettings, 2018/19 (MHCLG allocations research) | 314,000 | 313,964 |
+| Spending on temporary accommodation, 2023-24 (National Audit Office) | £2.13 billion | £2,127,183 thousand |
 
 For example, Shelter's ten-year net loss:
 
@@ -331,7 +336,7 @@ failing the Decent Homes Standard, average weekly rents, sales and empty
 homes.
 
 ```r
-sh_rsh_measures()                                  # the 33 measures
+sh_rsh()                                           # nothing asked for: the 33 measures
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
 sh_rsh("ha_social_stock", level = "england")       # or "region"
@@ -356,29 +361,31 @@ new lettings by type, tenancy, rent, property and tenant. They are for
 England as a whole.
 
 ```r
-sh_core_tables()             # the 35 tenancy tables
-sh_core_tables("tenants")    # the 45 tenant tables
+sh_core()                      # nothing asked for: the 35 tenancy tables
+sh_core(release = "tenants")   # the 45 tenant tables
 sh_core("1a")                # new lettings by type since 1995-96
 ```
 
-## Counties and combined authorities
+## Places: name any of them in `la`
 
-Anything that takes `la` or `region` also takes `county` and
-`combined_authority`.
+A local authority, a county, a combined authority or a region is named
+the same way, in `la`. A larger place keeps every authority inside it.
 
 ```r
 stock <- sh_lahs("council_stock")
-sh_areas(stock, county = "Kent")
-sh_plot(stock, combined_authority = "West Yorkshire")
-sh_map(stock, year = 2023, county = c("Inner London", "Outer London"))
-sh_counties()                # the 29 counties
-sh_combined_authorities()    # the 15 combined authorities
+sh_areas(stock, la = "Hackney")
+sh_areas(stock, la = "London")               # the 33 London authorities
+sh_plot(stock, la = "Kent")                  # a county: one line per district
+sh_map(stock, year = 2023, la = "Greater Manchester")
+sh_areas()                                   # the regions, counties and combined authorities
 ```
 
-Counties are the shire counties, the six metropolitan counties, and
-Inner and Outer London. A unitary authority such as Cornwall is not in a
-county and is named with `la`. Tables keep one row per local authority;
-the package does not add them up into a county figure.
+A name is tried as a local authority first, so `"Manchester"` is the
+city and `"Greater Manchester"` the county. Where one name covers two
+different places (`"West Midlands"` is a region and a county) the
+package asks you to say which, with `region =` or `county =`. Tables
+keep one row per local authority; the package does not add them up into
+a county figure.
 
 ## Totals and rates worked out for you
 
