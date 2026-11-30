@@ -74,6 +74,9 @@ function stops and does not relabel it.
 
 The numbers are the government's own table numbers.
 \itemize{
+\item \strong{104}: every dwelling in England by tenure, a national series from
+1801 and by tenure from 1961. One row per date and tenure, with
+\code{la_name} \code{"England"}. See the section on national totals.
 \item \strong{115}: homes owned by housing associations (private registered
 providers) in each area, from 1997.
 \item \strong{116}: homes owned by each local authority, from 1979.
@@ -119,6 +122,24 @@ sales. The first time a table is read in a session the console says
 which applies; \code{sh_live_table()$lahs} says it for every table.
 }
 
+\section{National totals before 1991}{
+
+Adding up the authorities gives a lower figure for council stock than
+table 104 in the early years: 4.66 million against 5.16 million at
+the end of 1978 (9.6 per cent lower), 4.80 million against 5.12
+million at the end of 1980 (6.3 per cent), and 3.89 million against
+3.94 million at the end of 1990 (1.2 per cent). From 31 March 1991 the
+two agree to within 0.1 per cent in every year except 2001 and 2002
+(0.8 per cent), and that is also the first year table 104 shows
+"other public sector dwellings" as a column of its own (166,691
+homes). Before then they are counted with homes rented from local
+authorities. So the returns are complete for what they cover, each
+district's own homes, and the national series is the one to use for
+England before 1991. \code{\link[=sh_checks]{sh_checks()}} lists the years in which an
+authority's stock jumped, which is how homes from another public
+landlord show up in the returns.
+}
+
 \section{Housing association stock before 1997}{
 
 Table 115 starts in 1997 and no earlier figures by local authority
@@ -129,6 +150,38 @@ dwellings.
 }
 
 \examples{
+# Which tables are supported, and when is LAHS the longer series?
+sh_live_table()[, c("table", "title", "coverage")]
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# 1. England's council stock, the national series. Cole and others (2015)
+# give 5.1 million in 1980 and 1.7 million in 2014.
+national <- sh_live_table(104)
+council <- national[national$measure == "local_authority", ]
+council[format(council$period_end, "\%Y") \%in\% c("1980", "2014"), c("period_end", "value")]
+#> 5,119,000 at 31 December 1980; 1,668,772 at 31 March 2014
+
+# The same from the authorities' own returns: lower before 1991
+stock <- sh_live_table(116)
+sh_totals(stock)[, c("period_end", "value")]
+
+# 2. Households on waiting lists. An MHCLG research report on allocations
+# gives 1.16 million at 31 March 2019.
+lists <- sh_live_table(600)
+aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+
+# 3. Housing association homes in each area since 1997
+ha <- sh_live_table(115)
+sh_plot(ha, la = c("Hackney", "Islington"))
+
+# 4. Right to Buy sales by quarter, either side of the higher discounts
+# brought in in April 2012
+q <- sh_live_table(691, years = 2011:2013)
+aggregate(value ~ year_label + quarter, q, sum)
+#> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
+
+# Council stock on the boundaries of 2015
+sh_live_table(116, geography = 2015)
+\dontshow{\}) # examplesIf}
 # Which tables are supported, and when is LAHS the longer series?
 sh_live_table()[, c("table", "title", "coverage")]
 sh_live_table()$lahs[3]
@@ -157,6 +210,9 @@ sh_live_table(116, geography = 2015)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
+\code{\link[=sh_stock]{sh_stock()}}, \code{\link[=sh_rents]{sh_rents()}} and \code{\link[=sh_waiting_lists]{sh_waiting_lists()}}, which
+are shortcuts to these tables; \code{\link[=sh_lahs]{sh_lahs()}}; \code{\link[=sh_sales]{sh_sales()}}
+
 \code{\link[=sh_stock]{sh_stock()}}, \code{\link[=sh_rents]{sh_rents()}} and \code{\link[=sh_waiting_lists]{sh_waiting_lists()}}, which
 are shortcuts to these tables; \code{\link[=sh_lahs]{sh_lahs()}}; \code{\link[=sh_sales]{sh_sales()}}
 }

@@ -4,10 +4,31 @@
 \alias{sh_checks}
 \title{Figures that fail a plausibility check}
 \usage{
-sh_checks(data)
+sh_checks(
+  data,
+  high_rate = 50,
+  count_gap = 0.2,
+  stock_jump = 2,
+  min_stock = 500
+)
 }
 \arguments{
 \item{data}{A table returned by this package, in the wide layout.}
+
+\item{high_rate}{A rate at or above this many per cent is listed as
+unusually high. The default is \code{50}. \code{Inf} turns the check off.}
+
+\item{count_gap}{How far apart the two counts of vacant homes may be
+before they are listed, as a share of the larger: the default \code{0.2}
+is a fifth. Differences of ten homes or fewer are never listed.
+\code{Inf} turns the check off.}
+
+\item{stock_jump}{How many times larger or smaller council stock must
+be than the year before to be listed. The default is \code{2} (doubled or
+halved). \code{Inf} turns the check off.}
+
+\item{min_stock}{Stock changes are only listed when both years are at
+least this many homes. The default is \code{500}.}
 }
 \value{
 A tibble with one row per doubtful figure: \code{la_code},
@@ -26,16 +47,18 @@ can decide what to do with them.
 \item \strong{A rate above 100 per cent or below zero.} For example Bromley's
 return for 2020-21 gives 1,056 vacant council homes against a stock
 of 18, a vacancy rate of 5,867 per cent.
-\item \strong{A rate of 50 per cent or more.} Usually a very small base: an
+\item \strong{An unusually high rate} (50 per cent or more by default). Usually a very small base: an
 authority that has transferred its stock and reports its last few
 homes.
 \item \strong{Two counts of the same thing that disagree.} The Local Authority
 Housing Statistics ask for vacant council homes twice (questions
-E1a and E2 total). The two answers differ by more than a fifth, and
-by more than ten homes, in about 630 returns. Checked when
+E1a and E2 total). By default they are listed when the two answers
+differ by more than a fifth and by more than ten homes, which is
+about 630 returns. Checked when
 \code{vacancy_rate} is asked for.
-\item \strong{A break in a series.} Council stock that more than doubles or
-halves in a year, from a base of 500 homes or more. Doubling is what
+\item \strong{A break in a series.} Council stock that, by default, more than
+doubles or halves in a year from a base of 500 homes or more. A jump
+is what
 homes arriving from another public landlord looks like (new town
 corporations in Milton Keynes, Basildon and Redditch; the Greater
 London Council in Tower Hamlets and the City of London). Halving is
@@ -48,6 +71,17 @@ sales by 1991-92.
 Reading data with a worked-out rate in it runs the first three checks
 and the console says how many figures failed. \code{sh_checks()} gives the
 list at any time, including after the table has been filtered.
+}
+
+\section{Choosing the thresholds}{
+
+Only the first check, a rate outside 0 to 100, is a matter of fact.
+The other three are judgements about what deserves a second look, and
+the defaults are this package's choices, not the publisher's. With the
+defaults the full Local Authority Housing Statistics give about 950
+rows, nearly all from the unusually-high and conflicting-count checks.
+Tighten or loosen them to suit the question: \code{high_rate = 20} for a
+study of vacancy, \code{stock_jump = 1.25} to find every sizeable transfer.
 }
 
 \examples{
@@ -75,5 +109,8 @@ head(sound[order(-sound$vacancy_rate), c("la_name", "vacancy_rate")])
 stock <- sh_lahs(c("council stock", "rtb sales"))
 breaks <- sh_checks(stock)
 breaks[breaks$value > 5000, c("la_name", "year_label", "value", "problem")]
+
+# 4. Your own thresholds: every rise or fall of a quarter or more
+sh_checks(stock, stock_jump = 1.25, min_stock = 1000)
 \dontshow{\}) # examplesIf}
 }

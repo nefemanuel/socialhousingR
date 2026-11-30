@@ -22,8 +22,7 @@ position at 31 March 2026 is \code{2025} (2025-26).}
 
 \item{level}{\code{"la"} for local authority areas (the default),
 \code{"region"} or \code{"england"}. \code{"landlord"} gives one row for each
-housing association in each area, for the latest year only; see the
-section below.}
+housing association in each area; see the section below.}
 
 \item{file}{Path to a copy of the workbook. If \code{NULL} it is downloaded
 from GOV.UK and cached.}
@@ -66,17 +65,26 @@ tool" from the Regulator's statistics pages and pass it with \code{file}.
 }
 \section{By landlord}{
 
-\code{level = "landlord"} reads the Regulator's geographic look-up tool: the
-homes each housing association owns in each local authority area at
-the latest 31 March, about 10,000 rows for 1,200 landlords. Seven
-stock measures are available this way: \code{ha_social_stock},
+\code{level = "landlord"} gives one row for each housing association in
+each local authority area, about 10,000 rows a year for 1,200
+landlords. The result has \code{landlord_name}, \code{landlord_code} (the
+Regulator's registration number) and \code{landlord_size} (large providers
+own 1,000 homes or more).
+\itemize{
+\item \strong{Stock}, from the Regulator's geographic look-up tool, for each
+year from 2019-20 (31 March 2020): \code{ha_social_stock},
 \code{ha_general_needs}, \code{ha_general_needs_bedspaces},
 \code{ha_supported_housing}, \code{ha_older_people_housing},
-\code{ha_low_cost_home_ownership} and \code{ha_nondecent_homes}. The result has
-\code{landlord_name}, \code{landlord_code} (the Regulator's registration number)
-and \code{landlord_size} (large providers own 1,000 homes or more). Rents
-by landlord and earlier years are in the Regulator's full data
-release, which this package does not read.
+\code{ha_low_cost_home_ownership} and \code{ha_nondecent_homes}. With no
+\code{years} the latest year is returned; ask for \code{years = 2019:2025} and
+each year's file is fetched and kept.
+\item \strong{Rents}, from the Regulator's full data release, for the latest
+year and large providers only: \code{ha_rent_net}, \code{ha_service_charge}
+and \code{ha_rent_units} (the general needs homes the averages cover).
+An average rent of zero in the published file means no homes, and
+is returned as \code{NA}. Rents by bedroom size, and for supported
+housing and Affordable Rent, are in the same file and not read.
+}
 }
 
 \examples{
