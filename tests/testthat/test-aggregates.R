@@ -1,11 +1,11 @@
 agg_file <- function() {
   path <- withr::local_tempfile(fileext = ".csv", .local_envir = parent.frame())
   writeLines(c(
-    "local_authority,local_authority_code,LAD24NM,LAD24CD,Year,status,a1a,a2ia,e2dc,e2db,e2dd,e2de",
-    "Hackney,E09000012,Hackney,E09000012,2021-22,Submitted,\"21,000\",\"20,000\",400,150,[z],[z]",
-    "Hackney,E09000012,Hackney,E09000012,2022-23,Submitted,\"20,900\",\"20,000\",500,[z],120,80",
-    "Islington,E09000019,Islington,E09000019,2021-22,Submitted,\"25,000\",0,300,[x],[z],[z]",
-    "Islington,E09000019,Islington,E09000019,2022-23,Submitted,\"25,000\",\"24,000\",240,[z],60,[x]"
+    "local_authority,local_authority_code,LAD24NM,LAD24CD,Year,status,a1a,a2ia,e2dc,e2db,e2dd,e2de,e1a",
+    "Hackney,E09000012,Hackney,E09000012,2021-22,Submitted,\"21,000\",\"20,000\",400,150,[z],[z],420",
+    "Hackney,E09000012,Hackney,E09000012,2022-23,Submitted,\"20,900\",\"20,000\",500,[z],120,80,418",
+    "Islington,E09000019,Islington,E09000019,2021-22,Submitted,\"25,000\",0,300,[x],[z],[z],250",
+    "Islington,E09000019,Islington,E09000019,2022-23,Submitted,\"25,000\",\"24,000\",240,[z],60,[x],[x]"
   ), path)
   path
 }
@@ -23,10 +23,21 @@ test_that("a missing part gives a missing result, never a partial sum", {
 })
 
 test_that("rates are worked out and are missing when divided by zero", {
-  out <- suppressMessages(sh_lahs("vacancy_rate", file = agg_file()))
-  expect_equal(out$vacancy_rate[out$la_name == "Hackney"], c(2, 2.5))
-  expect_true(is.na(out$vacancy_rate[out$la_name == "Islington" & out$year == 2021]))
-  expect_equal(out$vacancy_rate[out$la_name == "Islington" & out$year == 2022], 1)
+  out <- suppressMessages(sh_lahs(c("vacancy_rate", "vacancy_rate_owned"), file = agg_file()))
+  # In-area basis: e1a / a1a, available in every year.
+  expect_equal(out$vacancy_rate[out$la_name == "Hackney"], c(2, 2))
+  expect_equal(out$vacancy_rate[out$la_name == "Islington"], c(1, NA))
+  # Owned basis: e2dc / a2ia.
+  expect_equal(out$vacancy_rate_owned[out$la_name == "Hackney"], c(2, 2.5))
+  expect_true(is.na(out$vacancy_rate_owned[out$la_name == "Islington" & out$year == 2021]))
+  expect_equal(out$vacancy_rate_owned[out$la_name == "Islington" & out$year == 2022], 1)
+})
+
+test_that("the long-run vacancy rate starts with the return, not in 2011", {
+  agg <- sh_aggregates("vacancy")
+  expect_equal(agg$start_year[agg$name == "vacancy_rate"], 1979L)
+  expect_equal(agg$start_year[agg$name == "vacant_over_6mo_rate"], 1989L)
+  expect_match(agg$calculation[agg$name == "vacant_over_6mo_rate"], "1989-90 to 2010-11: 100 * e2cc / a1a", fixed = TRUE)
 })
 
 test_that("aggregates sit next to published measures in the order asked", {
