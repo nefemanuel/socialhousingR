@@ -37,7 +37,7 @@ m_fin <- data.frame(source = "finance", name = fin$measure, code = NA_character_
                     start_year = ifelse(fin$account == "capital", 2000L, 2007L), end_year = NA_integer_,
                     how = sprintf('sh_housing_finance("%s")', fin$measure))
 
-lt <- socialhousingR::sh_live_tables()
+lt <- socialhousingR::sh_live_table()
 m_lt <- data.frame(source = "live_table", name = lt$measure, code = paste0("live_table_", lt$table),
                    label = lt$title, landlord = lt$landlord,
                    start_year = NA_integer_, end_year = NA_integer_,

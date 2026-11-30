@@ -1,7 +1,8 @@
 """Build the small real-data samples shipped in inst/extdata/samples.
 
 Every figure is copied unchanged from the published files (Open Government
-Licence v3.0) for the 14 Inner London boroughs. They let the help-page
+Licence v3.0) for London: all 33 authorities for the Local Authority
+Housing Statistics, the 14 Inner London boroughs for the larger files. They let the help-page
 examples run without a download. Run from the package root:
 
     python3 data-raw/build_samples.py <folder holding the published files>
@@ -14,6 +15,9 @@ out = "inst/extdata/samples"
 lk = list(csv.DictReader(open("inst/extdata/la_lookup.csv")))
 inner = {r["current_code"] for r in lk if r["county_name"] == "Inner London"}
 names = {r["la_name"] for r in lk if r["current_code"] in inner}
+# The LAHS sample covers all 33 London authorities, so that published London
+# figures can be reproduced from it; the larger files keep to Inner London.
+london = {r["current_code"] for r in lk if r["region_name"] == "London"}
 
 # Local Authority Housing Statistics: chosen variables, every year.
 keep = ("a1a a2ia a4c a4d b2aa b2ab b2ac b2fa b2faaa cc1a cc1aa cc1ab cc1aab cc1ac cc1ad cc5a "
@@ -24,11 +28,11 @@ ids = [i for i, h in enumerate(head) if not (h[:1].islower() and any(c.isdigit()
 ids = [i for i in range(len(head)) if i < head.index("status") + 1]
 cols = ids + [head.index(k) for k in keep if k in head]
 code_i = head.index("LAD24CD")
-with open(os.path.join(out, "lahs_inner_london.csv"), "w", newline="", encoding="utf-8") as f:
+with open(os.path.join(out, "lahs_london.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow([head[i] for i in cols])
     n = 0
     for r in rows[1:]:
-        if r[code_i] in inner: w.writerow([r[i] for i in cols]); n += 1
+        if r[code_i] in london: w.writerow([r[i] for i in cols]); n += 1
 print("lahs rows", n, "cols", len(cols))
 
 # Affordable housing supply: from 2010-11.
