@@ -9,7 +9,10 @@ sh_live_tables()
 \value{
 A tibble with one row per table: its number, title, the name
 used in the \code{measure} column, whose housing it describes, the unit,
-whether it is still updated, the years covered and a note.
+whether it is still updated, the years covered, a note, and \code{lahs}:
+whether the Local Authority Housing Statistics hold the same measure
+for longer or in more detail, and when this table is the better
+source.
 }
 \description{
 List the supported live tables

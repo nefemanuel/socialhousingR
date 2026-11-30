@@ -16,8 +16,8 @@ of them, in any order; case is ignored.}
 \value{
 A tibble with one row per match: \code{source}, \code{name} (the plain
 name to ask for, when there is one), \code{code} (the publisher's code),
-\code{label}, \code{landlord}, \code{start_year}, \code{end_year} and \code{how}, the call
-that returns it.
+\code{label}, \code{landlord}, \code{start_year}, \code{end_year}, \code{how} (the call that
+returns it) and \code{see_also} (when to use a different source).
 }
 \description{
 Looks for words in the names, codes and descriptions of everything the
@@ -26,6 +26,19 @@ revenue outturn (housing form), capital outturn (housing items), the
 joined finance series, the live tables and the sales data. Use it to
 find what something is called before asking for it.
 }
+\section{Which source comes first}{
+
+Matches are listed with the first place to look at the top. For money
+that is the joined finance series (\code{\link[=sh_housing_finance]{sh_housing_finance()}}). For
+everything else councils report about their own housing (stock, empty
+homes, waiting lists, lettings, evictions, sales) it is the Local
+Authority Housing Statistics (\code{\link[=sh_lahs]{sh_lahs()}}), which is one file with the
+longest run of years by authority. The live tables follow: use them
+for England totals, housing associations, average rents and quarterly
+figures. \code{see_also} says when another source is the better choice for
+a row.
+}
+
 \examples{
 sh_find("waiting list")
 sh_find("temporary accommodation", source = "finance")

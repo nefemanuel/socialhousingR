@@ -93,6 +93,19 @@ Quarterly tables are returned by quarter, with \code{frequency} set to
 \code{"quarterly"} and a \code{quarter} column (1 is April to June).
 }
 
+\section{Live tables and the Local Authority Housing Statistics}{
+
+Most of what councils report about their own housing is in one file,
+the Local Authority Housing Statistics, and usually for more years
+than the live table drawn from it. \code{\link[=sh_lahs]{sh_lahs()}} is the first place to
+look for figures by authority. The live tables are the right source
+for England and regional totals, which include the publisher's
+estimates for missing returns, for housing association stock and
+rents, for average council rents, and for quarterly Right to Buy
+sales. The first time a table is read in a session the console says
+which applies; \code{sh_live_tables()$lahs} says it for every table.
+}
+
 \section{Housing association stock before 1997}{
 
 Table 115 starts in 1997 and no earlier figures by local authority
