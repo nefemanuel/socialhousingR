@@ -1,4 +1,4 @@
-# Weekly check, run by .github/workflows/check-sources.yaml.
+# Monthly check, run by .github/workflows/check-sources.yaml.
 #
 # For every source the package can fetch: finds the newest file on GOV.UK,
 # writes the link (and, for sources that move each year, the page) into
@@ -53,6 +53,8 @@ readers <- list(
   core_tenants = function() sh_core("3a", "tenants"),
   revenue = function() sh_revenue(),
   capital = function() sh_capital(),
+  rsh_release = function() sh_rsh("rent net", level = "landlord"),
+  live_table_104 = function() sh_live_table(104),
   live_table_115 = function() sh_live_table(115),
   live_table_116 = function() sh_live_table(116),
   live_table_600 = function() sh_live_table(600),
