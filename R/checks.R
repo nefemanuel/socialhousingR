@@ -9,16 +9,18 @@
 #' * **A rate above 100 per cent or below zero.** For example Bromley's
 #'   return for 2020-21 gives 1,056 vacant council homes against a stock
 #'   of 18, a vacancy rate of 5,867 per cent.
-#' * **A rate of 50 per cent or more.** Usually a very small base: an
+#' * **An unusually high rate** (50 per cent or more by default). Usually a very small base: an
 #'   authority that has transferred its stock and reports its last few
 #'   homes.
 #' * **Two counts of the same thing that disagree.** The Local Authority
 #'   Housing Statistics ask for vacant council homes twice (questions
-#'   E1a and E2 total). The two answers differ by more than a fifth, and
-#'   by more than ten homes, in about 630 returns. Checked when
+#'   E1a and E2 total). By default they are listed when the two answers
+#'   differ by more than a fifth and by more than ten homes, which is
+#'   about 630 returns. Checked when
 #'   `vacancy_rate` is asked for.
-#' * **A break in a series.** Council stock that more than doubles or
-#'   halves in a year, from a base of 500 homes or more. Doubling is what
+#' * **A break in a series.** Council stock that, by default, more than
+#'   doubles or halves in a year from a base of 500 homes or more. A jump
+#'   is what
 #'   homes arriving from another public landlord looks like (new town
 #'   corporations in Milton Keynes, Basildon and Redditch; the Greater
 #'   London Council in Tower Hamlets and the City of London). Halving is
@@ -32,6 +34,26 @@
 #' list at any time, including after the table has been filtered.
 #'
 #' @param data A table returned by this package, in the wide layout.
+#' @param high_rate A rate at or above this many per cent is listed as
+#'   unusually high. The default is `50`. `Inf` turns the check off.
+#' @param count_gap How far apart the two counts of vacant homes may be
+#'   before they are listed, as a share of the larger: the default `0.2`
+#'   is a fifth. Differences of ten homes or fewer are never listed.
+#'   `Inf` turns the check off.
+#' @param stock_jump How many times larger or smaller council stock must
+#'   be than the year before to be listed. The default is `2` (doubled or
+#'   halved). `Inf` turns the check off.
+#' @param min_stock Stock changes are only listed when both years are at
+#'   least this many homes. The default is `500`.
+#'
+#' @section Choosing the thresholds:
+#' Only the first check, a rate outside 0 to 100, is a matter of fact.
+#' The other three are judgements about what deserves a second look, and
+#' the defaults are this package's choices, not the publisher's. With the
+#' defaults the full Local Authority Housing Statistics give about 950
+#' rows, nearly all from the unusually-high and conflicting-count checks.
+#' Tighten or loosen them to suit the question: `high_rate = 20` for a
+#' study of vacancy, `stock_jump = 1.25` to find every sizeable transfer.
 #'
 #' @return A tibble with one row per doubtful figure: `la_code`,
 #'   `la_name`, `year`, `year_label`, `measure`, `value` and `problem`.
@@ -61,9 +83,23 @@
 #' stock <- sh_lahs(c("council stock", "rtb sales"))
 #' breaks <- sh_checks(stock)
 #' breaks[breaks$value > 5000, c("la_name", "year_label", "value", "problem")]
+#'
+#' # 4. Your own thresholds: every rise or fall of a quarter or more
+#' sh_checks(stock, stock_jump = 1.25, min_stock = 1000)
 #' @export
-sh_checks <- function(data) {
+sh_checks <- function(data, high_rate = 50, count_gap = 0.2, stock_jump = 2, min_stock = 500) {
   check_frame(data)
+  for (arg in c("high_rate", "count_gap", "stock_jump", "min_stock")) {
+    v <- get(arg)
+    if (!is.numeric(v) || length(v) != 1L || is.na(v) || v < 0) {
+      cli::cli_abort("{.arg {arg}} must be one number, zero or more.",
+                     class = "socialhousingR_bad_argument")
+    }
+  }
+  if (stock_jump < 1) {
+    cli::cli_abort("{.arg stock_jump} must be 1 or more: {.val {2}} means doubled or halved.",
+                   class = "socialhousingR_bad_argument")
+  }
   empty <- tibble::tibble(la_code = character(), la_name = character(), year = integer(),
                           year_label = character(), measure = character(), value = numeric(),
                           problem = character())
@@ -92,7 +128,7 @@ sh_checks <- function(data) {
   for (m in pct) {
     v <- d[[m]]
     add(!is.na(v) & (v > 100 | v < 0), m, "outside 0 to 100 per cent")
-    add(!is.na(v) & v >= 50 & v <= 100, m, "50 per cent or more: check the base")
+    add(!is.na(v) & v >= high_rate & v <= 100, m, "unusually high: check the base")
   }
 
   # A break in council stock.
@@ -102,20 +138,21 @@ sh_checks <- function(data) {
     v <- d[[m]][o]; la <- d$la_code[o]; yr <- d$year[o]
     prev <- c(NA, v[-length(v)])
     same <- c(FALSE, la[-1] == la[-length(la)] & yr[-1] == yr[-length(yr)] + 1L)
-    ok <- same & !is.na(v) & !is.na(prev) & prev >= 500 & v >= 500
-    up <- ok & v / prev > 2
-    down <- ok & v / prev < 0.5
+    ok <- same & !is.na(v) & !is.na(prev) & prev >= min_stock & v >= min_stock & prev > 0
+    up <- ok & v / prev > stock_jump
+    down <- ok & v / prev < 1 / stock_jump
     rows <- rep(FALSE, nrow(d)); rows[o[up]] <- TRUE
-    add(rows, m, "more than doubled in a year: homes may have arrived from another landlord")
+    add(rows, m, "jumped in a year: homes may have arrived from another landlord")
     rows <- rep(FALSE, nrow(d)); rows[o[down]] <- TRUE
-    add(rows, m, "more than halved in a year: homes may have been transferred away")
+    add(rows, m, "fell sharply in a year: homes may have been transferred away")
   }
   found <- if (length(out)) do.call(rbind, out) else as.data.frame(empty)
 
   # Checks made when the data was read, which needed figures not in the table.
   stored <- attr(data, "sh_checks")
   if (!is.null(stored) && nrow(stored)) {
-    here <- paste(stored$la_code, stored$year) %in% paste(d$la_code, d$year) & stored$measure %in% names(d)
+    here <- paste(stored$la_code, stored$year) %in% paste(d$la_code, d$year) & stored$measure %in% names(d) &
+      abs(stored$count_a - stored$count_b) > pmax(10, count_gap * pmax(stored$count_a, stored$count_b))
     found <- rbind(found, stored[here, names(found), drop = FALSE])
   }
   found <- found[!duplicated(found[c("la_code", "year", "measure", "problem")]), , drop = FALSE]
@@ -132,13 +169,14 @@ checks_at_read <- function(base, values, agg_names) {
   if ("vacancy_rate" %in% agg_names && all(c("e1a", "e2dc") %in% names(key))) {
     a <- suppressWarnings(as.numeric(base[[key[["e1a"]]]]))
     b <- suppressWarnings(as.numeric(base[[key[["e2dc"]]]]))
-    rows <- !is.na(a) & !is.na(b) & abs(a - b) > pmax(10, 0.2 * pmax(a, b))
+    rows <- !is.na(a) & !is.na(b) & abs(a - b) > 10
     if (any(rows)) {
       out <- data.frame(
         la_code = base$la_code[rows], la_name = base$la_name[rows], year = base$year[rows],
         year_label = year_label(base$year[rows]), measure = "vacancy_rate",
         value = values[["vacancy_rate"]][rows],
-        problem = "the return's two counts of vacant homes differ by more than a fifth",
+        problem = "the return's two counts of vacant homes differ",
+        count_a = a[rows], count_b = b[rows],
         stringsAsFactors = FALSE)
     }
   }

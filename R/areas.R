@@ -323,15 +323,14 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #'
 #' Two cautions. The publisher's own England and regional totals include
 #' estimates for missing returns, so they can be a little higher than
-#' the sum of authorities. And in the Local Authority Housing Statistics
-#' the early years hold only the homes each district or borough owned
-#' itself: council stock adds up to 4.76 million at 1 April 1980 against
-#' national estimates of about 5.1 million, and 2.79 million against
-#' 2.81 million in 2001. Several authorities' stock more than doubles in
-#' a single year in the 1980s and 1990s (Milton Keynes, Basildon,
-#' Redditch, Tower Hamlets), which is what homes arriving from another
-#' public landlord looks like; [sh_checks()] lists those years. For
-#' England totals before 2001, prefer a national series.
+#' the sum of authorities. And before 1991 the authorities' returns hold
+#' only the homes each district owned itself, while the national series
+#' (live table 104) counts other public sector homes with them. The sum
+#' of authorities is 9.6 per cent below the national figure at the end
+#' of 1978, 6.3 per cent below in 1980, 1.2 per cent below in 1990, and
+#' in line with it from 31 March 1991, the first year the national table
+#' shows other public sector homes separately. For England's council
+#' stock before 1991 use `sh_live_table(104)`.
 #'
 #' Unitary authorities outside the metropolitan counties and London are
 #' in no county, and most authorities are in no combined authority, so
@@ -467,10 +466,10 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   res <- tibble::as_tibble(res)
   for (a in names(keep_attr)) if (!is.null(keep_attr[[a]])) attr(res, a) <- keep_attr[[a]]
   if (!inherits(res, "sh_tbl")) class(res) <- c("sh_tbl", class(res))
-  if (any(res$year < 2001, na.rm = TRUE) && by %in% c("england", "region")) {
+  if (any(res$year < 1990, na.rm = TRUE) && by %in% c("england", "region")) {
     cli::cli_inform(c(
-      "i" = "Before 2001, sums of authorities can be below national estimates: early returns hold only the homes each district owned itself.",
-      " " = "See the details in {.code ?sh_totals}."
+      "i" = "Before 1991 the sum of authorities is below the national series for council stock, by up to 10 per cent.",
+      " " = "{.code sh_live_table(104)} is the national series. {.code ?sh_totals} explains."
     ), .frequency = "once", .frequency_id = "socialhousingR_early_totals")
   }
   res

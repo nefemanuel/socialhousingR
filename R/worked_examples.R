@@ -32,7 +32,7 @@
 #' | Council homes bought in England, 1980/81 to 2017/18 (Tunstall 2020) | 1.9 million | 1,882,682 for all council sales; 1,843,801 for Right to Buy alone |
 #' | Right to Buy purchases in England, 1980/81 to 2013/14 (Cole and others 2015) | 1.8 million | 1,793,166 |
 #' | Council stock in 2014 (Cole and others 2015) | 1.7 million | 1,668,772 |
-#' | Council stock in 1980 (Cole and others 2015) | 5.1 million | 4,763,597: districts' own homes only |
+#' | Council stock in 1980 (Cole and others 2015) | 5.1 million | 5,119,000 in the national series (`sh_live_table(104)`); 4,798,354 from the sum of authorities |
 #' | Right to Buy sales in 1988-89 and 1989-90 (MHCLG) | over 130,000 each year | 135,701 and 133,804 |
 #' | Waiting lists in England, 1 April 2012 and 2016 (MHCLG) | 1.85 million and 1.18 million | 1,851,884 and 1,184,750 |
 #' | Waiting lists in London, 2012 and 2014 (The Guardian) | 380,301 and 255,729 | 380,301 and 255,729 |
@@ -45,12 +45,11 @@
 #'
 #' Two of the academic figures teach the same lesson. "1.9 million
 #' council homes" is every kind of council sale, and Right to Buy alone
-#' is 1.84 million. And the open returns for 1980 add up to less than
-#' the national estimate of council stock. Every authority has a figure
-#' in every year, so nothing is missing; the returns hold only the homes
-#' each district owned itself, and homes then owned by other public
-#' landlords appear when they were transferred (see [sh_checks()]). For
-#' England totals that far back a national series is the better source.
+#' is 1.84 million. And council stock in 1980 is 5.1 million in the
+#' national series but 4.8 million when the authorities are added up,
+#' because before 1991 the national series counts other public sector
+#' homes with those of local authorities. The two agree from 1991. See
+#' the section on national totals in [sh_live_table()].
 #'
 #' The script also builds a measure with no published figure to match:
 #' the share of each authority's council stock sold under Right to Buy
@@ -72,13 +71,15 @@
 #'   *The Economic Journal* 133(655), 2640-2675. \doi{10.1093/ej/uead040}
 #'   (for the exposure measure).
 #' * Murie, A. (2016) *The Right to Buy? Selling off public and social
-#'   housing*. Bristol: Policy Press.
+#'   housing*. Bristol: Policy Press. ISBN 978-1447332077.
 #' * Tunstall, B. (2020) *The Fall and Rise of Social Housing: 100 Years
 #'   on 20 Estates*. Bristol: Policy Press. ISBN 978-1447351375.
 #' * MHCLG, *Social housing lettings in England, tenants: April 2024 to
 #'   March 2025*.
 #' * MHCLG, *Social housing sales and demolitions 2024-25*, including the
 #'   Right to Buy sales release.
+#' * MHCLG, *Live table 104: dwelling stock by tenure, England (historical
+#'   series)*, published 21 May 2026.
 #' * MHCLG research report on social housing allocations (waiting lists
 #'   and lettings, 2018/19).
 #' * National Audit Office (2025) *Local government financial
@@ -89,8 +90,8 @@
 #'   to clear housing waiting lists" (press release).
 #' * Shelter, "14,000 social homes lost last year, as over a million
 #'   households sit on waiting lists" (press release, 26 January 2023).
-#' * The Guardian, "Why council waiting lists are shrinking, despite
-#'   more people in need of homes".
+#' * Foster, D., "Why council waiting lists are shrinking, despite more
+#'   people in need of homes", *The Guardian*.
 #'
 #' @examplesIf interactive()
 #' # MHCLG: 1.34 million households on waiting lists at 31 March 2025

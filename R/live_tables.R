@@ -12,6 +12,9 @@
 #' @section What each table is:
 #' The numbers are the government's own table numbers.
 #'
+#' * **104**: every dwelling in England by tenure, a national series from
+#'   1801 and by tenure from 1961. One row per date and tenure, with
+#'   `la_name` `"England"`. See the section on national totals.
 #' * **115**: homes owned by housing associations (private registered
 #'   providers) in each area, from 1997.
 #' * **116**: homes owned by each local authority, from 1979.
@@ -50,6 +53,22 @@
 #' rents, for average council rents, and for quarterly Right to Buy
 #' sales. The first time a table is read in a session the console says
 #' which applies; `sh_live_table()$lahs` says it for every table.
+#'
+#' @section National totals before 1991:
+#' Adding up the authorities gives a lower figure for council stock than
+#' table 104 in the early years: 4.66 million against 5.16 million at
+#' the end of 1978 (9.6 per cent lower), 4.80 million against 5.12
+#' million at the end of 1980 (6.3 per cent), and 3.89 million against
+#' 3.94 million at the end of 1990 (1.2 per cent). From 31 March 1991 the
+#' two agree to within 0.1 per cent in every year except 2001 and 2002
+#' (0.8 per cent), and that is also the first year table 104 shows
+#' "other public sector dwellings" as a column of its own (166,691
+#' homes). Before then they are counted with homes rented from local
+#' authorities. So the returns are complete for what they cover, each
+#' district's own homes, and the national series is the one to use for
+#' England before 1991. [sh_checks()] lists the years in which an
+#' authority's stock jumped, which is how homes from another public
+#' landlord show up in the returns.
 #'
 #' @section Housing association stock before 1997:
 #' Table 115 starts in 1997 and no earlier figures by local authority
@@ -102,6 +121,40 @@
 #' @examples
 #' # Which tables are supported, and when is LAHS the longer series?
 #' sh_live_table()[, c("table", "title", "coverage")]
+#' @examplesIf interactive()
+#' # 1. England's council stock, the national series. Cole and others (2015)
+#' # give 5.1 million in 1980 and 1.7 million in 2014.
+#' national <- sh_live_table(104)
+#' council <- national[national$measure == "local_authority", ]
+#' council[format(council$period_end, "%Y") %in% c("1980", "2014"), c("period_end", "value")]
+#' #> 5,119,000 at 31 December 1980; 1,668,772 at 31 March 2014
+#'
+#' # The same from the authorities' own returns: lower before 1991
+#' stock <- sh_live_table(116)
+#' sh_totals(stock)[, c("period_end", "value")]
+#'
+#' # 2. Households on waiting lists. An MHCLG research report on allocations
+#' # gives 1.16 million at 31 March 2019.
+#' lists <- sh_live_table(600)
+#' aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+#'
+#' # 3. Housing association homes in each area since 1997
+#' ha <- sh_live_table(115)
+#' sh_plot(ha, la = c("Hackney", "Islington"))
+#'
+#' # 4. Right to Buy sales by quarter, either side of the higher discounts
+#' # brought in in April 2012
+#' q <- sh_live_table(691, years = 2011:2013)
+#' aggregate(value ~ year_label + quarter, q, sum)
+#' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
+#'
+#' # Council stock on the boundaries of 2015
+#' sh_live_table(116, geography = 2015)
+#' @seealso [sh_stock()], [sh_rents()] and [sh_waiting_lists()], which
+#'   are shortcuts to these tables; [sh_lahs()]; [sh_sales()]
+#' @examples
+#' # Which tables are supported, and when is LAHS the longer series?
+#' sh_live_table()[, c("table", "title", "coverage")]
 #' sh_live_table()$lahs[3]
 #' @examplesIf interactive()
 #' # 1. Households on waiting lists. An MHCLG research report on allocations
@@ -149,6 +202,7 @@ sh_live_table <- function(table = NULL, years = NULL,
       "i" = "Supported tables: {.val {reg$table}}. {.code sh_live_table()} lists them."
     ), class = "socialhousingR_unknown_table")
   }
+  if (id == "104") return(live_table_104(years, drop, file, refresh))
   if (geo$mode == "current" || geo$regroup) {
     if (grepl("per_week", spec$unit)) cli::cli_abort(c(
       "Rents are averages, so they cannot be added together into merged authorities.",
@@ -201,6 +255,53 @@ live_tables_list <- function() {
   reg <- sh_extdata("live_tables.csv")
   tibble::as_tibble(reg[, c("table", "title", "measure", "landlord", "unit",
                             "timing", "status", "coverage", "scope", "note", "lahs")])
+}
+
+# Table 104 is a national series by tenure, not a table by authority.
+live_table_104 <- function(years, drop, file, refresh, call = rlang::caller_env()) {
+  if (is.null(file)) {
+    got <- sh_fetch("live_table_104", refresh = refresh)
+  } else {
+    check_file(file)
+    got <- list(path = file, url = NA_character_, retrieved = as.Date(file.info(file)$mtime))
+  }
+  rows <- read_guard(ods_sheet_rows(got$path, "\"LT_104\""), got$path, "live table 104")
+  head <- which(vapply(rows, function(r) length(r) >= 8L && identical(r[1], "Date") && identical(r[2], "Year"), logical(1)))
+  if (length(head) != 1L) {
+    cli::cli_abort(c(
+      "This does not look like live table 104.",
+      "i" = "It should be the file named {.file LiveTable104.ods}."
+    ), class = "socialhousingR_wrong_file", call = call)
+  }
+  body <- rows[(head + 1L):length(rows)]
+  body <- body[vapply(body, function(r) length(r) >= 8L && grepl("^[0-9]{4}$", r[2]), logical(1))]
+  tenures <- c(owner_occupied = 3L, private_rented = 4L, housing_association = 5L,
+               local_authority = 6L, other_public_sector = 7L, all_dwellings = 8L)
+  day <- vapply(body, `[`, character(1), 1)
+  yr <- as.integer(vapply(body, `[`, character(1), 2))
+  when <- as.Date(paste(day, yr), format = "%d %B %Y")
+  # A count at 31 March or 1 April closes the financial year before it;
+  # one at 31 December falls inside the year it is named for.
+  fy <- ifelse(grepl("December", day), yr, yr - 1L)
+  pieces <- lapply(names(tenures), function(t) {
+    raw <- vapply(body, `[`, character(1), tenures[[t]])
+    value <- suppressWarnings(as.numeric(gsub(",", "", raw)))
+    tibble::tibble(
+      nation = "England", la_code = "E92000001", la_name = "England", year = fy,
+      year_label = year_label(fy), period_start = when, period_end = when,
+      frequency = "annual", status = "final", measure = t, code = "live_table_104",
+      landlord = if (t %in% c("local_authority", "housing_association")) t else NA_character_,
+      unit = "dwellings", value = value, raw = raw,
+      flag = ifelse(is.na(value), raw, NA_character_))
+  })
+  out <- do.call(rbind, pieces)
+  if (!is.null(years)) {
+    check_years_found(years, out$year, "live table 104")
+    out <- out[out$year %in% years, , drop = FALSE]
+  }
+  if (drop == "missing") out <- out[!is.na(out$value), , drop = FALSE]
+  out <- out[order(out$period_end, match(out$measure, names(tenures))), , drop = FALSE]
+  set_provenance(out, "Live Table 104", got$url, got$retrieved)
 }
 
 # Read a sheet into a list of character vectors, one per row.

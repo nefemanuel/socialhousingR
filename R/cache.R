@@ -166,6 +166,52 @@ sh_fetch <- function(id, refresh = FALSE) {
   list(path = dest, url = url, retrieved = Sys.Date())
 }
 
+# The file for one year of a source that publishes a page a year. `march`
+# is the year the reporting period ends in (2024 for 2023 to 2024).
+sh_fetch_year <- function(id, march, refresh = FALSE) {
+  src <- sh_registry()
+  row <- src[src$id == id, , drop = FALSE]
+  ext <- tools::file_ext(row$fallback_url)
+  dir <- sh_cache_dir()
+  dest <- file.path(dir, paste0(id, "_", march, ".", ext))
+  meta <- file.path(dir, paste0(id, "_", march, ".url"))
+  if (file.exists(dest) && !refresh) {
+    url <- if (file.exists(meta)) readLines(meta, warn = FALSE)[1] else NA_character_
+    return(list(path = dest, url = url, retrieved = as.Date(file.info(dest)$mtime)))
+  }
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  txt <- govuk_get(row$collection_page)
+  pages <- if (is.null(txt)) character() else govuk_find_pages(txt, row$page_pattern)
+  page <- pages[grepl(paste0("-", march, "$"), pages)]
+  url <- if (length(page)) govuk_resolve(page[1], row$file_pattern) else NULL
+  if (is.null(url)) {
+    cli::cli_abort(c(
+      "Could not find {.val {row$title}} for the year to March {march}.",
+      "i" = if (is.null(txt)) "GOV.UK could not be reached. Check your connection." else
+        "The years published are listed at {.url {row$collection_page}}."
+    ), class = "socialhousingR_network_error")
+  }
+  cli::cli_inform("Downloading {.val {row$title}} for the year to March {march} from GOV.UK.")
+  tmp <- tempfile(fileext = paste0(".", ext))
+  ok <- tryCatch({
+    httr2::req_perform(
+      httr2::req_retry(httr2::req_user_agent(httr2::request(url), sh_user_agent()), max_tries = 3),
+      path = tmp
+    )
+    TRUE
+  }, error = function(e) e)
+  if (!isTRUE(ok)) {
+    cli::cli_abort(c(
+      "Could not download {.val {row$title}} for the year to March {march}.",
+      "i" = "Tried {.url {url}}.",
+      "x" = conditionMessage(ok)
+    ), class = "socialhousingR_network_error")
+  }
+  file.copy(tmp, dest, overwrite = TRUE)
+  writeLines(url, meta)
+  list(path = dest, url = url, retrieved = Sys.Date())
+}
+
 # Once a cached file is a month old, look (at most once a week, and only
 # briefly) for a newer release, and say so if there is one. Nothing is
 # replaced without being asked: a figure should not change under a user
