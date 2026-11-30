@@ -107,7 +107,7 @@ social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
 sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE) / sum(social$value)
 
 # The Guardian: London's lists fell from 380,301 in 2012 to 255,729 in 2014
-london <- sh_areas(lists, la = "London")
+london <- sh_areas(lists, region = "London")
 aggregate(waiting_list ~ year_label, london[london$year \%in\% c(2011, 2013), ], sum)
 
 # Tunstall (2020): Right to Buy sales peaked at 167,000 in 1982/83

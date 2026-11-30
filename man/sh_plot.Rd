@@ -18,8 +18,7 @@ sh_plot(
 \arguments{
 \item{data}{A table returned by this package.}
 
-\item{la}{Places to show, by name or ONS code: local authorities, or a
-county, combined authority or region, as in \code{\link[=sh_areas]{sh_areas()}}.}
+\item{la}{Local authorities to show, by name or ONS code.}
 
 \item{region}{Regions to show; every authority in them gets a line. See
 \code{\link[=sh_regions]{sh_regions()}}.}
@@ -64,9 +63,9 @@ sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales")
 sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
         years = 2005:2020)
 
-# 3. A larger place gives every authority in it a line
-sh_plot(x, la = "London", measure = "council_stock", years = 2010:2024)
-sh_plot(x, la = "Kent", measure = "waiting_list")
+# 3. A region or county gives every authority in it a line
+sh_plot(x, region = "London", measure = "council_stock", years = 2010:2024)
+sh_plot(x, county = "Kent", measure = "waiting_list")
 
 # 4. Several measures get a panel each
 sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))

@@ -26,9 +26,7 @@ than one.}
 \item{year}{The financial year to map, by starting year. The default
 is the latest year in the table.}
 
-\item{la}{Places to show: local authorities, or a county, combined
-authority or region by name, as in \code{\link[=sh_areas]{sh_areas()}} (\code{la = "London"}).
-Leave out to show every authority.}
+\item{la}{Local authorities to show. Leave out to show every authority.}
 
 \item{region}{Regions to show, for example \code{"South East"}.}
 
@@ -68,13 +66,13 @@ x <- sh_lahs(c("council stock", "vacancy rate", "waiting list"))
 
 # 1. Where in London is council housing concentrated, and where does most of
 # it stand empty?
-sh_map(x, measure = "council_stock", year = 2023, la = "London")
-sh_map(x, measure = "vacancy_rate", year = 2023, la = "London")
+sh_map(x, measure = "council_stock", year = 2023, region = "London")
+sh_map(x, measure = "vacancy_rate", year = 2023, region = "London")
 
 # 2. Waiting lists across a region, a county and a combined authority
-sh_map(x, measure = "waiting_list", year = 2024, la = "South East")
-sh_map(x, measure = "waiting_list", year = 2024, la = "Kent")
-sh_map(x, measure = "waiting_list", year = 2024, la = "Greater Manchester")
+sh_map(x, measure = "waiting_list", year = 2024, region = "South East")
+sh_map(x, measure = "waiting_list", year = 2024, county = "Kent")
+sh_map(x, measure = "waiting_list", year = 2024, combined_authority = "Greater Manchester")
 
 # 3. A few authorities, and a title of your own
 sh_map(x, measure = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +

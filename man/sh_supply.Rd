@@ -98,7 +98,7 @@ sh_areas(who, la = "Hackney")[, c("year_label", "provider", "value")]
 # Completions against starts, and a map of London
 both <- sh_supply(activity = c("completions", "starts"), years = 2024)
 aggregate(value ~ activity + tenure, both, sum)
-sh_map(social, year = 2024, la = "London")
+sh_map(social, year = 2024, region = "London")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

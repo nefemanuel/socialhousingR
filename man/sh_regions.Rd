@@ -17,9 +17,9 @@ with the counties and combined authorities.
 \examples{
 sh_regions()
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# A region is named like any other place
+# Name a region with `region`
 lists <- sh_waiting_lists()
-london <- sh_areas(lists, la = "London")
+london <- sh_areas(lists, region = "London")
 
 # Households on the waiting list for every social rent home completed, by
 # region, 2024-25. Shelter found between 61 and 237; the revised files give
