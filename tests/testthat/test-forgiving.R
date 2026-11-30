@@ -35,7 +35,7 @@ test_that("place names are matched without punctuation and by whole words", {
   expect_equal(resolve_la("hull", d), "Kingston upon Hull, City of")
   expect_equal(resolve_la("newcastle under lyme", d), "Newcastle-under-Lyme")
   expect_error(resolve_la("Newcastle", d), "more than one")
-  expect_error(resolve_la("Kent", d), "not counties")
+  expect_error(resolve_la("Kent", d), "is a county")
   expect_equal(near_matches("Hackny", c("Bracknell Forest", "Hackney"))[1], "Hackney")
 })
 

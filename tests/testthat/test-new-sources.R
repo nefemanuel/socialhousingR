@@ -1,0 +1,108 @@
+fxn <- function(name) test_path("fixtures", name)
+
+test_that("affordable housing supply is read and added up as asked", {
+  x <- sh_supply(file = fxn("sample_supply.csv"))
+  expect_true(all(c("la_code", "la_name", "year", "activity", "tenure", "value") %in% names(x)))
+  expect_setequal(unique(x$activity), "completions")
+  hk <- x[x$la_name == "Hackney" & x$year == 2023, ]
+  expect_equal(hk$value[hk$tenure == "Social Rent"], 17)
+  expect_equal(hk$value[hk$tenure == "Shared Ownership"], 35)
+  one <- sh_supply(by = "none", file = fxn("sample_supply.csv"))
+  expect_equal(one$value[one$la_name == "Hackney" & one$year == 2023], sum(hk$value))
+  expect_false(anyDuplicated(one[c("la_name", "year")]) > 0)
+})
+
+test_that("supply can be filtered by tenure, provider and activity, typed loosely", {
+  f <- fxn("sample_supply.csv")
+  sr <- sh_supply(tenure = "social rent", by = "none", file = f)
+  expect_true(all(sr$measure == "social_rent_completions"))
+  expect_match(sh_notes(sr)$note, "Social Rent")
+  st <- sh_supply(activity = "starts", by = "provider", file = f)
+  expect_true(all(st$activity == "starts"))
+  expect_true(all(st$provider %in% c("housing_association", "local_authority", "non_registered", "unknown")))
+  expect_error(sh_supply(tenure = "council", file = f), class = "socialhousingR_bad_argument")
+  expect_error(sh_supply(file = fxn("sample_sales.csv")), class = "socialhousingR_wrong_file")
+  expect_error(sh_supply(years = 1950, file = f))
+})
+
+test_that("supply keeps homes with no authority and merges into current ones", {
+  f <- fxn("sample_supply.csv")
+  x <- sh_supply(by = "none", file = f)
+  expect_true(any(is.na(x$la_code) & x$la_name == "Unknown local authority"))
+  cur <- sh_supply(by = "none", geography = "current", file = f)
+  expect_true("Bournemouth, Christchurch and Poole" %in% cur$la_name)
+  expect_equal(sum(cur$value), sum(x$value))
+})
+
+test_that("the Regulator's housing association data is read by area and year", {
+  skip_if_not_installed("readxl")
+  f <- fxn("sample_rsh_trend.xlsx")
+  x <- sh_rsh(file = f)
+  expect_setequal(unique(x$la_name), c("Adur", "Hackney", "Islington"))
+  expect_equal(sort(unique(x$year)), c(2016L, 2017L))   # 31 March 2017 and 2018
+  hk <- x[x$la_name == "Hackney" & x$year == 2016, ]
+  expect_equal(hk$ha_social_stock, 26581)
+  expect_equal(hk$ha_vacancy_rate, 100 * hk$ha_vacant_total / hk$ha_large_provider_general_needs)
+  eng <- sh_rsh("social stock", level = "england", file = f)
+  expect_equal(eng$ha_social_stock, c(2672026, 2708355))
+  expect_true(all(is.na(eng$la_code)))
+  expect_equal(sh_rsh("ha_rent_net", level = "region", file = f)$la_name, c("London", "London"))
+})
+
+test_that("the Regulator's measures are explained and mistakes are caught", {
+  skip_if_not_installed("readxl")
+  f <- fxn("sample_rsh_trend.xlsx")
+  x <- sh_rsh(c("rent net", "ha_nondecent_share"), file = f)
+  n <- sh_notes(x)
+  expect_match(n$note[n$name == "ha_rent_net"], "Large providers only")
+  expect_match(n$note[n$name == "ha_rent_net"], "(Avg_GN_net_rent|Average_GN_NET)")
+  expect_match(n$note[n$name == "ha_nondecent_share"], "Calculated by socialhousingR")
+  expect_error(sh_rsh("rents", file = f), class = "socialhousingR_bad_argument")
+  expect_error(sh_rsh(file = fxn("sample_cor1_2007-08.xlsx")), class = "socialhousingR_wrong_file")
+  expect_equal(nrow(sh_rsh_measures()), 33L)
+  expect_true(all(nchar(sh_rsh_measures()$name) <= 40))
+})
+
+test_that("CORE summary tables are listed and read as published", {
+  f <- fxn("sample_core_tenancies.ods")
+  tabs <- sh_core_tables(file = f)
+  expect_equal(tabs$table, c("1a", "2c"))
+  x <- sh_core("1a", file = f)
+  expect_equal(names(x), c("year", "year_label", "total", "sr_general_needs_la", "sr_general_needs_prp"))
+  expect_equal(x$year, c(2024L, 2023L, 1995L))
+  expect_equal(x$total, c(262942, 260481, NA))       # [nc] is missing
+  expect_equal(x$sr_general_needs_prp[3], 141321)
+  expect_match(sh_notes(x)$note[sh_notes(x)$name == "sr_general_needs_la"], "weighted for non-response")
+  expect_equal(attr(x, "title"), "New social housing lettings by letting type, 1995/96 to 2024/25")
+  y <- sh_core("Table 2c", file = f)
+  expect_equal(y$percentage, c(28.4, 29.7))
+  expect_equal(y$number_of_bedrooms, c(1, 2))
+  expect_error(sh_core("9z", file = f), class = "socialhousingR_bad_argument")
+  expect_error(sh_core("1a", file = fxn("sample_live_table_115.ods")), class = "socialhousingR_wrong_file")
+})
+
+test_that("counties and combined authorities can be chosen", {
+  d <- data.frame(la_code = c("E09000012", "E09000019", "E08000035", "E07000105", "E06000052"),
+                  la_name = c("Hackney", "Islington", "Leeds", "Ashford", "Cornwall"),
+                  year = 2020L, value = 1:5)
+  expect_equal(sh_areas(d, county = "inner london")$la_name, c("Hackney", "Islington"))
+  expect_equal(sh_areas(d, county = "Kent")$la_name, "Ashford")
+  expect_equal(sh_areas(d, combined_authority = "West Yorkshire Combined Authority")$la_name, "Leeds")
+  expect_equal(sh_areas(d, county = "kent", combined_authority = "west yorkshire")$la_name, c("Leeds", "Ashford"))
+  expect_error(sh_areas(d, county = "Cornwall"), "unitary authority")
+  expect_error(sh_areas(d, county = "West"), "It could be")
+  expect_error(sh_areas(d, la = "Kent"), "is a county")
+  expect_equal(nrow(sh_counties()), 29L)
+  expect_true("Greater Manchester" %in% sh_combined_authorities()$combined_authority_name)
+  expect_equal(sum(sh_counties()$authorities[sh_counties()$county_name %in% c("Inner London", "Outer London")]), 33L)
+})
+
+test_that("the new sources can be found by searching", {
+  expect_equal(suppressMessages(sh_find("affordable completed"))$how[1], "sh_supply()")
+  ha <- suppressMessages(sh_find("housing association rent"))
+  expect_equal(ha$source[1], "rsh")
+  expect_true("ha_rent_net" %in% ha$name)
+  expect_equal(chart_title("ha_social_stock"), "Housing association social stock")
+  expect_true("sh_core_tables(\"tenancies\")" %in% suppressMessages(sh_find("lettings"))$how)
+  expect_true(all(c("supply", "rsh", "core_tenancies") %in% sh_sources()$id))
+})
