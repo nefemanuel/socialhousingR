@@ -38,6 +38,17 @@
 #' Quarterly tables are returned by quarter, with `frequency` set to
 #' `"quarterly"` and a `quarter` column (1 is April to June).
 #'
+#' @section Live tables and the Local Authority Housing Statistics:
+#' Most of what councils report about their own housing is in one file,
+#' the Local Authority Housing Statistics, and usually for more years
+#' than the live table drawn from it. [sh_lahs()] is the first place to
+#' look for figures by authority. The live tables are the right source
+#' for England and regional totals, which include the publisher's
+#' estimates for missing returns, for housing association stock and
+#' rents, for average council rents, and for quarterly Right to Buy
+#' sales. The first time a table is read in a session the console says
+#' which applies; `sh_live_tables()$lahs` says it for every table.
+#'
 #' @section Housing association stock before 1997:
 #' Table 115 starts in 1997 and no earlier figures by local authority
 #' have been published. The Local Authority Housing Statistics open data
@@ -143,6 +154,10 @@ sh_live_table <- function(table, years = NULL,
   if (spec$timing != "quarter") out$quarter <- NULL
 
   out <- tibble::as_tibble(out)
+  if (!is.na(spec$lahs) && nzchar(spec$lahs)) {
+    cli::cli_inform(c("i" = spec$lahs), .frequency = "once",
+                    .frequency_id = paste0("socialhousingR_live_", id))
+  }
   set_provenance(out, paste("Live Table", id), got$url, got$retrieved)
 }
 
@@ -150,14 +165,17 @@ sh_live_table <- function(table, years = NULL,
 #'
 #' @return A tibble with one row per table: its number, title, the name
 #'   used in the `measure` column, whose housing it describes, the unit,
-#'   whether it is still updated, the years covered and a note.
+#'   whether it is still updated, the years covered, a note, and `lahs`:
+#'   whether the Local Authority Housing Statistics hold the same measure
+#'   for longer or in more detail, and when this table is the better
+#'   source.
 #' @examples
 #' sh_live_tables()
 #' @export
 sh_live_tables <- function() {
   reg <- sh_extdata("live_tables.csv")
   tibble::as_tibble(reg[, c("table", "title", "measure", "landlord", "unit",
-                            "timing", "status", "coverage", "scope", "note")])
+                            "timing", "status", "coverage", "scope", "note", "lahs")])
 }
 
 # Read a sheet into a list of character vectors, one per row.
