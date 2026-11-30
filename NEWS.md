@@ -1,4 +1,4 @@
-# socialhousingR (development version)
+# socialhousingR 0.0.0.9000
 
 * First skeleton: `sh_lahs()`, `sh_la_lookup()`, `sh_dictionary()`,
   `sh_define()`, `sh_sources()`, `sh_cite()` and cache helpers.
@@ -163,3 +163,28 @@
   `sh_combined_authorities()` are gone.
 * Examples on the help pages are plain calls on the full data. The
   bundled samples (`sh_example()`) are for working offline.
+* New: `sh_checks()` lists figures that fail a plausibility check (rates
+  outside 0 to 100, very small bases, two counts that disagree, council
+  stock that doubles or halves in a year). Reading a worked-out rate
+  says when a result holds some. Published figures are never changed.
+* New: `sh_totals()` adds authorities up for England or by region,
+  county or combined authority, and refuses to add averages.
+* New: `sh_update()` finds newer releases of the files you hold and
+  fetches them. Links are found through each source's GOV.UK collection,
+  so a new year's page is picked up without a new version of the
+  package; the list of pages is also read from GitHub; and a cached file
+  more than a month old triggers a check for a newer one.
+* New: `sh_rsh(level = "landlord")` gives housing association stock for
+  each landlord in each area, from the Regulator's geographic look-up
+  tool.
+* `sh_housing_finance()` with nothing asked for lists the measures, and
+  `sh_finance_measures()`, `sh_finance_concepts()` and `sh_regions()`
+  are gone (`sh_areas()` lists the regions).
+* A getting-started article, `vignette("socialhousingR")`, which builds
+  without a download.
+* The warning about a finance measure matching more than one column now
+  names the measure and year. It only ever arose from a test fixture;
+  the real files give no duplicates.
+* The gap between summed council stock in 1980 and national estimates is
+  explained: the returns are complete, but hold only each district's own
+  homes.

@@ -10,9 +10,10 @@ Authors@R: c(
 Description: Downloads official statistics on social housing in England
     and returns tidy tables with one row per local authority per period.
     Covers the Local Authority Housing Statistics ('LAHS') open data,
-    revenue and capital outturn for housing, the housing live tables and
-    social housing sales, published by the Ministry of Housing,
-    Communities and Local Government. Tables carry a nation column, 'ONS'
+    revenue and capital outturn for housing, the housing live tables,
+    social housing sales and affordable housing supply, published by the
+    Ministry of Housing, Communities and Local Government, and housing
+    association returns published by the Regulator of Social Housing. Tables carry a nation column, 'ONS'
     area codes, explicit reporting periods, a label saying whose housing
     each figure describes and the publisher's missing-value markers, and
     can be aggregated to current local authority boundaries. Includes a
@@ -36,10 +37,13 @@ Imports:
 Suggests:
     data.table,
     ggplot2,
+    knitr,
     readxl,
+    rmarkdown,
     sf,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
+VignetteBuilder: knitr
 URL: https://github.com/nefemanuel/socialhousingR
 BugReports: https://github.com/nefemanuel/socialhousingR/issues

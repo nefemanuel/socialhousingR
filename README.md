@@ -92,8 +92,7 @@ remotes::install_github("nefemanuel/socialhousingR")
 install.packages(c("ggplot2", "sf"))   # optional: plots and maps
 ```
 
-The repository is private while the package is being developed, so the
-second line needs access to it.
+A walk-through with output is in the package: `vignette("socialhousingR")`.
 
 **2. Load it.**
 
@@ -337,6 +336,11 @@ homes.
 
 ```r
 sh_rsh()                                           # nothing asked for: the 33 measures
+
+# Who owns the housing association homes in one place?
+owners <- sh_rsh("social stock", level = "landlord")
+hackney <- sh_areas(owners, la = "Hackney")
+head(hackney[order(-hackney$ha_social_stock), c("landlord_name", "ha_social_stock")])
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
 sh_rsh("ha_social_stock", level = "england")       # or "region"
@@ -386,6 +390,70 @@ A county or region typed into `la` stops with a note saying which
 argument takes it. A unitary authority such as Cornwall is not in a
 county and is named with `la`. Tables keep one row per local authority;
 the package does not add them up into a county figure.
+
+## Adding places up
+
+`sh_totals()` adds the authorities in a table together, for England or
+by region, county or combined authority. Counts and money are summed;
+rents, prices and rates are left out, and the console says which.
+
+```r
+lists <- sh_lahs("waiting list", years = 2009:2016)
+sh_totals(lists)                          # England
+sh_totals(lists, by = "region")           # nine rows a year
+sh_plot(sh_totals(lists, by = "region"))  # a line per region
+```
+
+The result says how many authorities went into each total. Sums of
+authorities are not always the national figure: the publisher's totals
+include estimates for missing returns, and before 2001 the returns hold
+only the homes each district owned itself (4.76 million at 1 April 1980
+against national estimates of about 5.1 million). `?sh_totals` explains.
+
+## Figures that cannot be right
+
+Published returns contain some. The package never changes a published
+figure; it tells you when a result holds doubtful ones, and
+`sh_checks()` lists them.
+
+```r
+empty <- sh_lahs(c("council stock", "vacant council", "vacancy rate"))
+#> ! 5 rates in this result are above 100 per cent, which cannot be right.
+doubt <- sh_checks(empty)
+table(doubt$problem)
+```
+
+It checks for rates outside 0 to 100, rates of 50 per cent or more (a
+very small base), the two counts of vacant homes in the same return
+disagreeing, and council stock that more than doubles or halves in a
+year. The last matters for anything that uses an early year as its
+base: Milton Keynes, Basildon, Redditch and Tower Hamlets all took in
+homes from another public landlord in the 1980s and 1990s.
+
+## Keeping up to date
+
+The package keeps the file it downloaded, so that your figures do not
+change from one day to the next, and tells you when a newer one exists.
+
+```r
+sh_update(download = FALSE)   # what has a newer release?
+sh_update()                   # fetch it
+```
+
+Nothing needs a new version of the package when a publisher releases a
+new year:
+
+- The link to each file is read from its GOV.UK page at the moment of
+  download. For the sources that move to a new page every year (the
+  Regulator of Social Housing and CORE), the package looks through the
+  collection that lists each year's page and takes the newest.
+- The list of pages is also kept in this repository and read from here
+  about once a week, so a page that moves can be corrected for everyone
+  without reinstalling. `options(socialhousingR.registry = FALSE)` turns
+  that off.
+- A scheduled check in this repository runs every week: it looks for
+  new releases, reads each one with the package, and opens an issue if a
+  link has moved or a file's layout has changed.
 
 ## Totals and rates worked out for you
 
@@ -494,8 +562,8 @@ sh_map(stock, year = 2023, region = "South East")
 sh_map(stock, year = 2023, boundaries = "my_boundaries.shp")
 ```
 
-`sh_areas()` does the same filtering on its own, and `sh_regions()` lists
-the regions. Maps need the sf package and plots need ggplot2. Boundaries
+`sh_areas()` does the same filtering on its own, and with nothing in the
+brackets lists the regions, counties and combined authorities. Maps need the sf package and plots need ggplot2. Boundaries
 come from the Office for National Statistics and are downloaded once.
 
 Every reader takes `file =` so that it can be run on a copy you have
@@ -517,16 +585,16 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
 
 - England only.
 - Housing association data by area starts at 31 March 2017, the first
-  year in the Regulator's trend workbook. Figures for individual
-  landlords are not read; they are in the Regulator's own look-up tools.
+  year in the Regulator's trend workbook. By landlord
+  (`sh_rsh(level = "landlord")`) there is stock for the latest year
+  only; rents by landlord are in the Regulator's full data release,
+  which is not read.
 - CORE lettings are the England summary tables only. The publisher does
   not release lettings by local authority as open data, and the
   letting-level records are held by the UK Data Service under licence.
-- The Regulator and the CORE team publish each year's files on a new
-  page. Until the package is updated for a new release, download the
-  file and pass it with `file`.
-- Counties and combined authorities are filters. The package does not
-  add authorities up into a county total.
+- A new release can change the layout of a file as well as its
+  figures. If a reader then stops with a message about the layout, pass
+  the previous file with `file` and report it.
 - Housing Revenue Account lines start in 2012-13, when they joined RO4.
   Revenue outturn before 2008-09 is not included.
 - Finance figures before 2017-18 (revenue) and 2018-19 (capital) come
