@@ -4,14 +4,19 @@
 \alias{sh_totals}
 \title{Totals for England, regions, counties or combined authorities}
 \usage{
-sh_totals(data, by = c("england", "region", "county", "combined_authority"))
+sh_totals(
+  data,
+  by = c("england", "region", "county", "combined_authority", "la")
+)
 }
 \arguments{
 \item{data}{A table returned by this package, with one row per local
 authority.}
 
 \item{by}{What to total by: \code{"england"} (the default), \code{"region"},
-\code{"county"} or \code{"combined_authority"}.}
+\code{"county"}, \code{"combined_authority"} or \code{"la"}. \code{"la"} keeps one row
+for each local authority and period. Use it for a table that has
+several rows for each, such as sales by scheme from \code{\link[=sh_sales]{sh_sales()}}.}
 }
 \value{
 A tibble with one row per place and period. \code{la_code} and

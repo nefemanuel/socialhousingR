@@ -48,7 +48,7 @@ If the table has several rows for an authority in one period, for
 example sales split by scheme, they are added together and a message
 says so. Filter the table first to plot one category.
 
-With more than eight authorities the lines are drawn in one colour and
+With more than twelve authorities the lines are drawn in one colour and
 the legend is left out.
 }
 \examples{
