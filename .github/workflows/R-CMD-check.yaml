@@ -24,7 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest, r: 'release'}
+          # macOS is left out for now: GitHub did not start the macOS job when it
+          # was tried on 1 December 2026. Add it back before a CRAN release:
+          # - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest, r: 'release'}
