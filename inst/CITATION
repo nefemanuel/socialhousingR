@@ -1,0 +1,13 @@
+yr <- if (is.null(meta$Date)) format(Sys.Date(), "%Y") else sub("-.*", "", meta$Date)
+bibentry(
+  bibtype = "Manual",
+  title = "socialhousingR: Access and Harmonise Official Social Housing Data",
+  author = person("Neftalem", "Emanuel"),
+  year = yr,
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/nefemanuel/socialhousingR",
+  textVersion = paste0(
+    "Emanuel, N. (", yr, "). socialhousingR: Access and Harmonise Official Social Housing Data. R package version ",
+    meta$Version, ". https://github.com/nefemanuel/socialhousingR"
+  )
+)
