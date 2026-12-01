@@ -1,5 +1,8 @@
 # socialhousingR 0.0.0.9000
 
+* `sh_totals(by = "la")` keeps one row for each local authority and period.
+* `sh_plot()` gives up to twelve lines their own colour and a legend, so the nine regions can be told apart.
+
 * The repository is public. The README is now a short start page; the detail moved to `vignette("guide")`.
 * `citation("socialhousingR")` gives a citation for the package.
 
