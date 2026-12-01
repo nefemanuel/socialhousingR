@@ -24,9 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          # macOS is left out while the repository is private, because its
-          # minutes count ten times over. Add it back before a CRAN release:
-          # - {os: macos-latest, r: 'release'}
+          - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest, r: 'release'}
