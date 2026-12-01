@@ -1,4 +1,4 @@
-# Every Monday: look for new releases of the published files, read each
+# On the 2nd of each month: look for new releases of the published files, read each
 # one with the package, and say what was found.
 #
 # - A new link is written to inst/extdata/sources.csv and committed, so
@@ -8,7 +8,7 @@
 
 on:
   schedule:
-    - cron: '17 6 * * 1'
+    - cron: '17 6 2 * *'
   workflow_dispatch:
 
 name: check-sources
@@ -41,7 +41,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add inst/extdata/sources.csv
-            git commit -m "Update source links (weekly check)"
+            git commit -m "Update source links (monthly check)"
             git push
           fi
       - name: Open an issue if something failed
