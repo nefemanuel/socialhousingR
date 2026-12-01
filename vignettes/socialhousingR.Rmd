@@ -113,7 +113,7 @@ years when an authority's stock more than doubled, which is what homes
 arriving from another public landlord looks like:
 
 ```{r}
-doubt[grepl("doubled", doubt$problem), c("la_name", "year_label", "value")]
+doubt[grepl("jumped", doubt$problem), c("la_name", "year_label", "value")]
 ```
 
 ## 6. See it
