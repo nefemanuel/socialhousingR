@@ -14,7 +14,10 @@
 #'   the larger places that can be named.
 #' @param la Local authorities to keep, by name or ONS code. Only local
 #'   authorities: a county or region named here stops with a note saying
-#'   which argument takes it.
+#'   which argument takes it. Put a minus sign in front to leave places
+#'   out instead: `la = -c("Hackney", "Islington")`. The same works for
+#'   `region`, `county` and `combined_authority`, and in [sh_plot()] and
+#'   [sh_map()].
 #' @param region Regions to keep, for example `"London"` or
 #'   `"South East"`.
 #' @param county Counties to keep: the shire counties, the six
@@ -47,6 +50,7 @@
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' x <- sh_areas(sh_lahs("council stock", years = 2023), county = "London")
 #' stopifnot(nrow(x) == 33)
+#' stopifnot(nrow(sh_areas(x, la = -c("Hackney", "Islington"))) == 31)
 #' options(old)
 #' }
 #' # The larger places that can be named
@@ -57,6 +61,11 @@
 #' # One authority, several, or a code
 #' sh_areas(lists, la = "Hackney")
 #' sh_areas(lists, la = c("hackney", "E09000019"))
+#'
+#' # A minus sign leaves places out: every authority but these two,
+#' # then London without the City
+#' sh_areas(lists, la = -c("Hackney", "Islington"))
+#' sh_areas(lists, region = "London", la = -"City of London")
 #'
 #' # A larger place has its own argument. London's waiting lists fell from 380,301 in 2012
 #' # to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
@@ -75,31 +84,70 @@ sh_areas <- function(data = NULL, la = NULL, region = NULL, county = NULL,
                      combined_authority = NULL) {
   if (is.null(data)) return(areas_list())
   check_frame(data)
-  la <- check_names(la, "la")
-  region <- check_names(region, "region")
-  county <- check_names(county, "county")
-  combined_authority <- check_names(combined_authority, "combined_authority")
-  check_la_only(la, data)
-  if (is.null(la) && is.null(region) && is.null(county) && is.null(combined_authority)) return(data)
-  keep <- rep(FALSE, nrow(data))
-  if (!is.null(la)) {
-    keep <- keep | (!is.na(data$la_name) & data$la_name %in% resolve_la(la, data))
+  given <- list(la = place_arg(rlang::enquo(la)), region = place_arg(rlang::enquo(region)),
+                county = place_arg(rlang::enquo(county)),
+                combined_authority = place_arg(rlang::enquo(combined_authority)))
+  # A minus sign in front, as in la = -c("Hackney"), means every place but these.
+  leave_out <- lapply(given, function(x) if (is_not(x)) as.character(unclass(x)))
+  given <- lapply(given, function(x) if (is_not(x)) NULL else x)
+  for (kind in names(given)) {
+    given[kind] <- list(check_names(given[[kind]], kind))
+    leave_out[kind] <- list(check_names(leave_out[[kind]], kind))
   }
-  if (!is.null(region)) {
-    keep <- keep | (region_of(data$la_code) %in% resolve_region(region))
+  check_la_only(given$la, data)
+  check_la_only(leave_out$la, data)
+  if (all(vapply(given, is.null, logical(1))) && all(vapply(leave_out, is.null, logical(1)))) return(data)
+
+  matches <- function(set) {
+    hit <- rep(FALSE, nrow(data))
+    if (!is.null(set$la)) hit <- hit | (!is.na(data$la_name) & data$la_name %in% resolve_la(set$la, data))
+    if (!is.null(set$region)) hit <- hit | (region_of(data$la_code) %in% resolve_region(set$region))
+    if (!is.null(set$county)) hit <- hit | (group_of(data$la_code, "county") %in% resolve_group(set$county, "county"))
+    if (!is.null(set$combined_authority)) {
+      hit <- hit | (group_of(data$la_code, "combined_authority") %in%
+                      resolve_group(set$combined_authority, "combined_authority"))
+    }
+    hit
   }
-  if (!is.null(county)) {
-    keep <- keep | (group_of(data$la_code, "county") %in% resolve_group(county, "county"))
-  }
-  if (!is.null(combined_authority)) {
-    keep <- keep | (group_of(data$la_code, "combined_authority") %in%
-                      resolve_group(combined_authority, "combined_authority"))
-  }
+  keep <- if (all(vapply(given, is.null, logical(1)))) rep(TRUE, nrow(data)) else matches(given)
+  keep <- keep & !matches(leave_out)
   out <- data[keep, , drop = FALSE]
   if (!nrow(out)) {
     cli::cli_abort("No rows are left for the chosen areas.", class = "socialhousingR_no_data")
   }
   out
+}
+
+# Reads a place argument as the user typed it. A minus sign in front,
+# la = -c("Hackney", "Islington"), marks the places to leave out.
+place_arg <- function(quo) {
+  expr <- rlang::quo_get_expr(quo)
+  if (rlang::is_call(expr, "-", n = 1)) {
+    val <- rlang::eval_tidy(expr[[2]], env = rlang::quo_get_env(quo))
+    if (is.null(val)) return(NULL)
+    if (is_not(val)) return(as.character(unclass(val)))
+    return(structure(val, class = c("sh_not", class(val))))
+  }
+  rlang::eval_tidy(quo)
+}
+
+is_not <- function(x) inherits(x, "sh_not")
+
+# For the chart functions: takes the places marked with a minus sign out
+# of the table, and returns what is left to choose from.
+leave_places_out <- function(data, la, region, county, combined_authority) {
+  set <- list(la = la, region = region, county = county, combined_authority = combined_authority)
+  neg <- vapply(set, is_not, logical(1))
+  left <- 0L
+  if (any(neg)) {
+    before <- length(unique(data$la_code))
+    data <- sh_areas(data, la = if (neg[["la"]]) la, region = if (neg[["region"]]) region,
+                     county = if (neg[["county"]]) county,
+                     combined_authority = if (neg[["combined_authority"]]) combined_authority)
+    left <- before - length(unique(data$la_code))
+    set[neg] <- list(NULL)
+  }
+  c(list(data = data, left_out = left), set)
 }
 
 # The nine regions and how many of today's authorities each holds.
@@ -316,7 +364,10 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' @param by What to total by: `"england"` (the default), `"region"`,
 #'   `"county"`, `"combined_authority"` or `"la"`. `"la"` keeps one row
 #'   for each local authority and period. Use it for a table that has
-#'   several rows for each, such as sales by scheme from [sh_sales()].
+#'   several rows for each, such as sales by scheme from [sh_sales()] or
+#'   stock by landlord from [sh_rsh()]. A table that already has one row
+#'   for each authority and period comes back with its figures unchanged,
+#'   averages and rates included.
 #'
 #' @details
 #' A total is the sum of the authorities that have a figure. The
@@ -378,6 +429,12 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   keep_attr <- attributes(data)[c("sh_source", "sh_notes", "title")]
   d <- as.data.frame(data, stringsAsFactors = FALSE)
   d <- d[!is.na(d$la_code), , drop = FALSE]
+  if (!nrow(d)) {
+    cli::cli_abort(c(
+      "This table has no local authorities to total.",
+      "i" = "It is already a total, for England or for regions. Ask for the figures by local authority first, for example with {.code level = \"la\"}."
+    ), class = "socialhousingR_no_data")
+  }
 
   if (by == "england") {
     code <- rep("E92000001", nrow(d)); name <- rep("England", nrow(d))
@@ -414,10 +471,25 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
                  "percent|per_person|_price( |$)|rent_(net|gross)( |$)|service_charge( |$)|relet_days|epc_rating"), text)
   }
   skip_cols <- c("year", "quarter")
+  never_key <- c("la_code", "la_name", "status", "raw", "flag", "source_file", "source_item",
+                 "county_name", "region_name")
+  long_keys <- function(d) {
+    is_text <- vapply(d, function(x) is.character(x) || is.factor(x) || inherits(x, "Date"), logical(1))
+    setdiff(names(d)[is_text | names(d) %in% skip_cols], never_key)
+  }
+  wide_keys <- function(d) intersect(c("nation", "year", "year_label", "quarter", "period_start", "period_end", "frequency"), names(d))
+  # With by = "la", a table that already has one row for each authority
+  # and period is not added to anything, so averages and rates are kept.
+  one_each <- FALSE
+  if (by == "la") {
+    kc <- if (long) long_keys(d) else wide_keys(d)
+    k <- do.call(paste, c(list(code), lapply(d[kc], function(x) ifelse(is.na(x), "", as.character(x))), sep = "\r"))
+    one_each <- !anyDuplicated(k)
+  }
   if (long) {
     unit <- if ("unit" %in% names(d)) d$unit else rep(NA_character_, nrow(d))
     mname <- if ("measure" %in% names(d)) d$measure else rep("value", nrow(d))
-    bad <- mapply(not_added, mname, unit)
+    bad <- if (one_each) rep(FALSE, nrow(d)) else mapply(not_added, mname, unit)
     if (any(bad)) {
       left <- unique(mname[bad])
       if (all(bad)) {
@@ -429,15 +501,12 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
       cli::cli_inform(c("!" = "Not added, because {?it is an average or rate/they are averages or rates}: {.val {left}}."))
       d <- d[!bad, , drop = FALSE]; code <- code[!bad]; name <- name[!bad]
     }
-    never_key <- c("la_code", "la_name", "status", "raw", "flag", "source_file", "source_item",
-                   "county_name", "region_name")
-    is_text <- vapply(d, function(x) is.character(x) || is.factor(x) || inherits(x, "Date"), logical(1))
-    key_cols <- setdiff(names(d)[is_text | names(d) %in% skip_cols], never_key)
+    key_cols <- long_keys(d)
     num_cols <- intersect(c("value", "value_real"), names(d))
   } else {
-    key_cols <- intersect(c("nation", "year", "year_label", "quarter", "period_start", "period_end", "frequency"), names(d))
+    key_cols <- wide_keys(d)
     num_cols <- setdiff(names(d)[vapply(d, is.numeric, logical(1))], skip_cols)
-    bad <- vapply(num_cols, not_added, logical(1))
+    bad <- if (one_each) rep(FALSE, length(num_cols)) else vapply(num_cols, not_added, logical(1))
     if (any(bad)) {
       if (all(bad)) {
         cli::cli_abort(c(

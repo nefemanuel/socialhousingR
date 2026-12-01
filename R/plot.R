@@ -5,7 +5,8 @@
 #' way.
 #'
 #' @param data A table returned by this package.
-#' @param la Local authorities to show, by name or ONS code.
+#' @param la Local authorities to show, by name or ONS code. A minus
+#'   sign in front leaves them out: `la = -c("Hackney", "Islington")`.
 #' @param region Regions to show; every authority in them gets a line.
 #'   `sh_areas()` lists them.
 #' @param county,combined_authority Counties or combined authorities to
@@ -55,7 +56,13 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL) {
   rlang::check_installed("ggplot2", reason = "to draw plots.")
+  check_frame(data)
+  pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
+                         place_arg(rlang::enquo(county)), place_arg(rlang::enquo(combined_authority)))
+  data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
+  combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
+  if (pl$left_out > 0L) d$where <- paste0(d$where, ", leaving out ", pl$left_out, if (pl$left_out == 1L) " authority" else " authorities")
   x <- d$data
   n_la <- length(unique(x$la_name))
   many <- n_la > 12L

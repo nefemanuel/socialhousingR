@@ -5,6 +5,7 @@
 #'
 #' @inheritParams sh_plot
 #' @param la Local authorities to show. Leave out to show every authority.
+#'   A minus sign in front leaves them out: `la = -c("Hackney")`.
 #' @param region Regions to show, for example `"South East"`.
 #' @param county,combined_authority Counties or combined authorities to
 #'   show, for example `county = "Kent"` or
@@ -60,6 +61,11 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
     year <- max(data$year[!is.na(v)], na.rm = TRUE)
   }
+  check_frame(data)
+  pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
+                         place_arg(rlang::enquo(county)), place_arg(rlang::enquo(combined_authority)))
+  data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
+  combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
   x <- d$data
   if (length(unique(x$measure)) > 1L) {
