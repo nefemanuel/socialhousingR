@@ -34,6 +34,9 @@ remotes::install_github("nefemanuel/socialhousingR")
 Charts need ggplot2 and maps need sf. Install them if you want either:
 `install.packages(c("ggplot2", "sf"))`.
 
+To have the two guides available inside R as well, install with
+`remotes::install_github("nefemanuel/socialhousingR", build_vignettes = TRUE)`.
+
 ## Five minutes to a first result
 
 **1. Find what you want.** Search in plain words. The answer tells you
@@ -112,8 +115,8 @@ Also in the package:
 
 | | |
 |---|---|
-| A walk-through with output | `vignette("socialhousingR")` |
-| The full guide: sources, names, boundaries, aggregates, limits | `vignette("guide")`, or read it [here](vignettes/guide.Rmd) |
+| A walk-through | [Getting started](vignettes/socialhousingR.Rmd) |
+| The full guide: sources, names, boundaries, aggregates, limits | [The full guide](vignettes/guide.Rmd) |
 | Published figures reproduced, with the code | `?sh_worked_examples` |
 | Help on any function, with examples | `?sh_lahs`, `?sh_rsh`, ... |
 

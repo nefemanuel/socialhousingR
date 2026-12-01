@@ -2,7 +2,6 @@
 
 * The repository is public. The README is now a short start page; the detail moved to `vignette("guide")`.
 * `citation("socialhousingR")` gives a citation for the package.
-* macOS is part of the automatic checks.
 
 * First skeleton: `sh_lahs()`, `sh_la_lookup()`, `sh_dictionary()`,
   `sh_define()`, `sh_sources()`, `sh_cite()` and cache helpers.
