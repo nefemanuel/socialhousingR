@@ -123,3 +123,19 @@ test_that("the thresholds of the checks can be set", {
   expect_error(sh_checks(x, stock_jump = 0.5), class = "socialhousingR_bad_argument")
   expect_error(sh_checks(x, high_rate = "high"), class = "socialhousingR_bad_argument")
 })
+
+test_that("totals can be kept by local authority, and nine regions get a legend", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs(c("council stock", "waiting list")))
+  by_la <- suppressMessages(sh_totals(x, by = "la"))
+  expect_equal(unique(by_la$area_type), "la")
+  expect_equal(nrow(by_la), nrow(unique(x[!is.na(x$la_code), c("la_code", "year")])))
+  one <- x[x$la_name == "Hackney" & x$year == 2020, ]
+  expect_equal(by_la$council_stock[by_la$la_name == "Hackney" & by_la$year == 2020], one$council_stock)
+  s <- suppressMessages(sh_sales("local_authority", "sale"))
+  tot <- suppressMessages(sh_totals(s, by = "la"))
+  expect_false(anyDuplicated(tot[c("la_code", "year", setdiff(names(tot)[vapply(tot, is.character, TRUE)], c("la_code", "la_name")))]) > 0)
+  skip_if_not_installed("ggplot2")
+  expect_length(chart_colours(12), 12)
+  expect_false(anyNA(chart_colours(12)))
+})
