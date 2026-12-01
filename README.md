@@ -159,10 +159,6 @@ citation("socialhousingR")
 
 Please also cite the data. `sh_cite()` gives the wording for each table.
 
-## Funding
-
-Economic and Social Research Council, grant ES/P000649/1.
-
 ## Licence
 
 The code is MIT licensed. The data are published by the Ministry of
