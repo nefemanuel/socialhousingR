@@ -26,7 +26,8 @@ than one.}
 \item{year}{The financial year to map, by starting year. The default
 is the latest year in the table.}
 
-\item{la}{Local authorities to show. Leave out to show every authority.}
+\item{la}{Local authorities to show. Leave out to show every authority.
+A minus sign in front leaves them out: \code{la = -c("Hackney")}.}
 
 \item{region}{Regions to show, for example \code{"South East"}.}
 

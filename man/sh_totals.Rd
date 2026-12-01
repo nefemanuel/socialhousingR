@@ -16,7 +16,10 @@ authority.}
 \item{by}{What to total by: \code{"england"} (the default), \code{"region"},
 \code{"county"}, \code{"combined_authority"} or \code{"la"}. \code{"la"} keeps one row
 for each local authority and period. Use it for a table that has
-several rows for each, such as sales by scheme from \code{\link[=sh_sales]{sh_sales()}}.}
+several rows for each, such as sales by scheme from \code{\link[=sh_sales]{sh_sales()}} or
+stock by landlord from \code{\link[=sh_rsh]{sh_rsh()}}. A table that already has one row
+for each authority and period comes back with its figures unchanged,
+averages and rates included.}
 }
 \value{
 A tibble with one row per place and period. \code{la_code} and

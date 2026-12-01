@@ -18,7 +18,8 @@ sh_plot(
 \arguments{
 \item{data}{A table returned by this package.}
 
-\item{la}{Local authorities to show, by name or ONS code.}
+\item{la}{Local authorities to show, by name or ONS code. A minus
+sign in front leaves them out: \code{la = -c("Hackney", "Islington")}.}
 
 \item{region}{Regions to show; every authority in them gets a line.
 \code{sh_areas()} lists them.}

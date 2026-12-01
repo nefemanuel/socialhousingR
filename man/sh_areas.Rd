@@ -18,7 +18,10 @@ the larger places that can be named.}
 
 \item{la}{Local authorities to keep, by name or ONS code. Only local
 authorities: a county or region named here stops with a note saying
-which argument takes it.}
+which argument takes it. Put a minus sign in front to leave places
+out instead: \code{la = -c("Hackney", "Islington")}. The same works for
+\code{region}, \code{county} and \code{combined_authority}, and in \code{\link[=sh_plot]{sh_plot()}} and
+\code{\link[=sh_map]{sh_map()}}.}
 
 \item{region}{Regions to keep, for example \code{"London"} or
 \code{"South East"}.}
@@ -64,6 +67,7 @@ England.
 old <- options(socialhousingR.use_samples = TRUE)
 x <- sh_areas(sh_lahs("council stock", years = 2023), county = "London")
 stopifnot(nrow(x) == 33)
+stopifnot(nrow(sh_areas(x, la = -c("Hackney", "Islington"))) == 31)
 options(old)
 }
 # The larger places that can be named
@@ -74,6 +78,11 @@ lists <- sh_waiting_lists()
 # One authority, several, or a code
 sh_areas(lists, la = "Hackney")
 sh_areas(lists, la = c("hackney", "E09000019"))
+
+# A minus sign leaves places out: every authority but these two,
+# then London without the City
+sh_areas(lists, la = -c("Hackney", "Islington"))
+sh_areas(lists, region = "London", la = -"City of London")
 
 # A larger place has its own argument. London's waiting lists fell from 380,301 in 2012
 # to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
