@@ -314,7 +314,9 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' @param data A table returned by this package, with one row per local
 #'   authority.
 #' @param by What to total by: `"england"` (the default), `"region"`,
-#'   `"county"` or `"combined_authority"`.
+#'   `"county"`, `"combined_authority"` or `"la"`. `"la"` keeps one row
+#'   for each local authority and period. Use it for a table that has
+#'   several rows for each, such as sales by scheme from [sh_sales()].
 #'
 #' @details
 #' A total is the sum of the authorities that have a figure. The
@@ -370,7 +372,7 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2024)
 #' sh_totals(empty, by = "region")
 #' @export
-sh_totals <- function(data, by = c("england", "region", "county", "combined_authority")) {
+sh_totals <- function(data, by = c("england", "region", "county", "combined_authority", "la")) {
   check_frame(data)
   by <- arg_match(by)
   keep_attr <- attributes(data)[c("sh_source", "sh_notes", "title")]
@@ -379,6 +381,11 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
 
   if (by == "england") {
     code <- rep("E92000001", nrow(d)); name <- rep("England", nrow(d))
+  } else if (by == "la") {
+    # One row per authority and period: adds up a table that has several
+    # rows for each, such as sales by scheme.
+    code <- d$la_code
+    name <- rev(d$la_name)[match(code, rev(d$la_code))]
   } else if (by == "region") {
     reg <- regions_list()
     code <- region_of(d$la_code); name <- reg$region_name[match(code, reg$region_code)]

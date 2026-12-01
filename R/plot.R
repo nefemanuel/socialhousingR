@@ -22,7 +22,7 @@
 #' example sales split by scheme, they are added together and a message
 #' says so. Filter the table first to plot one category.
 #'
-#' With more than eight authorities the lines are drawn in one colour and
+#' With more than twelve authorities the lines are drawn in one colour and
 #' the legend is left out.
 #'
 #' @return A `ggplot` object.
@@ -58,12 +58,13 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
   x <- d$data
   n_la <- length(unique(x$la_name))
-  many <- n_la > 8L
+  many <- n_la > 12L
+  what <- if ("area_type" %in% names(data) && !all(data$area_type == "la")) "areas" else "authorities"
 
   p <- ggplot2::ggplot(x, ggplot2::aes(x = .data$x, y = .data$value, group = .data$la_name))
   if (many) {
     p <- p + ggplot2::geom_line(colour = "#4D4D4D", alpha = 0.5, linewidth = 0.4, na.rm = TRUE)
-    cli::cli_inform(c("i" = "{n_la} authorities: lines share one colour and the legend is left out."))
+    cli::cli_inform(c("i" = "{n_la} {what}: lines share one colour and the legend is left out."))
   } else {
     p <- p +
       ggplot2::geom_line(ggplot2::aes(colour = .data$la_name), linewidth = 0.8, na.rm = TRUE) +
@@ -84,7 +85,7 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
   p <- p +
     ggplot2::scale_y_continuous(labels = chart_labels(d$unit)) +
     ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
-                  subtitle = if (n_la > 8L && !is.null(d$title)) d$where, y = d$ylab,
+                  subtitle = if (n_la > 12L && !is.null(d$title)) d$where, y = d$ylab,
                   caption = d$caption) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(legend.position = "bottom", panel.grid.minor = ggplot2::element_blank(),
@@ -103,7 +104,8 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
 
 # Colours that stay distinct for readers with colour-blindness (Okabe-Ito).
 chart_colours <- function(n) {
-  c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#F0E442")[seq_len(n)]
+  c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#F0E442",
+    "#882255", "#44AA99", "#332288", "#999999")[seq_len(n)]
 }
 
 # What the figure is, in a line or two: the publisher's description, or
