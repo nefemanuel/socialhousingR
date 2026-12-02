@@ -93,7 +93,7 @@ housing and Affordable Rent, are in the same file and not read.
 old <- options(socialhousingR.use_samples = TRUE)
 if (requireNamespace("readxl", quietly = TRUE)) {
   x <- sh_rsh("rent net", level = "england")
-  stopifnot(x$ha_rent_net[x$year == 2025] == 121.72)
+  stopifnot(x$ha_rent_net[x$year_start == 2025] == 121.72)
 }
 options(old)
 }
@@ -106,12 +106,12 @@ sh_rsh()
 # from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
 # rises to 121.72 by 31 March 2026.
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year_label", "ha_rent_net")]
+rent[, c("year", "ha_rent_net")]
 
 # 2. Housing association rents and empty homes in two boroughs
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 two <- sh_areas(ha, la = c("Hackney", "Islington"))
-two[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+two[, c("la_name", "year", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
 
 # 3. Regions against each other, then a chart and a map
 sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]

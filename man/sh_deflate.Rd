@@ -8,8 +8,8 @@ sh_deflate(data, base_year = NULL, value = "value")
 }
 \arguments{
 \item{data}{A table returned by this package, or any data frame with a
-\code{year} column giving the financial year as its starting year
-(\code{2015} for 2015-16).}
+\code{year} column giving the financial year, as its starting year
+(\code{2015}) or in full (\code{"2015-16"}).}
 
 \item{base_year}{The financial year whose prices to use, as its
 starting year. The default is the latest year in the deflator

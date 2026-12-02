@@ -34,8 +34,8 @@ Use the same boundaries in both tables. Figures returned with
 }
 \examples{
 # Spending per resident: divide by a population you supply
-spend <- data.frame(la_code = "E09000019", year = 2015L, value = 5000)
-pop <- data.frame(la_code = "E09000019", year = 2015L, population = 227692)
+spend <- data.frame(la_code = "E09000019", year_start = 2015L, value = 5000)
+pop <- data.frame(la_code = "E09000019", year_start = 2015L, population = 227692)
 sh_per_person(spend, pop)
 }
 \seealso{

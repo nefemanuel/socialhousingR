@@ -32,7 +32,7 @@ least this many homes. The default is \code{500}.}
 }
 \value{
 A tibble with one row per doubtful figure: \code{la_code},
-\code{la_name}, \code{year}, \code{year_label}, \code{measure}, \code{value} and \code{problem}.
+\code{la_name}, \code{year}, \code{year_start}, \code{measure}, \code{value} and \code{problem}.
 No rows means nothing failed.
 }
 \description{
@@ -100,15 +100,15 @@ doubt[doubt$problem == "outside 0 to 100 per cent", ]
 table(doubt$problem)
 
 # 2. Leave the doubtful figures out before ranking
-bad <- paste(doubt$la_code, doubt$year)
-sound <- empty[!paste(empty$la_code, empty$year) \%in\% bad & empty$year == 2024, ]
+bad <- paste(doubt$la_code, doubt$year_start)
+sound <- empty[!paste(empty$la_code, empty$year_start) \%in\% bad & empty$year_start == 2024, ]
 head(sound[order(-sound$vacancy_rate), c("la_name", "vacancy_rate")])
 
 # 3. Where did council stock jump? A base year before the jump will
 # overstate the share sold under Right to Buy.
 stock <- sh_lahs(c("council stock", "rtb sales"))
 breaks <- sh_checks(stock)
-breaks[breaks$value > 5000, c("la_name", "year_label", "value", "problem")]
+breaks[breaks$value > 5000, c("la_name", "year", "value", "problem")]
 
 # 4. Your own thresholds: every rise or fall of a quarter or more
 sh_checks(stock, stock_jump = 1.25, min_stock = 1000)

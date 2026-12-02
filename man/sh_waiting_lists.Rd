@@ -36,7 +36,7 @@ england[format(england$period_end, "\%Y") \%in\% c("2012", "2016", "2019"), ]
 
 # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
 london <- sh_areas(lists, region = "London")
-aggregate(value ~ period_end, london[london$year \%in\% c(2011, 2013), ], sum)
+aggregate(value ~ period_end, london[london$year_start \%in\% c(2011, 2013), ], sum)
 
 # 3. Two boroughs that went different ways
 sh_plot(lists, la = c("Hammersmith and Fulham", "Islington"))

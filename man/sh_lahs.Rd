@@ -63,7 +63,7 @@ everything or for a section. \code{"plain"} always uses plain names and
 }
 \value{
 A tibble. Identifying columns are \code{nation}, \code{la_code},
-\code{la_name}, \code{year}, \code{year_label}, \code{period_start}, \code{period_end},
+\code{la_name}, \code{year}, \code{year_start}, \code{year_end}, \code{period_start}, \code{period_end},
 \code{frequency} and \code{status}.
 }
 \description{
@@ -128,7 +128,7 @@ total is \code{NA}.
 # Run on the bundled sample, so that this page is checked without a download.
 old <- options(socialhousingR.use_samples = TRUE)
 x <- sh_lahs(c("waiting list", "vacancy rate"), years = 2011:2013)
-stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year == 2011]) == 380301)
+stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year_start == 2011]) == 380301)
 options(old)
 }
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -139,23 +139,23 @@ x <- sh_lahs(c("waiting list", "council stock", "rtb sales"))
 # may join their list. England's lists were 1.85 million on 1 April 2012 and
 # 1.18 million on 1 April 2016 (MHCLG). Lists are counted on 1 April, the end
 # of the financial year, so 1 April 2012 is the row for 2011-12.
-england <- aggregate(waiting_list ~ year_label, x, sum)
-england[england$year_label \%in\% c("2011-12", "2015-16"), ]   # 1,851,884 and 1,184,750
+england <- aggregate(waiting_list ~ year, x, sum)
+england[england$year \%in\% c("2011-12", "2015-16"), ]   # 1,851,884 and 1,184,750
 
 # The Guardian reported London's lists falling from 380,301 in 2012 to
 # 255,729 in 2014
 london <- sh_areas(x, region = "London")
-aggregate(waiting_list ~ year_label, london[london$year \%in\% c(2011, 2013), ], sum)
+aggregate(waiting_list ~ year, london[london$year_start \%in\% c(2011, 2013), ], sum)
 
 # Which London boroughs cut their lists most between those two dates?
-was <- london[london$year == 2011, c("la_name", "waiting_list")]
-now <- london[london$year == 2013, c("la_name", "waiting_list")]
+was <- london[london$year_start == 2011, c("la_name", "waiting_list")]
+now <- london[london$year_start == 2013, c("la_name", "waiting_list")]
 change <- merge(was, now, by = "la_name", suffixes = c("_2012", "_2014"))
 change$percent <- round(100 * (change$waiting_list_2014 / change$waiting_list_2012 - 1))
 head(change[order(change$percent), ])        # Hammersmith and Fulham: down 95\%
 
 # 2. Council stock. Cole and others (2015) put it at 1.7 million in 2014.
-sum(x$council_stock[x$year == 2013], na.rm = TRUE)           # 1,668,772
+sum(x$council_stock[x$year_start == 2013], na.rm = TRUE)           # 1,668,772
 
 # 3. How much of each authority's council housing was sold under Right to Buy?
 # Research on the policy's effects compares places by the share of their
@@ -163,7 +163,7 @@ sum(x$council_stock[x$year == 2013], na.rm = TRUE)           # 1,668,772
 # crime). Sales from 1980-81 to 1991-92 as a percentage of the stock in
 # 1980-81, on today's boundaries so it can be joined to later outcomes:
 b <- sh_lahs(c("council stock", "rtb sales"), years = 1980:1991, geography = "latest")
-base <- b[b$year == 1980, c("la_code", "la_name", "council_stock")]
+base <- b[b$year_start == 1980, c("la_code", "la_name", "council_stock")]
 sold <- aggregate(rtb_sales ~ la_code, b, sum)
 exposure <- merge(base, sold)
 exposure <- exposure[exposure$council_stock > 1000, ]

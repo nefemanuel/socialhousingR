@@ -31,8 +31,8 @@ release: \code{table} and \code{title}.
 Otherwise a tibble holding the table as published, one row per line of
 the table. Columns that are numbers are returned as numbers, with
 the publisher's markers such as \verb{[nc]} (not collected) as \code{NA}.
-When the first column is a financial year, \code{year} (the starting
-year) is added. The table's title and the publisher's notes are
+When the first column is a financial year, \code{year}, \code{year_start} and
+\code{year_end} are added. The table's title and the publisher's notes are
 attached: \code{sh_notes()} gives them column by column and
 \code{attr(x, "title")} is the table's title.
 }
@@ -55,7 +55,7 @@ Service under licence. For lettings by authority use \code{\link[=sh_lahs]{sh_la
 # Run on the bundled sample, so that this page is checked without a download.
 old <- options(socialhousingR.use_samples = TRUE)
 x <- sh_core("1a")
-stopifnot(x$total[x$year == 2018] == 313964)
+stopifnot(x$total[x$year_start == 2018] == 313964)
 options(old)
 }
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -66,10 +66,10 @@ sh_core(release = "tenants")    # the tenant tables
 # 1. How many new social lettings are there each year? An MHCLG research
 # report on allocations counted 314,000 lettings during 2018/19.
 lets <- sh_core("1a")
-lets[lets$year \%in\% c(2018, 2024), c("year_label", "total")]   # 313,964 and 262,942
+lets[lets$year_start \%in\% c(2018, 2024), c("year", "total")]   # 313,964 and 262,942
 
 # 2. And how far have they fallen since the series began?
-lets[c(1, nrow(lets)), c("year_label", "total")]
+lets[c(1, nrow(lets)), c("year", "total")]
 
 # 3. What share of the stock is let afresh each year?
 turnover <- sh_core("1c")

@@ -49,12 +49,12 @@ sh_aggregates("vacant")[, c("name", "start_year", "calculation")]
 # 1. Empty council homes in England rose from 25,226 at 31 March 2015 to
 # 33,368 at 31 March 2025.
 empty <- sh_lahs(c("vacant_council_total", "vacancy_rate"))
-aggregate(vacant_council_total ~ year_label, empty[empty$year \%in\% c(2014, 2024), ], sum)
+aggregate(vacant_council_total ~ year, empty[empty$year_start \%in\% c(2014, 2024), ], sum)
 
 # 2. The series on homes unavailable for letting was split in two in 2022-23.
 # The aggregate carries it across the break; the columns show it adds up.
 u <- sh_lahs(c("vacant_unavailable_all", "e2db", "e2dd", "e2de"), years = 2020:2023)
-sh_areas(u, la = "Southwark")[, c("year_label", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
+sh_areas(u, la = "Southwark")[, c("year", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
 
 # How a figure was worked out travels with the table
 sh_notes(u)$note[1]

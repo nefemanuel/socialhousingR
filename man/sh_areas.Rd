@@ -88,7 +88,7 @@ sh_areas(lists, region = "London", la = -"City of London")
 # to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
 # decide who may join.
 london <- sh_areas(lists, region = "London")
-aggregate(value ~ period_end, london[london$year \%in\% c(2011, 2013), ], sum)
+aggregate(value ~ period_end, london[london$year_start \%in\% c(2011, 2013), ], sum)
 
 # Counties and combined authorities
 kent <- sh_areas(lists, county = "Kent")

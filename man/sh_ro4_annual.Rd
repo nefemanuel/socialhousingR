@@ -37,7 +37,7 @@ Figures are in thousands of pounds, in cash terms.
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Read one year's housing revenue workbook, fetched with sh_finance_workbooks()
 books <- sh_finance_workbooks(download = TRUE)
-x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2016][1])
+x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year_start == 2016][1])
 x[x$line == "Repairs and maintenance", ]
 \dontshow{\}) # examplesIf}
 }

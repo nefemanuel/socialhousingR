@@ -21,7 +21,7 @@ left out when the table holds only one measure.}
 \item{years}{Optional financial years, by starting year.}
 }
 \value{
-A tibble with \code{year}, \code{year_label} and one column per
+A tibble with \code{year}, \code{year_start} and one column per
 authority; with two authorities, also \code{difference} (first minus
 second) and \code{ratio} (first divided by second).
 }

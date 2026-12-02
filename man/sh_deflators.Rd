@@ -7,8 +7,8 @@
 sh_deflators()
 }
 \value{
-A tibble with one row per financial year: \code{year} (starting
-year), \code{year_label}, \code{index} (2025-26 = 100) and \code{release}, the HM
+A tibble with one row per financial year: \code{year}
+(\code{"2015-16"}), \code{year_start}, \code{index} (2025-26 = 100) and \code{release}, the HM
 Treasury release the figures come from.
 }
 \description{

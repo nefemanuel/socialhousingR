@@ -16,8 +16,8 @@ Every table returned by the package follows the same frame:
 dates, plus \code{"annual"}, \code{"quarterly"} or \code{"monthly"}. Sources that
 publish sub-annual figures are returned at their finest published
 frequency; annual sources are never interpolated.
-\item \code{year}, \code{year_label}: the financial year the period falls in
-(\code{2024} and \code{"2024-25"}).
+\item \code{year}, \code{year_start}, \code{year_end}: the financial year the period falls in
+(\code{"2024-25"}, \code{2024} and \code{2025}).
 \item \code{landlord}: whose housing a figure describes. One of
 \code{"local_authority"}, \code{"housing_association"} (private registered
 providers), \code{"other_provider"}, \code{"private_sector"}, \code{"area"}

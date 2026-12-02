@@ -46,7 +46,7 @@ Housing Statistics hold the same measure for longer, and when the
 live table is the better source).
 
 With a \code{table}, a tibble with one row per authority and period: \code{nation},
-\code{la_code}, \code{la_name}, \code{year}, \code{year_label}, \code{quarter} (quarterly
+\code{la_code}, \code{la_name}, \code{year}, \code{year_start}, \code{year_end}, \code{quarter} (quarterly
 tables only), \code{period_start}, \code{period_end}, \code{frequency}, \code{status},
 \code{measure}, \code{code}, \code{landlord}, \code{unit}, \code{value}, \code{raw} and \code{flag}.
 }
@@ -102,7 +102,7 @@ notes.
 Stock and waiting list tables are counts on one day, 1 April. A column
 headed 1997 in the published table is the position at 1 April 1997,
 which is the end of financial year 1996-97, so it is returned with
-\code{year} 1996 and both \code{period_start} and \code{period_end} set to
+\code{year_start} 1996 and both \code{period_start} and \code{period_end} set to
 1 April 1997. This matches \code{\link[=sh_lahs]{sh_lahs()}}, where stock for 1996-97 is the
 stock at the end of that year. Rent tables cover a financial year.
 Quarterly tables are returned by quarter, with \code{frequency} set to
@@ -167,7 +167,7 @@ sh_totals(stock)[, c("period_end", "value")]
 # 2. Households on waiting lists. An MHCLG research report on allocations
 # gives 1.16 million at 31 March 2019.
 lists <- sh_live_table(600)
-aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
 
 # 3. Housing association homes in each area since 1997
 ha <- sh_live_table(115)
@@ -176,7 +176,7 @@ sh_plot(ha, la = c("Hackney", "Islington"))
 # 4. Right to Buy sales by quarter, either side of the higher discounts
 # brought in in April 2012
 q <- sh_live_table(691, years = 2011:2013)
-aggregate(value ~ year_label + quarter, q, sum)
+aggregate(value ~ year + quarter, q, sum)
 #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 
 # Council stock on the boundaries of 2015
@@ -189,7 +189,7 @@ sh_live_table()$lahs[3]
 # 1. Households on waiting lists. An MHCLG research report on allocations
 # gives 1.16 million at 31 March 2019.
 lists <- sh_live_table(600)
-aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
 
 # 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
 stock <- sh_live_table(116, years = 2010)
@@ -202,7 +202,7 @@ sh_plot(ha, la = c("Hackney", "Islington"))
 # 4. Right to Buy sales by quarter, either side of the higher discounts
 # brought in in April 2012
 q <- sh_live_table(691, years = 2011:2013)
-aggregate(value ~ year_label + quarter, q, sum)
+aggregate(value ~ year + quarter, q, sum)
 #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 
 # Council stock on the boundaries of 2015

@@ -111,8 +111,8 @@ sh_housing_finance()[, c("measure", "label")]
 # accommodation by local authorities in 2023-24. Figures here are in
 # thousands of pounds.
 ta <- sh_housing_finance("ta_gross", authorities = "all")
-by_year <- aggregate(value ~ year_label, ta, sum)
-by_year[by_year$year_label \%in\% c("2015-16", "2023-24"), ]   # 850,150 and 2,127,183
+by_year <- aggregate(value ~ year, ta, sum)
+by_year[by_year$year \%in\% c("2015-16", "2023-24"), ]   # 850,150 and 2,127,183
 
 # 2. The same in today's prices, for two boroughs
 real <- sh_deflate(sh_housing_finance(c("hra_repairs", "ta_net")))

@@ -12,7 +12,7 @@ sh_finance_workbooks(download = FALSE, refresh = FALSE)
 \item{refresh}{Download again even if cached copies exist.}
 }
 \value{
-A tibble with \code{file}, \code{form}, \code{year}, \code{year_label}, \code{url},
+A tibble with \code{file}, \code{form}, \code{year_start}, \code{year}, \code{url},
 \code{page}, \code{archive}, \code{in_series} and \code{path}. \code{in_series} says whether
 the shipped series takes any figure from the workbook. \code{path} is \code{NA}
 for workbooks that are not in the cache.
@@ -40,10 +40,10 @@ named in \code{archive}. Links were read from GOV.UK in November 2026.
 \examples{
 # Where each year's finance figures came from
 books <- sh_finance_workbooks()
-books[books$form == "RO4", c("year_label", "file", "page")]
+books[books$form == "RO4", c("year", "file", "page")]
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Fetch the workbooks themselves (110 MB) and read one in full
 books <- sh_finance_workbooks(download = TRUE)
-sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2009])
+sh_ro4_annual(books$path[books$form == "RO4" & books$year_start == 2009])
 \dontshow{\}) # examplesIf}
 }

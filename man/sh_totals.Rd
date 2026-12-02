@@ -69,7 +69,7 @@ sh_totals(lists)
 # 2. By region. London's lists fell from 380,301 to 255,729 between 2012
 # and 2014 (The Guardian).
 regions <- sh_totals(lists, by = "region")
-regions[regions$la_name == "London", c("la_name", "year_label", "waiting_list")]
+regions[regions$la_name == "London", c("la_name", "year", "waiting_list")]
 sh_plot(regions, measure = "waiting_list")
 
 # 3. Social rent homes completed in each combined authority, 2024-25

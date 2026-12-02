@@ -81,26 +81,26 @@ right.
 # Run on the bundled sample, so that this page is checked without a download.
 old <- options(socialhousingR.use_samples = TRUE)
 x <- sh_supply(tenure = "social rent", by = "none", years = 2024)
-stopifnot(nrow(x) > 0, all(x$year == 2024))
+stopifnot(nrow(x) > 0, all(x$year_start == 2024))
 options(old)
 }
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # 1. Social rent homes completed in England. Shelter counted 12,198 delivered
 # in 2024-25 from this file; it has since been revised.
 social <- sh_supply(tenure = "social rent", by = "none")
-aggregate(value ~ year_label, social[social$year >= 2022, ], sum)   # 2024-25: 12,267
+aggregate(value ~ year, social[social$year_start >= 2022, ], sum)   # 2024-25: 12,267
 
 # 2. Shelter: 84,215 social rent homes delivered between 2012-13 and 2021-22
-sum(social$value[social$year \%in\% 2012:2021])                       # 84,355
+sum(social$value[social$year_start \%in\% 2012:2021])                       # 84,355
 
 # 3. Affordable Rent was introduced in 2011 and took over much of the grant
 # programme. Completions in England by tenure, three years apart:
 ten <- sh_supply(years = c(2011, 2014, 2017, 2020, 2023))
-xtabs(value ~ tenure + year_label, ten)
+xtabs(value ~ tenure + year, ten)
 
 # 4. One place: who provided the new affordable homes in Hackney?
 who <- sh_supply(by = "provider", years = 2022:2024)
-sh_areas(who, la = "Hackney")[, c("year_label", "provider", "value")]
+sh_areas(who, la = "Hackney")[, c("year", "provider", "value")]
 
 # Completions against starts, and a map of London
 both <- sh_supply(activity = c("completions", "starts"), years = 2024)

@@ -115,8 +115,8 @@ report, and wrong for services that counties ran.
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # What did each council spend on temporary accommodation last year?
 ta <- sh_revenue("ta_subtotal_gross")
-latest <- ta[ta$year == max(ta$year), ]
-head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year_label", "ta_subtotal_gross")], 10)
+latest <- ta[ta$year_start == max(ta$year_start), ]
+head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year", "ta_subtotal_gross")], 10)
 
 # Find a line of the return, then ask for it
 sh_find("bed and breakfast", source = "revenue")
