@@ -88,8 +88,8 @@ sh_plot(empty, la = c("Hackney", "Islington"), measure = "vacancy_rate", years =
 # The Regulator's trend tool gives England's average general needs net rent as
 # £96.61 a week at 31 March 2017 and £121.72 at 31 March 2026.
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year", "ha_rent_net")]
-round(100 * (rent$ha_rent_net[rent$year_start == 2025] / rent$ha_rent_net[rent$year_start == 2016] - 1), 1)   # +26.0%
+rent[, c("year", "ha_social_rent_net")]
+round(100 * (rent$ha_social_rent_net[rent$year_start == 2025] / rent$ha_social_rent_net[rent$year_start == 2016] - 1), 1)   # +26.0%
 
 
 # ---------------------------------------------------------------------------
