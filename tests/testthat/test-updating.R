@@ -176,3 +176,13 @@ test_that("totals by local authority keep averages when nothing is added", {
   eng <- suppressMessages(sh_rsh("social stock", level = "england"))
   expect_error(sh_totals(eng, by = "la"), "no local authorities")
 })
+
+test_that("a map takes its own colours", {
+  skip_if_not_installed("ggplot2"); skip_if_not_installed("sf")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs("council stock", years = 2023))
+  m <- suppressMessages(sh_map(x, colours = c("blue", "red")))
+  expect_s3_class(m, "ggplot")
+  expect_error(sh_map(x, colours = "blue"), class = "socialhousingR_bad_argument")
+  expect_error(sh_map(x, colours = c("blue", "notacolour")), class = "socialhousingR_bad_argument")
+})
