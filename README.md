@@ -37,6 +37,29 @@ Charts need ggplot2 and maps need sf. Install them if you want either:
 To have the two guides available inside R as well, install with
 `remotes::install_github("nefemanuel/socialhousingR", build_vignettes = TRUE)`.
 
+## The tables it reads
+
+The package reads the official published tables. Each has its own function, and MHCLG's numbered live tables are asked for by number.
+
+| Published source | Covers | How to ask for it |
+|---|---|---|
+| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on | `sh_lahs("waiting list")` |
+| Live table 104 | Homes by tenure, England, 1801 on | `sh_live_table(104)` |
+| Live table 115 | Housing association homes by district, 1997 on | `sh_live_table(115)` |
+| Live table 116 | Council homes by district, 1979 on | `sh_live_table(116)` |
+| Live table 600 | Households on waiting lists by district, 1987 on | `sh_live_table(600)` |
+| Live tables 702 and 704 | Average weekly rents by district, council and housing association, to 2022-23 | `sh_live_table(702)`, `sh_live_table(704)` |
+| Live tables 691 and 692 | Quarterly Right to Buy sales and receipts, to 2020-21 | `sh_live_table(691)`, `sh_live_table(692)` |
+| Social housing sales and demolitions | Sales by scheme, 1980-81 on | `sh_sales()` |
+| Affordable housing supply | New affordable homes, 1991-92 on | `sh_supply()` |
+| Regulator of Social Housing returns | Housing association stock and rents, 2017 on | `sh_rsh("ha_social_rent_net")` |
+| CORE lettings | New social lettings, England, 1995-96 on | `sh_core("1a")` |
+| Revenue and capital outturn | Council housing finance, 2000-01 on | `sh_housing_finance()` |
+
+`sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 600`, and `sh_cite()` gives the wording to cite.
+
+The examples further down use LAHS for Right to Buy sales and waiting lists, the affordable housing supply data for homes completed by councils, and the Regulator's returns for housing association rents.
+
 ## Five minutes to a first result
 
 **1. Find what you want.** Search in plain words. The answer tells you
@@ -125,48 +148,44 @@ sh_plot(regions)
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
 
-**A map of housing association social rents, in your own colours.** `sh_rsh()` covers housing associations only. `ha_rent_net` is the net rent on general needs homes let at social rent; Affordable Rent is `ha_affordable_rent`.
+**A map of housing association social rents, in your own colours.** `sh_rsh()` covers housing associations only. `ha_social_rent_net` is the net rent on general needs homes let at social rent; Affordable Rent is `ha_affordable_rent_gross`.
 
 ```r
-ha_rent <- sh_rsh("ha_rent_net")     # council rents are in sh_rents()
+ha_rent <- sh_rsh("ha_social_rent_net")     # council rents are in sh_rents()
 sh_map(ha_rent, colours = c("blue", "white", "red"))
 ```
 
-**Two charts side by side, one with two series on it.** Everything the package returns is an ordinary table, so it goes straight into `dplyr` and `ggplot2`. This puts Right to Buy sales next to the number of homes councils and housing associations own, using the `patchwork` package to join the two charts.
+**Two sources on one chart.** Everything the package returns is an ordinary table, so it goes straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 
 ```r
 library(dplyr)
 library(ggplot2)
-library(patchwork)
 
-# Left: council homes sold under Right to Buy each year
+# Council homes sold under Right to Buy, England, by year
 sold <- sh_lahs("rtb_sales") %>%
   sh_totals() %>%
-  filter(year_start >= 1980) %>%
-  ggplot(aes(year_start, rtb_sales / 1000)) +
-  geom_col(fill = "#0072B2") +
-  labs(title = "Sold under Right to Buy", x = NULL, y = "Thousand homes a year") +
-  theme_minimal()
+  transmute(year_start, homes = rtb_sales, series = "Sold under Right to Buy")
 
-# Right: council and housing association homes, drawn on one chart
-homes <- sh_live_table(104) %>%
-  filter(measure %in% c("local_authority", "housing_association"), year_start >= 1980) %>%
-  mutate(landlord = recode(measure, local_authority = "Councils", housing_association = "Housing associations")) %>%
-  ggplot(aes(period_end, value / 1e6, colour = landlord)) +
+# Affordable homes completed by councils, England, by year
+built <- sh_supply(provider = "local_authority", by = "none") %>%
+  sh_totals() %>%
+  transmute(year_start, homes = value, series = "Completed by councils")
+
+# Both series on one chart
+chart <- bind_rows(sold, built) %>%
+  filter(year_start >= 1991) %>%
+  ggplot(aes(year_start, homes / 1000, colour = series)) +
   geom_line(linewidth = 1) +
-  scale_colour_manual(values = c("Councils" = "#D55E00", "Housing associations" = "#0072B2")) +
-  labs(title = "Homes owned", x = NULL, y = "Million homes", colour = NULL) +
+  scale_colour_manual(values = c("Sold under Right to Buy" = "#D55E00", "Completed by councils" = "#0072B2")) +
+  labs(title = "Council homes sold and council homes built, England",
+       x = "Financial year starting", y = "Thousand homes a year", colour = NULL,
+       caption = "Source: MHCLG, Local Authority Housing Statistics and affordable housing supply.") +
   theme_minimal() +
   theme(legend.position = "bottom")
-
-# Side by side, with a shared title
-both <- sold + homes +
-  plot_annotation(title = "Council housing in England since 1980",
-                  caption = "Source: MHCLG, Local Authority Housing Statistics and live table 104.")
-both
+chart
 ```
 
-<img src="man/figures/rtb-and-stock.svg" alt="Two charts. Left, council homes sold under Right to Buy each year since 1980. Right, homes owned by councils and by housing associations since 1980." width="820">
+<img src="man/figures/rtb-sold-and-built.svg" alt="Line chart of council homes sold under Right to Buy and affordable homes completed by councils in England, 1991-92 to 2024-25" width="680">
 
 **One place, or everywhere but a few.**
 
