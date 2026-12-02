@@ -24,7 +24,7 @@
 #' @examplesIf interactive()
 #' # Read one year's housing revenue workbook, fetched with sh_finance_workbooks()
 #' books <- sh_finance_workbooks(download = TRUE)
-#' x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2016][1])
+#' x <- sh_ro4_annual(books$path[books$form == "RO4" & books$year_start == 2016][1])
 #' x[x$line == "Repairs and maintenance", ]
 #' @export
 sh_ro4_annual <- function(file) {
@@ -58,7 +58,7 @@ sh_ro4_annual <- function(file) {
   })
   out <- out[src == first_src[key], , drop = FALSE]
 
-  yr <- out$year
+  yr <- out$year_start
   codes <- sh_extdata("lgf_codes.csv")
   from_lookup <- codes$ons_code[match(out$la_lgf_code, codes$lgf_code)]
   la_code <- ifelse(nzchar(out$.ons), out$.ons, from_lookup)
@@ -74,8 +74,8 @@ sh_ro4_annual <- function(file) {
     la_lgf_code = out$la_lgf_code,
     la_name = out$la_name,
     la_class = out$la_class,
-    year = yr,
-    year_label = year_label(yr),
+    year_start = yr,
+    year = fy_label(yr),
     period_start = fy_start(yr),
     period_end = fy_end(yr),
     frequency = "annual",
@@ -181,7 +181,7 @@ ro4_parse_sheet <- function(m, sheet) {
     .ons = rep(if (is.na(c_ons)) rep("", n) else m[rows, c_ons], times = length(use)),
     la_name = rep(m[rows, c_name], times = length(use)),
     la_class = rep(m[rows, c_class], times = length(use)),
-    year = yr,
+    year_start = yr,
     section = rep(sect, each = n),
     line_no = rep(suppressWarnings(as.integer(line_no[use])), each = n),
     line = rep(line, each = n),

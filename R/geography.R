@@ -12,7 +12,7 @@
 check_geography <- function(geography, call = rlang::caller_env()) {
   say <- if (isTRUE(getOption("socialhousingR.quiet_geography"))) function(...) invisible() else cli::cli_inform
   if (is.null(geography) || identical(geography, "as_published")) {
-    return(list(mode = "as_published", year = NA_integer_, regroup = FALSE))
+    return(list(mode = "as_published", year_start = NA_integer_, regroup = FALSE))
   }
   lk <- sh_extdata("la_lookup.csv")
   first <- as.integer(lk$first_year)
@@ -26,30 +26,30 @@ check_geography <- function(geography, call = rlang::caller_env()) {
   }
   if (length(geography) != 1L || is.na(geography)) bad()
   if (is.character(geography) && tolower(geography) %in% c("current", "latest")) {
-    return(list(mode = "current", year = latest, regroup = FALSE))
+    return(list(mode = "current", year_start = latest, regroup = FALSE))
   }
   year <- tryCatch(check_years(geography), error = function(e) NULL)
   if (is.null(year) || length(year) != 1L) bad()
   if (year < min(changes)) {
     cli::cli_abort(c(
-      "The package holds boundaries from {year_label(min(changes))} onwards.",
+      "The package holds boundaries from {fy_label(min(changes))} onwards.",
       "x" = "{.arg geography} was {.val {geography}}."
     ), class = "socialhousingR_bad_argument", call = call)
   }
   set_start <- max(changes[changes <= min(year, latest)])
   later <- changes[changes > set_start]
   set_end <- if (length(later)) min(later) - 1L else latest
-  span <- if (set_start == set_end) year_label(set_start) else
-    paste(year_label(set_start), "to", year_label(set_end))
+  span <- if (set_start == set_end) fy_label(set_start) else
+    paste(fy_label(set_start), "to", fy_label(set_end))
   if (year > latest) {
     say(c(
-      "i" = "Boundaries for {year_label(year)} are not held yet. Using the latest: those of {span}."
+      "i" = "Boundaries for {fy_label(year)} are not held yet. Using the latest: those of {span}."
     ))
-    return(list(mode = "current", year = latest, regroup = FALSE))
+    return(list(mode = "current", year_start = latest, regroup = FALSE))
   }
-  say(c("i" = "Using the local authority boundaries of {year_label(year)} (the set in place {span})."))
-  if (set_end == latest) return(list(mode = "current", year = latest, regroup = FALSE))
-  list(mode = "as_published", year = year, regroup = TRUE)
+  say(c("i" = "Using the local authority boundaries of {fy_label(year)} (the set in place {span})."))
+  if (set_end == latest) return(list(mode = "current", year_start = latest, regroup = FALSE))
+  list(mode = "as_published", year_start = year, regroup = TRUE)
 }
 
 # Run the calling function again with figures as published, then put the
@@ -58,7 +58,7 @@ regroup_call <- function(geo) {
   cl <- match.call(sys.function(sys.parent()), sys.call(sys.parent()), envir = parent.frame(2L))
   cl$geography <- "as_published"
   out <- eval(cl, parent.frame(2L))
-  regroup_areas(out, geo$year)
+  regroup_areas(out, geo$year_start)
 }
 
 # For every area code, the code and name it had on the boundaries of
@@ -92,7 +92,7 @@ regroup_areas <- function(out, year) {
   if (any(later)) {
     nm <- unique(out$la_name[later])
     cli::cli_inform(c(
-      "!" = "{length(nm)} authorit{?y was/ies were} created after {year_label(year)} and cannot be split back{if (length(nm) > 4) ', among them' else ':'} {.val {utils::head(nm, 4)}}.",
+      "!" = "{length(nm)} authorit{?y was/ies were} created after {fy_label(year)} and cannot be split back{if (length(nm) > 4) ', among them' else ':'} {.val {utils::head(nm, 4)}}.",
       "i" = "Their rows are left as published. Use {.code geography = \"latest\"} for areas that match across every year."
     ))
   }
@@ -103,8 +103,8 @@ regroup_areas <- function(out, year) {
   never_key <- c("la_name", "status", "raw", "flag", "value", "value_real", "per_person",
                  "source_file", "county_name", "region_name")
   is_text <- vapply(d, function(x) is.character(x) || is.factor(x) || inherits(x, "Date"), logical(1))
-  key_cols <- if (long) setdiff(names(d)[is_text | names(d) %in% c("year", "quarter")], never_key) else
-    intersect(c("la_code", "year", "year_label", "period_start", "period_end", "frequency",
+  key_cols <- if (long) setdiff(names(d)[is_text | names(d) %in% c("year_start", "year_end", "quarter")], never_key) else
+    intersect(c("la_code", "year_start", "year", "year_end", "period_start", "period_end", "frequency",
                 "nation", "quarter"), names(d))
   key <- do.call(paste, c(lapply(d[key_cols], function(x) ifelse(is.na(x), "", as.character(x))), sep = "\r"))
   if (!anyDuplicated(key)) {
@@ -116,7 +116,7 @@ regroup_areas <- function(out, year) {
     merged <- n > 1L
     for (col in setdiff(names(d), c(key_cols, "la_name"))) {
       x <- d[[col]]
-      if (is.numeric(x) && col != "year") {
+      if (is.numeric(x) && !col %in% c("year_start", "year_end")) {
         total <- as.numeric(rowsum(ifelse(is.na(x), 0, x), f, reorder = TRUE))
         gaps <- as.numeric(rowsum(as.integer(is.na(x)), f, reorder = TRUE))
         res[[col]] <- ifelse(gaps > 0, NA_real_, total)
@@ -129,7 +129,7 @@ regroup_areas <- function(out, year) {
       }
     }
   }
-  res <- res[order(res$la_name, res$year), , drop = FALSE]
+  res <- res[order(res$la_name, res$year_start), , drop = FALSE]
   rownames(res) <- NULL
   res <- tibble::as_tibble(res)
   for (a in names(keep_attr)) if (!is.null(keep_attr[[a]])) attr(res, a) <- keep_attr[[a]]

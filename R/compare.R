@@ -16,7 +16,7 @@
 #'   or a value of the `measure` column for long tables. Can be
 #'   left out when the table holds only one measure.
 #' @param years Optional financial years, by starting year.
-#' @return A tibble with `year`, `year_label` and one column per
+#' @return A tibble with `year`, `year_start` and one column per
 #'   authority; with two authorities, also `difference` (first minus
 #'   second) and `ratio` (first divided by second).
 #' @examplesIf interactive()
@@ -32,7 +32,7 @@
 sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
   variable <- measure_as_named(measure, data)
   original <- data
-  if (!all(c("la_code", "la_name", "year") %in% names(data))) {
+  if (!all(c("la_code", "la_name", "year_start") %in% names(data))) {
     cli::cli_abort("{.arg data} must be a table returned by this package.")
   }
   data <- as.data.frame(data)
@@ -68,7 +68,7 @@ sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
     value <- data[[col]]
   }
   if (!is.null(years)) {
-    keep <- data$year %in% as.integer(years)
+    keep <- data$year_start %in% as.integer(years)
     data <- data[keep, , drop = FALSE]
     value <- value[keep]
   }
@@ -89,14 +89,14 @@ sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
   }
   chosen <- vapply(authorities, resolve, character(1), USE.NAMES = FALSE)
 
-  yrs <- sort(unique(data$year[data$la_name %in% chosen]))
-  out <- tibble::tibble(year = yrs, year_label = year_label(yrs))
+  yrs <- sort(unique(data$year_start[data$la_name %in% chosen]))
+  out <- tibble::tibble(year_start = yrs, year = fy_label(yrs))
   for (nm in chosen) {
     rows <- data$la_name == nm & !is.na(data$la_name)
-    if (anyDuplicated(data$year[rows])) {
+    if (anyDuplicated(data$year_start[rows])) {
       cli::cli_abort("{.val {nm}} has more than one row per year. Filter the table first.")
     }
-    out[[nm]] <- value[rows][match(yrs, data$year[rows])]
+    out[[nm]] <- value[rows][match(yrs, data$year_start[rows])]
   }
   tell_source(original, variable)
   if (length(chosen) == 2L && is.numeric(out[[chosen[1]]]) && is.numeric(out[[chosen[2]]])) {

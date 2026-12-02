@@ -84,14 +84,14 @@
 #' @param refresh Download a fresh copy even if one is cached.
 #'
 #' @return A tibble. Identifying columns are `nation`, `la_code`,
-#'   `la_name`, `year`, `year_label`, `period_start`, `period_end`,
+#'   `la_name`, `year`, `year_start`, `year_end`, `period_start`, `period_end`,
 #'   `frequency` and `status`.
 #' @examples
 #' \dontshow{
 #' # Run on the bundled sample, so that this page is checked without a download.
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' x <- sh_lahs(c("waiting list", "vacancy rate"), years = 2011:2013)
-#' stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year == 2011]) == 380301)
+#' stopifnot(nrow(x) == 99, sum(x$waiting_list[x$year_start == 2011]) == 380301)
 #' options(old)
 #' }
 #' @examplesIf interactive()
@@ -102,23 +102,23 @@
 #' # may join their list. England's lists were 1.85 million on 1 April 2012 and
 #' # 1.18 million on 1 April 2016 (MHCLG). Lists are counted on 1 April, the end
 #' # of the financial year, so 1 April 2012 is the row for 2011-12.
-#' england <- aggregate(waiting_list ~ year_label, x, sum)
-#' england[england$year_label %in% c("2011-12", "2015-16"), ]   # 1,851,884 and 1,184,750
+#' england <- aggregate(waiting_list ~ year, x, sum)
+#' england[england$year %in% c("2011-12", "2015-16"), ]   # 1,851,884 and 1,184,750
 #'
 #' # The Guardian reported London's lists falling from 380,301 in 2012 to
 #' # 255,729 in 2014
 #' london <- sh_areas(x, region = "London")
-#' aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
+#' aggregate(waiting_list ~ year, london[london$year_start %in% c(2011, 2013), ], sum)
 #'
 #' # Which London boroughs cut their lists most between those two dates?
-#' was <- london[london$year == 2011, c("la_name", "waiting_list")]
-#' now <- london[london$year == 2013, c("la_name", "waiting_list")]
+#' was <- london[london$year_start == 2011, c("la_name", "waiting_list")]
+#' now <- london[london$year_start == 2013, c("la_name", "waiting_list")]
 #' change <- merge(was, now, by = "la_name", suffixes = c("_2012", "_2014"))
 #' change$percent <- round(100 * (change$waiting_list_2014 / change$waiting_list_2012 - 1))
 #' head(change[order(change$percent), ])        # Hammersmith and Fulham: down 95%
 #'
 #' # 2. Council stock. Cole and others (2015) put it at 1.7 million in 2014.
-#' sum(x$council_stock[x$year == 2013], na.rm = TRUE)           # 1,668,772
+#' sum(x$council_stock[x$year_start == 2013], na.rm = TRUE)           # 1,668,772
 #'
 #' # 3. How much of each authority's council housing was sold under Right to Buy?
 #' # Research on the policy's effects compares places by the share of their
@@ -126,7 +126,7 @@
 #' # crime). Sales from 1980-81 to 1991-92 as a percentage of the stock in
 #' # 1980-81, on today's boundaries so it can be joined to later outcomes:
 #' b <- sh_lahs(c("council stock", "rtb sales"), years = 1980:1991, geography = "latest")
-#' base <- b[b$year == 1980, c("la_code", "la_name", "council_stock")]
+#' base <- b[b$year_start == 1980, c("la_code", "la_name", "council_stock")]
 #' sold <- aggregate(rtb_sales ~ la_code, b, sum)
 #' exposure <- merge(base, sold)
 #' exposure <- exposure[exposure$council_stock > 1000, ]
@@ -174,7 +174,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   lay <- lahs_layout(raw$data)
   dat <- raw$data
 
-  yr <- year_start(dat[[lay$year]])
+  yr <- year_start(dat[[lay$year_start]])
   if (!is.null(years)) {
     check_years_found(years, yr, "LAHS")
     keep <- yr %in% years
@@ -192,7 +192,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   ids <- data.frame(
     la_code = id_col(lay$la_code),
     la_name = id_col(lay$la_name),
-    year = yr,
+    year_start = yr,
     status = if (is.na(lay$status)) NA_character_ else id_col(lay$status),
     stringsAsFactors = FALSE
   )
@@ -214,10 +214,10 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
     nation = "England",
     la_code = ids$la_code,
     la_name = ids$la_name,
-    year = ids$year,
-    year_label = year_label(ids$year),
-    period_start = fy_start(ids$year),
-    period_end = fy_end(ids$year),
+    year_start = ids$year_start,
+    year = fy_label(ids$year_start),
+    period_start = fy_start(ids$year_start),
+    period_end = fy_end(ids$year_start),
     frequency = "annual",
     status = ids$status
   )
@@ -235,7 +235,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   loose <- !is.na(out$status) & !grepl("^submitted$", out$status, ignore.case = TRUE) &
     !grepl(";", out$status, fixed = TRUE)
   if (any(loose)) {
-    n_loose <- nrow(unique(out[loose, c("la_code", "year")]))
+    n_loose <- nrow(unique(out[loose, c("la_code", "year_start")]))
     cli::cli_inform(c(
       "i" = "{n_loose} authority-year{?s} in this result {?is/are} from {?a return/returns} the authority did not submit.",
       " " = "The {.field status} column marks them ({.val {unique(out$status[loose])}}). To leave them out: {.code subset(x, status == \"Submitted\")}."
@@ -278,7 +278,7 @@ sh_la_lookup <- function(file = NULL) {
     cli::cli_abort("This LAHS file has no current-boundary columns.")
   }
   dat <- raw$data
-  yr <- year_start(dat[[lay$year]])
+  yr <- year_start(dat[[lay$year_start]])
   key <- dat[[lay$la_code]]
   first <- !duplicated(key)
   out <- tibble::tibble(
@@ -342,7 +342,7 @@ lahs_layout <- function(dat) {
                         "metropolitan_county_code", "county_name", "county_code",
                         "year", "status") | grepl("^lad[0-9]{2}", low)
   list(
-    la_code = la_code, la_name = la_name, year = year,
+    la_code = la_code, la_name = la_name, year_start = year,
     status = pick("status"),
     current_code = cur_code, current_name = cur_name,
     vintage = if (is.na(cur_code)) NA_character_ else toupper(sub("cd$", "", tolower(cur_code))),
@@ -384,14 +384,14 @@ parse_values <- function(x) {
 }
 
 lahs_aggregate <- function(ids, parsed, cur_code, cur_name) {
-  g <- paste(cur_code, ids$year, sep = "\r")
+  g <- paste(cur_code, ids$year_start, sep = "\r")
   ug <- unique(g)
   first <- match(ug, g)
   n <- as.integer(table(factor(g, levels = ug)))
   status <- vapply(split(ids$status, factor(g, levels = ug)),
                    function(s) paste(sort(unique(s)), collapse = "; "), character(1))
   new_ids <- data.frame(la_code = cur_code[first], la_name = cur_name[first],
-                        year = ids$year[first], status = unname(status),
+                        year_start = ids$year_start[first], status = unname(status),
                         stringsAsFactors = FALSE)
   new_parsed <- lapply(parsed, function(p) {
     if (p$numeric) {

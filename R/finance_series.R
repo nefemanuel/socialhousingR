@@ -81,8 +81,8 @@
 #' # accommodation by local authorities in 2023-24. Figures here are in
 #' # thousands of pounds.
 #' ta <- sh_housing_finance("ta_gross", authorities = "all")
-#' by_year <- aggregate(value ~ year_label, ta, sum)
-#' by_year[by_year$year_label %in% c("2015-16", "2023-24"), ]   # 850,150 and 2,127,183
+#' by_year <- aggregate(value ~ year, ta, sum)
+#' by_year[by_year$year %in% c("2015-16", "2023-24"), ]   # 850,150 and 2,127,183
 #'
 #' # 2. The same in today's prices, for two boroughs
 #' real <- sh_deflate(sh_housing_finance(c("hra_repairs", "ta_net")))
@@ -155,10 +155,10 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     if (nrow(rows) == 0L) next
     x <- withr_quiet(fn(rows$modern_item, file = file, refresh = refresh,
                         authorities = authorities, format = "long", drop = "missing"))
-    modern_start[[src]] <- min(x$year)
+    modern_start[[src]] <- min(x$year_start)
     m <- match(tolower(x$code), tolower(rows$modern_item))
     parts[[length(parts) + 1L]] <- data.frame(
-      la_code = x$la_code, la_name = x$la_name, year = x$year,
+      la_code = x$la_code, la_name = x$la_name, year_start = x$year_start,
       concept = rows$concept[m], value = x$value,
       source = "multi-year", source_item = x$code, source_file = modern_file[[src]],
       stringsAsFactors = FALSE
@@ -184,9 +184,9 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
       vals <- as.matrix(as.data.frame(x[items]))
       total <- rowSums(vals, na.rm = TRUE)
       total[rowSums(!is.na(vals)) == 0L] <- NA
-      modern_start[["revenue"]] <- min(c(modern_start[["revenue"]], x$year), na.rm = TRUE)
+      modern_start[["revenue"]] <- min(c(modern_start[["revenue"]], x$year_start), na.rm = TRUE)
       parts[[length(parts) + 1L]] <- data.frame(
-        la_code = x$la_code, la_name = x$la_name, year = x$year,
+        la_code = x$la_code, la_name = x$la_name, year_start = x$year_start,
         concept = r$concept, value = total, source = "multi-year",
         source_item = paste0("sum of ", r$components, " lines (", r$component_measure, ")"),
         source_file = modern_file[["revenue"]], stringsAsFactors = FALSE
@@ -209,11 +209,11 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     hist <- hist[hist$concept %in% cw_all$concept, , drop = FALSE]
     src <- ifelse(cw_all$account[match(hist$concept, cw_all$concept)] == "capital", "capital", "revenue")
     cut <- unname(modern_start[src])
-    hist <- hist[is.na(cut) | hist$year < cut, , drop = FALSE]
+    hist <- hist[is.na(cut) | hist$year_start < cut, , drop = FALSE]
     if (authorities == "housing") hist <- hist[finance_is_housing(hist$la_class), , drop = FALSE]
     if (nrow(hist)) {
       parts[[length(parts) + 1L]] <- data.frame(
-        la_code = hist$la_code, la_name = hist$la_name, year = hist$year,
+        la_code = hist$la_code, la_name = hist$la_name, year_start = hist$year_start,
         concept = hist$concept, value = hist$value,
         source = "annual workbook", source_item = hist$source_item,
         source_file = hist$source_file, stringsAsFactors = FALSE
@@ -222,23 +222,23 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   }
   if (length(parts) == 0L) cli::cli_abort("No data found for the requested measures.")
   parts <- lapply(parts, function(p) {
-    p[c("la_code", "la_name", "year", "concept", "value", "source", "source_item", "source_file")]
+    p[c("la_code", "la_name", "year_start", "concept", "value", "source", "source_item", "source_file")]
   })
   out <- do.call(rbind, parts)
   out <- out[!is.na(out$value), , drop = FALSE]
   if (!is.null(years)) {
-    check_years_found(years, out$year, "housing finance")
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, "housing finance")
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
 
   # A year can have the same measure from two summary forms; keep one.
   summary_src <- grepl("^Housing services \\(GFRA only\\)|/ Housing services \\(GFRA only\\)", out$source_item)
-  out <- out[!(summary_src & duplicated(out[, c("la_code", "year", "concept")])), , drop = FALSE]
-  dup <- duplicated(out[, c("la_code", "year", "concept")])
+  out <- out[!(summary_src & duplicated(out[, c("la_code", "year_start", "concept")])), , drop = FALSE]
+  dup <- duplicated(out[, c("la_code", "year_start", "concept")])
   if (any(dup)) {
-    which_dup <- unique(out[dup, c("year", "concept")])
+    which_dup <- unique(out[dup, c("year_start", "concept")])
     n <- nrow(which_dup)
-    shown <- utils::head(paste0(which_dup$concept, " in ", year_label(which_dup$year)), 5)
+    shown <- utils::head(paste0(which_dup$concept, " in ", fy_label(which_dup$year_start)), 5)
     cli::cli_warn(c(
       "{n} year and measure combination{?s} had more than one figure for the same authority; the first was kept.",
       "i" = "{.val {shown}}{if (n > 5) ' and others'}.",
@@ -252,10 +252,10 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     m <- match(out$la_code, lk$la_code)
     cur_code <- ifelse(is.na(m), out$la_code, lk$current_code[m])
     cur_name <- ifelse(is.na(m), out$la_name, lk$current_name[m])
-    g <- paste(cur_code, out$year, out$concept, sep = "\r")
+    g <- paste(cur_code, out$year_start, out$concept, sep = "\r")
     first <- !duplicated(g)
     out <- data.frame(
-      la_code = cur_code[first], la_name = cur_name[first], year = out$year[first],
+      la_code = cur_code[first], la_name = cur_name[first], year_start = out$year_start[first],
       concept = out$concept[first],
       value = as.numeric(rowsum(out$value, factor(g, levels = g[first]))),
       source = out$source[first],
@@ -265,16 +265,16 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   }
 
   cw <- cw_all
-  out <- out[order(out$concept, out$la_code, out$year), ]
+  out <- out[order(out$concept, out$la_code, out$year_start), ]
   k <- match(out$concept, cw$concept)
   res <- tibble::tibble(
     nation = "England",
     la_code = out$la_code,
     la_name = out$la_name,
-    year = out$year,
-    year_label = year_label(out$year),
-    period_start = fy_start(out$year),
-    period_end = fy_end(out$year),
+    year_start = out$year_start,
+    year = fy_label(out$year_start),
+    period_start = fy_start(out$year_start),
+    period_end = fy_end(out$year_start),
     frequency = "annual",
     measure = out$concept,
     label = cw$label[k],
@@ -313,7 +313,7 @@ finance_annual_parts <- function(files, cw, composite, comps, modern_start, auth
     if (nrow(rows) == 0L && nrow(comp_rows) == 0L) next
     src <- if (kind == "COR") "capital" else "revenue"
     x <- withr_quiet(if (kind == "RO4") sh_ro4_annual(f) else cor_annual_read(f, "all", check_kind = FALSE))
-    yr <- unique(x$year)
+    yr <- unique(x$year_start)
     if (is.na(yr) || (!is.na(modern_start[[src]]) && yr >= modern_start[[src]])) next
     x <- x[!is.na(x$la_code), ]
     if (authorities == "housing") x <- x[finance_is_housing(x$la_class), ]
@@ -327,7 +327,7 @@ finance_annual_parts <- function(files, cw, composite, comps, modern_start, auth
       desc <- if (kind == "RO4") paste(h$line, h$measure, sep = " / ") else
         ifelse(!is.na(h$item) & nzchar(h$item), h$item, paste(h$group, h$measure, sep = " / "))
       parts[[length(parts) + 1L]] <- data.frame(
-        la_code = h$la_code, la_name = h$la_name, la_class = h$la_class, year = h$year,
+        la_code = h$la_code, la_name = h$la_name, la_class = h$la_class, year_start = h$year_start,
         concept = r$concept, value = h$value,
         source = "annual workbook", source_item = desc, source_file = basename(f),
         stringsAsFactors = FALSE
@@ -347,7 +347,7 @@ finance_annual_parts <- function(files, cw, composite, comps, modern_start, auth
       parts[[length(parts) + 1L]] <- data.frame(
         la_code = rownames(total), la_name = h$la_name[match(rownames(total), h$la_code)],
         la_class = h$la_class[match(rownames(total), h$la_code)],
-        year = yr, concept = r$concept, value = as.numeric(total),
+        year_start = yr, concept = r$concept, value = as.numeric(total),
         source = "annual workbook",
         source_item = paste0("sum of ", n_lines, " ", r$components, " lines (", r$component_measure, ")"),
         source_file = basename(f), stringsAsFactors = FALSE
@@ -375,14 +375,15 @@ finance_history <- function() {
     path <- system.file("extdata", "finance_history.csv.gz", package = "socialhousingR")
     if (!nzchar(path)) {
       finance_memo$history <- data.frame(la_code = character(), la_name = character(),
-                                         la_class = character(), year = integer(),
+                                         la_class = character(), year_start = integer(),
                                          concept = character(), value = numeric(),
                                          source_item = character(),
                                          source_file = character(), stringsAsFactors = FALSE)
     } else {
       con <- gzfile(path, encoding = "UTF-8")
       h <- utils::read.csv(con, stringsAsFactors = FALSE, check.names = FALSE)
-      h$year <- as.integer(h$year)
+      names(h)[names(h) == "year"] <- "year_start"
+      h$year_start <- as.integer(h$year_start)
       if (is.null(h$source_file)) h$source_file <- NA_character_
       finance_memo$history <- h
     }
@@ -517,7 +518,7 @@ finance_file_name <- function(url, file) {
 #' Capital outturn for 2000-01 to 2006-07 is published as one zip file,
 #' named in `archive`. Links were read from GOV.UK in November 2026.
 #'
-#' @return A tibble with `file`, `form`, `year`, `year_label`, `url`,
+#' @return A tibble with `file`, `form`, `year_start`, `year`, `url`,
 #'   `page`, `archive`, `in_series` and `path`. `in_series` says whether
 #'   the shipped series takes any figure from the workbook. `path` is `NA`
 #'   for workbooks that are not in the cache.
@@ -525,16 +526,16 @@ finance_file_name <- function(url, file) {
 #' @examples
 #' # Where each year's finance figures came from
 #' books <- sh_finance_workbooks()
-#' books[books$form == "RO4", c("year_label", "file", "page")]
+#' books[books$form == "RO4", c("year", "file", "page")]
 #' @examplesIf interactive()
 #' # Fetch the workbooks themselves (110 MB) and read one in full
 #' books <- sh_finance_workbooks(download = TRUE)
-#' sh_ro4_annual(books$path[books$form == "RO4" & books$year == 2009])
+#' sh_ro4_annual(books$path[books$form == "RO4" & books$year_start == 2009])
 sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
   check_flag(download, "download")
   check_flag(refresh, "refresh")
   reg <- sh_extdata("finance_workbooks.csv")
-  reg$year <- as.integer(reg$year)
+  reg$year_start <- as.integer(reg$year_start)
   reg$archive[!nzchar(reg$archive)] <- NA_character_
   dir <- file.path(sh_cache_dir(), "finance_workbooks")
   dest <- file.path(dir, reg$file)
@@ -582,7 +583,7 @@ sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
 
   have <- file.exists(dest)
   tibble::tibble(
-    file = reg$file, form = reg$form, year = reg$year, year_label = year_label(reg$year),
+    file = reg$file, form = reg$form, year_start = reg$year_start, year = fy_label(reg$year_start),
     url = reg$url, page = reg$page, archive = reg$archive,
     in_series = reg$file %in% unique(finance_history()$source_file),
     path = ifelse(have, dest, NA_character_)

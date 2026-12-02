@@ -13,7 +13,7 @@ year_start <- function(label) {
 }
 
 # 1999L -> "1999-00"
-year_label <- function(year) {
+fy_label <- function(year) {
   ifelse(is.na(year), NA_character_,
          sprintf("%d-%02d", as.integer(year), (as.integer(year) + 1L) %% 100L))
 }
@@ -32,7 +32,19 @@ near_matches <- function(x, choices, n = 3) {
   utils::head(hits, n)
 }
 
+# The three year columns, in order: year ("1982-83"), year_start (1982)
+# and year_end (1983). year_end is added here when a reader has not set it.
+order_years <- function(x) {
+  if (!is.data.frame(x) || !all(c("year", "year_start") %in% names(x))) return(x)
+  if (!"year_end" %in% names(x)) x$year_end <- as.integer(x$year_start) + 1L
+  at <- min(match(c("year", "year_start", "year_end"), names(x)))
+  rest <- setdiff(names(x), c("year", "year_start", "year_end"))
+  before <- rest[seq_len(at - 1L)]
+  x[c(before, "year", "year_start", "year_end", setdiff(rest, before))]
+}
+
 set_provenance <- function(x, source, url, retrieved) {
+  x <- order_years(x)
   attr(x, "sh_source") <- list(
     source = source,
     url = url,
@@ -199,7 +211,7 @@ check_years_found <- function(years, available, label, call = rlang::caller_env(
   rng <- range(available, na.rm = TRUE)
   cli::cli_abort(c(
     "No {label} data for the requested {.arg years}.",
-    "i" = "The file covers {year_label(rng[1])} to {year_label(rng[2])}."
+    "i" = "The file covers {fy_label(rng[1])} to {fy_label(rng[2])}."
   ), call = call, class = "socialhousingR_no_data")
 }
 
@@ -345,4 +357,13 @@ abort_unknown_measure <- function(bad, where, source, call = rlang::caller_env()
     "i" = if (length(near)) "Did you mean {.val {near}}?",
     "i" = "Search by words: {.code sh_find(\"{words}\")}."
   ), class = "socialhousingR_bad_argument", call = call)
+}
+
+# A table made outside the package may have only `year`, as a number
+# (2009) or as a financial year ("2009-10"). Give it year_start.
+with_year_start <- function(data) {
+  if (!is.data.frame(data) || "year_start" %in% names(data) || !"year" %in% names(data)) return(data)
+  y <- data$year
+  data$year_start <- if (is.numeric(y)) as.integer(y) else suppressWarnings(as.integer(substr(as.character(y), 1, 4)))
+  data
 }

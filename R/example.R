@@ -20,7 +20,7 @@
 #'
 #' # Read a sample by passing its path as `file`. No download is needed.
 #' stock <- sh_lahs("council_stock", file = sh_example("lahs"))
-#' head(stock[stock$year == 2023, c("la_name", "year_label", "council_stock")])
+#' head(stock[stock$year_start == 2023, c("la_name", "year", "council_stock")])
 #' @export
 sh_example <- function(name = NULL) {
   all <- tibble::tibble(

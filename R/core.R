@@ -27,8 +27,8 @@
 #'   Otherwise a tibble holding the table as published, one row per line of
 #'   the table. Columns that are numbers are returned as numbers, with
 #'   the publisher's markers such as `[nc]` (not collected) as `NA`.
-#'   When the first column is a financial year, `year` (the starting
-#'   year) is added. The table's title and the publisher's notes are
+#'   When the first column is a financial year, `year`, `year_start` and
+#'   `year_end` are added. The table's title and the publisher's notes are
 #'   attached: `sh_notes()` gives them column by column and
 #'   `attr(x, "title")` is the table's title.
 #' @examples
@@ -36,7 +36,7 @@
 #' # Run on the bundled sample, so that this page is checked without a download.
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' x <- sh_core("1a")
-#' stopifnot(x$total[x$year == 2018] == 313964)
+#' stopifnot(x$total[x$year_start == 2018] == 313964)
 #' options(old)
 #' }
 #' @examplesIf interactive()
@@ -47,10 +47,10 @@
 #' # 1. How many new social lettings are there each year? An MHCLG research
 #' # report on allocations counted 314,000 lettings during 2018/19.
 #' lets <- sh_core("1a")
-#' lets[lets$year %in% c(2018, 2024), c("year_label", "total")]   # 313,964 and 262,942
+#' lets[lets$year_start %in% c(2018, 2024), c("year", "total")]   # 313,964 and 262,942
 #'
 #' # 2. And how far have they fallen since the series began?
-#' lets[c(1, nrow(lets)), c("year_label", "total")]
+#' lets[c(1, nrow(lets)), c("year", "total")]
 #'
 #' # 3. What share of the stock is let afresh each year?
 #' turnover <- sh_core("1c")
@@ -109,7 +109,7 @@ sh_core <- function(table = NULL, release = c("tenancies", "tenants"), file = NU
   }
   if (all(grepl("^[0-9]{4}/[0-9]{2}", out[[1]]))) {
     year <- as.integer(substr(out[[1]], 1, 4))
-    out <- cbind(year = year, year_label = year_label(year), out[-1], stringsAsFactors = FALSE)
+    out <- cbind(year_start = year, year = fy_label(year), out[-1], stringsAsFactors = FALSE)
   }
   title <- sub("^Table [0-9a-z]+:\\s*", "", rows[[1]][1])
   note_text <- core_notes(got$path, sheets)

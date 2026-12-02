@@ -21,13 +21,15 @@
 #'   Rows with no matching population get `NA`, with a warning.
 #' @examples
 #' # Spending per resident: divide by a population you supply
-#' spend <- data.frame(la_code = "E09000019", year = 2015L, value = 5000)
-#' pop <- data.frame(la_code = "E09000019", year = 2015L, population = 227692)
+#' spend <- data.frame(la_code = "E09000019", year_start = 2015L, value = 5000)
+#' pop <- data.frame(la_code = "E09000019", year_start = 2015L, population = 227692)
 #' sh_per_person(spend, pop)
 #' @seealso [sh_deflate()]
 #' @export
 sh_per_person <- function(data, population, value = "value") {
-  need <- c("la_code", "year")
+  data <- with_year_start(data)
+  population <- with_year_start(population)
+  need <- c("la_code", "year_start")
   if (!is.data.frame(data) || !all(need %in% names(data))) {
     cli::cli_abort("{.arg data} must be a data frame with {.field la_code} and {.field year} columns.")
   }
@@ -37,11 +39,11 @@ sh_per_person <- function(data, population, value = "value") {
   if (!value %in% names(data) || !is.numeric(data[[value]])) {
     cli::cli_abort("Column {.val {value}} must be a numeric column of {.arg data}.")
   }
-  key_p <- paste(population$la_code, as.integer(population$year))
+  key_p <- paste(population$la_code, as.integer(population$year_start))
   if (anyDuplicated(key_p)) {
     cli::cli_abort("{.arg population} has more than one row for some areas and years.")
   }
-  m <- match(paste(data$la_code, as.integer(data$year)), key_p)
+  m <- match(paste(data$la_code, as.integer(data$year_start)), key_p)
   if (anyNA(m)) {
     n <- length(unique(data$la_code[is.na(m)]))
     cli::cli_warn("No population for {sum(is.na(m))} row{?s} ({n} area{?s}); those rows are {.code NA}.")

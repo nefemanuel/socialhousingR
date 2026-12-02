@@ -86,7 +86,7 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
     panels <- length(unique(x$measure))
     brk <- yrs[yrs %in% pretty(yrs, n = min(length(yrs), if (panels > 1L) 4L else 8L))]
     if (!length(brk)) brk <- yrs
-    p <- p + ggplot2::scale_x_continuous(breaks = brk, labels = year_label(brk)) +
+    p <- p + ggplot2::scale_x_continuous(breaks = brk, labels = fy_label(brk)) +
       ggplot2::labs(x = "Financial year")
   }
   p <- p +
@@ -281,14 +281,14 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
   }
 
   if (!is.null(years)) {
-    check_years_found(years, data$year, "plot", call)
-    data <- data[data$year %in% years, , drop = FALSE]
+    check_years_found(years, data$year_start, "plot", call)
+    data <- data[data$year_start %in% years, , drop = FALSE]
   }
 
   # Quarterly tables are plotted by date; annual ones by financial year.
   dated <- "period_start" %in% names(data) && "frequency" %in% names(data) &&
     any(data$frequency %in% c("quarterly", "monthly"))
-  data$.x <- if (dated) as.Date(data$period_start) else data$year
+  data$.x <- if (dated) as.Date(data$period_start) else data$year_start
 
   grp <- interaction(data$la_name, data$.x, data$.measure, drop = TRUE, lex.order = TRUE)
   if (anyDuplicated(grp)) {
@@ -306,7 +306,7 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     data$.value <- as.numeric(total[as.character(grp[first])])
   }
 
-  out <- data.frame(la_code = data$la_code, la_name = data$la_name, year = data$year,
+  out <- data.frame(la_code = data$la_code, la_name = data$la_name, year_start = data$year_start,
                     x = data$.x, measure = data$.measure, value = data$.value,
                     stringsAsFactors = FALSE)
   out <- out[order(out$measure, out$la_name, out$x), , drop = FALSE]

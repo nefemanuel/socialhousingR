@@ -56,7 +56,7 @@
 #' study of vacancy, `stock_jump = 1.25` to find every sizeable transfer.
 #'
 #' @return A tibble with one row per doubtful figure: `la_code`,
-#'   `la_name`, `year`, `year_label`, `measure`, `value` and `problem`.
+#'   `la_name`, `year`, `year_start`, `measure`, `value` and `problem`.
 #'   No rows means nothing failed.
 #' @examples
 #' \dontshow{
@@ -74,15 +74,15 @@
 #' table(doubt$problem)
 #'
 #' # 2. Leave the doubtful figures out before ranking
-#' bad <- paste(doubt$la_code, doubt$year)
-#' sound <- empty[!paste(empty$la_code, empty$year) %in% bad & empty$year == 2024, ]
+#' bad <- paste(doubt$la_code, doubt$year_start)
+#' sound <- empty[!paste(empty$la_code, empty$year_start) %in% bad & empty$year_start == 2024, ]
 #' head(sound[order(-sound$vacancy_rate), c("la_name", "vacancy_rate")])
 #'
 #' # 3. Where did council stock jump? A base year before the jump will
 #' # overstate the share sold under Right to Buy.
 #' stock <- sh_lahs(c("council stock", "rtb sales"))
 #' breaks <- sh_checks(stock)
-#' breaks[breaks$value > 5000, c("la_name", "year_label", "value", "problem")]
+#' breaks[breaks$value > 5000, c("la_name", "year", "value", "problem")]
 #'
 #' # 4. Your own thresholds: every rise or fall of a quarter or more
 #' sh_checks(stock, stock_jump = 1.25, min_stock = 1000)
@@ -100,8 +100,8 @@ sh_checks <- function(data, high_rate = 50, count_gap = 0.2, stock_jump = 2, min
     cli::cli_abort("{.arg stock_jump} must be 1 or more: {.val {2}} means doubled or halved.",
                    class = "socialhousingR_bad_argument")
   }
-  empty <- tibble::tibble(la_code = character(), la_name = character(), year = integer(),
-                          year_label = character(), measure = character(), value = numeric(),
+  empty <- tibble::tibble(la_code = character(), la_name = character(), year_start = integer(),
+                          year = character(), measure = character(), value = numeric(),
                           problem = character())
   if ("value" %in% names(data) && "measure" %in% names(data)) {
     cli::cli_abort(c(
@@ -114,13 +114,13 @@ sh_checks <- function(data, high_rate = 50, count_gap = 0.2, stock_jump = 2, min
   add <- function(rows, measure, problem) {
     if (!any(rows)) return(invisible())
     out[[length(out) + 1L]] <<- data.frame(
-      la_code = d$la_code[rows], la_name = d$la_name[rows], year = d$year[rows],
-      year_label = year_label(d$year[rows]), measure = measure, value = d[[measure]][rows],
+      la_code = d$la_code[rows], la_name = d$la_name[rows], year_start = d$year_start[rows],
+      year = fy_label(d$year_start[rows]), measure = measure, value = d[[measure]][rows],
       problem = rep_len(problem, sum(rows)), stringsAsFactors = FALSE)
   }
   notes <- attr(data, "sh_notes")
   code_of <- function(nm) if (is.null(notes)) NA_character_ else tolower(notes$code[match(nm, notes$name)])
-  num <- setdiff(names(d)[vapply(d, is.numeric, logical(1))], c("year", "quarter"))
+  num <- setdiff(names(d)[vapply(d, is.numeric, logical(1))], c("year_start", "year_end", "quarter"))
 
   # Rates outside what is possible, or unusually high.
   spec <- aggregate_spec("lahs")
@@ -134,8 +134,8 @@ sh_checks <- function(data, high_rate = 50, count_gap = 0.2, stock_jump = 2, min
   # A break in council stock.
   stock <- num[num %in% c("council_stock", "a1a") | code_of(num) %in% "a1a"]
   for (m in stock) {
-    o <- order(d$la_code, d$year)
-    v <- d[[m]][o]; la <- d$la_code[o]; yr <- d$year[o]
+    o <- order(d$la_code, d$year_start)
+    v <- d[[m]][o]; la <- d$la_code[o]; yr <- d$year_start[o]
     prev <- c(NA, v[-length(v)])
     same <- c(FALSE, la[-1] == la[-length(la)] & yr[-1] == yr[-length(yr)] + 1L)
     ok <- same & !is.na(v) & !is.na(prev) & prev >= min_stock & v >= min_stock & prev > 0
@@ -151,12 +151,12 @@ sh_checks <- function(data, high_rate = 50, count_gap = 0.2, stock_jump = 2, min
   # Checks made when the data was read, which needed figures not in the table.
   stored <- attr(data, "sh_checks")
   if (!is.null(stored) && nrow(stored)) {
-    here <- paste(stored$la_code, stored$year) %in% paste(d$la_code, d$year) & stored$measure %in% names(d) &
+    here <- paste(stored$la_code, stored$year_start) %in% paste(d$la_code, d$year_start) & stored$measure %in% names(d) &
       abs(stored$count_a - stored$count_b) > pmax(10, count_gap * pmax(stored$count_a, stored$count_b))
     found <- rbind(found, stored[here, names(found), drop = FALSE])
   }
-  found <- found[!duplicated(found[c("la_code", "year", "measure", "problem")]), , drop = FALSE]
-  found <- found[order(found$la_name, found$year, found$measure), , drop = FALSE]
+  found <- found[!duplicated(found[c("la_code", "year_start", "measure", "problem")]), , drop = FALSE]
+  found <- found[order(found$la_name, found$year_start, found$measure), , drop = FALSE]
   rownames(found) <- NULL
   tibble::as_tibble(found)
 }
@@ -172,8 +172,8 @@ checks_at_read <- function(base, values, agg_names) {
     rows <- !is.na(a) & !is.na(b) & abs(a - b) > 10
     if (any(rows)) {
       out <- data.frame(
-        la_code = base$la_code[rows], la_name = base$la_name[rows], year = base$year[rows],
-        year_label = year_label(base$year[rows]), measure = "vacancy_rate",
+        la_code = base$la_code[rows], la_name = base$la_name[rows], year_start = base$year_start[rows],
+        year = fy_label(base$year_start[rows]), measure = "vacancy_rate",
         value = values[["vacancy_rate"]][rows],
         problem = "the return's two counts of vacant homes differ",
         count_a = a[rows], count_b = b[rows],

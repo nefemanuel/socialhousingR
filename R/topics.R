@@ -52,7 +52,7 @@ sh_stock <- function(landlord = c("local_authority", "housing_association"),
 #' # 2016). Did average council rents fall?
 #' rents <- sh_rents("local_authority", years = 2013:2022)
 #' two <- sh_areas(rents, la = c("Islington", "Hackney"))
-#' two[, c("la_name", "year_label", "value")]
+#' two[, c("la_name", "year", "value")]
 #' #> Hackney: 102.57 in 2015-16, down to 98.18 in 2019-20, then 107.67 by 2022-23.
 #' #> Islington's average did not fall: 115.91, 117.77, 127.91.
 #' sh_plot(rents, la = c("Islington", "Hackney"))
@@ -98,7 +98,7 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #'
 #' # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
 #' london <- sh_areas(lists, region = "London")
-#' aggregate(value ~ period_end, london[london$year %in% c(2011, 2013), ], sum)
+#' aggregate(value ~ period_end, london[london$year_start %in% c(2011, 2013), ], sum)
 #'
 #' # 3. Two boroughs that went different ways
 #' sh_plot(lists, la = c("Hammersmith and Fulham", "Islington"))

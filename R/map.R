@@ -73,7 +73,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   year <- check_years(year, "year")
   if (is.null(year)) {
     v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
-    year <- max(data$year[!is.na(v)], na.rm = TRUE)
+    year <- max(data$year_start[!is.na(v)], na.rm = TRUE)
   }
   check_frame(data)
   pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
@@ -92,7 +92,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     tot <- tapply(x$value, x$la_code, sum)
     x <- x[!duplicated(x$la_code), , drop = FALSE]
     x$value <- as.numeric(tot[x$la_code])
-    cli::cli_inform(c("i" = "Periods within {year_label(year)} were added together."))
+    cli::cli_inform(c("i" = "Periods within {fy_label(year)} were added together."))
   }
 
   own <- !is.null(boundaries)
@@ -126,7 +126,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   shp$value <- x$value[match(shp$la_code, x$la_code)]
   if (all(is.na(shp$value))) {
     cli::cli_abort(c(
-      "None of the areas on the map has a figure for {year_label(year)}.",
+      "None of the areas on the map has a figure for {fy_label(year)}.",
       "i" = "Check that the data and the boundaries use the same area codes."
     ), class = "socialhousingR_no_data")
   }
@@ -145,7 +145,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
       ggplot2::scale_fill_gradientn(colours = colours, labels = chart_labels(d$unit), na.value = "grey85")
     }) +
     ggplot2::coord_sf(datum = NA) +
-    ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", year_label(year)),
+    ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", fy_label(year)),
                   fill = d$unit, caption = paste(credit, collapse = "\n")) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),

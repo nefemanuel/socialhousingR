@@ -39,12 +39,12 @@
 #' # 1. Empty council homes in England rose from 25,226 at 31 March 2015 to
 #' # 33,368 at 31 March 2025.
 #' empty <- sh_lahs(c("vacant_council_total", "vacancy_rate"))
-#' aggregate(vacant_council_total ~ year_label, empty[empty$year %in% c(2014, 2024), ], sum)
+#' aggregate(vacant_council_total ~ year, empty[empty$year_start %in% c(2014, 2024), ], sum)
 #'
 #' # 2. The series on homes unavailable for letting was split in two in 2022-23.
 #' # The aggregate carries it across the break; the columns show it adds up.
 #' u <- sh_lahs(c("vacant_unavailable_all", "e2db", "e2dd", "e2de"), years = 2020:2023)
-#' sh_areas(u, la = "Southwark")[, c("year_label", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
+#' sh_areas(u, la = "Southwark")[, c("year", "vacant_unavailable_all", "e2db", "e2dd", "e2de")]
 #'
 #' # How a figure was worked out travels with the table
 #' sh_notes(u)$note[1]
@@ -90,8 +90,8 @@ aggregate_calculation <- function(name, spec) {
   s <- spec[spec$name == name, , drop = FALSE]
   if (nrow(s) == 1L) return(s$formula)
   s <- s[order(s$from_year), , drop = FALSE]
-  when <- ifelse(is.na(s$to_year), paste(year_label(s$from_year), "onwards"),
-                 paste(year_label(s$from_year), "to", year_label(s$to_year)))
+  when <- ifelse(is.na(s$to_year), paste(fy_label(s$from_year), "onwards"),
+                 paste(fy_label(s$from_year), "to", fy_label(s$to_year)))
   paste(paste0(when, ": ", s$formula), collapse = "; ")
 }
 
@@ -156,10 +156,10 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   base <- sh_lahs(unique(c(plain_codes, need, extra)), years = years, geography = geography,
                   format = "wide", names = "code", file = file, refresh = refresh)
   key <- stats::setNames(names(base), tolower(names(base)))
-  values <- aggregate_values(base[key[tolower(need)]], base$year, agg_names, spec)
+  values <- aggregate_values(base[key[tolower(need)]], base$year_start, agg_names, spec)
   plain_as <- measure_names(names, unname(key[tolower(plain_codes)]), plain, "lahs")
 
-  id_cols <- c("nation", "la_code", "la_name", "year", "year_label", "period_start",
+  id_cols <- c("nation", "la_code", "la_name", "year_start", "year", "year_end", "period_start",
                "period_end", "frequency", "status")
   notes <- aggregate_notes(agg_names, spec)
   if (length(plain)) {
@@ -178,7 +178,7 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   } else {
     covered <- function(nm) {
       s <- spec[spec$name == nm, , drop = FALSE]
-      base$year >= min(s$from_year) & (anyNA(s$to_year) | base$year <= max(s$to_year, na.rm = TRUE))
+      base$year_start >= min(s$from_year) & (anyNA(s$to_year) | base$year_start <= max(s$to_year, na.rm = TRUE))
     }
     pieces <- lapply(agg_names, function(nm) {
       keep <- covered(nm) & (drop != "missing" | !is.na(values[[nm]]))

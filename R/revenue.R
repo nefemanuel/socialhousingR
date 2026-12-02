@@ -54,8 +54,8 @@
 #' @examplesIf interactive()
 #' # What did each council spend on temporary accommodation last year?
 #' ta <- sh_revenue("ta_subtotal_gross")
-#' latest <- ta[ta$year == max(ta$year), ]
-#' head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year_label", "ta_subtotal_gross")], 10)
+#' latest <- ta[ta$year_start == max(ta$year_start), ]
+#' head(latest[order(-latest$ta_subtotal_gross), c("la_name", "year", "ta_subtotal_gross")], 10)
 #'
 #' # Find a line of the return, then ask for it
 #' sh_find("bed and breakfast", source = "revenue")
@@ -237,7 +237,7 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
   })
 
   idf <- data.frame(la_code = col("code")[keep], la_name = col("name")[keep],
-                    year = yr, status = status, stringsAsFactors = FALSE)
+                    year_start = yr, status = status, stringsAsFactors = FALSE)
   # A few bodies that are not councils are published without an ONS code.
   idf$la_code[!nzchar(idf$la_code) | tolower(idf$la_code) %in% c("n/a", "na")] <- NA_character_
   la_class <- col("class")[keep]
@@ -248,14 +248,14 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
     m <- match(idf$la_code, lk$la_code)
     cur_code <- ifelse(is.na(m), idf$la_code, lk$current_code[m])
     cur_name <- ifelse(is.na(m), idf$la_name, lk$current_name[m])
-    g <- paste(cur_code, idf$year, sep = "\r")
+    g <- paste(cur_code, idf$year_start, sep = "\r")
     last <- !duplicated(g, fromLast = TRUE)
     class_by_group <- rlang::set_names(la_class[last], g[last])
     sub_by_group <- rlang::set_names(la_subclass[last], g[last])
     agg <- lahs_aggregate(idf, parsed, cur_code, cur_name)
     idf <- agg$ids
     parsed <- agg$parsed
-    g2 <- paste(idf$la_code, idf$year, sep = "\r")
+    g2 <- paste(idf$la_code, idf$year_start, sep = "\r")
     la_class <- unname(class_by_group[g2])
     la_subclass <- unname(sub_by_group[g2])
     cli::cli_inform(c(
@@ -270,10 +270,10 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
     la_name = idf$la_name,
     la_class = la_class,
     la_subclass = la_subclass,
-    year = idf$year,
-    year_label = year_label(idf$year),
-    period_start = fy_start(idf$year),
-    period_end = fy_end(idf$year),
+    year_start = idf$year_start,
+    year = fy_label(idf$year_start),
+    period_start = fy_start(idf$year_start),
+    period_end = fy_end(idf$year_start),
     frequency = "annual",
     status = idf$status
   )

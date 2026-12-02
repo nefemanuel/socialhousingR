@@ -58,26 +58,26 @@
 #' # Run on the bundled sample, so that this page is checked without a download.
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' x <- sh_supply(tenure = "social rent", by = "none", years = 2024)
-#' stopifnot(nrow(x) > 0, all(x$year == 2024))
+#' stopifnot(nrow(x) > 0, all(x$year_start == 2024))
 #' options(old)
 #' }
 #' @examplesIf interactive()
 #' # 1. Social rent homes completed in England. Shelter counted 12,198 delivered
 #' # in 2024-25 from this file; it has since been revised.
 #' social <- sh_supply(tenure = "social rent", by = "none")
-#' aggregate(value ~ year_label, social[social$year >= 2022, ], sum)   # 2024-25: 12,267
+#' aggregate(value ~ year, social[social$year_start >= 2022, ], sum)   # 2024-25: 12,267
 #'
 #' # 2. Shelter: 84,215 social rent homes delivered between 2012-13 and 2021-22
-#' sum(social$value[social$year %in% 2012:2021])                       # 84,355
+#' sum(social$value[social$year_start %in% 2012:2021])                       # 84,355
 #'
 #' # 3. Affordable Rent was introduced in 2011 and took over much of the grant
 #' # programme. Completions in England by tenure, three years apart:
 #' ten <- sh_supply(years = c(2011, 2014, 2017, 2020, 2023))
-#' xtabs(value ~ tenure + year_label, ten)
+#' xtabs(value ~ tenure + year, ten)
 #'
 #' # 4. One place: who provided the new affordable homes in Hackney?
 #' who <- sh_supply(by = "provider", years = 2022:2024)
-#' sh_areas(who, la = "Hackney")[, c("year_label", "provider", "value")]
+#' sh_areas(who, la = "Hackney")[, c("year", "provider", "value")]
 #'
 #' # Completions against starts, and a map of London
 #' both <- sh_supply(activity = c("completions", "starts"), years = 2024)
@@ -130,7 +130,7 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
     nation = "England",
     la_code = if (geography == "current") cur_code else dat[["LA code"]],
     la_name = if (geography == "current") cur_name else dat[["LA name"]],
-    year = year, year_label = year_label(year),
+    year_start = year, year = fy_label(year),
     period_start = fy_start(year), period_end = fy_end(year),
     frequency = "annual", status = "final",
     county_name = ifelse(is.na(county), metro, county),
@@ -173,14 +173,14 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
     out <- out[out$provider %in% provider, , drop = FALSE]
   }
   if (!is.null(years)) {
-    check_years_found(years, out$year, "affordable housing supply")
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, "affordable housing supply")
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
 
-  keys <- c("la_code", "la_name", "year", "activity", by)
+  keys <- c("la_code", "la_name", "year_start", "activity", by)
   key <- do.call(paste, c(lapply(out[keys], function(x) ifelse(is.na(x), "", x)), sep = "\r"))
   f <- factor(key, levels = unique(key))
-  res <- out[match(levels(f), key), c("nation", "la_code", "la_name", "year", "year_label",
+  res <- out[match(levels(f), key), c("nation", "la_code", "la_name", "year_start", "year",
                                       "period_start", "period_end", "frequency", "status",
                                       "county_name", "region_name", "activity", by), drop = FALSE]
   res$value <- as.numeric(rowsum(out$value, f, reorder = TRUE, na.rm = TRUE))
@@ -189,7 +189,7 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
   } else {
     paste0("affordable_", res$activity)
   }
-  res <- res[order(res$la_name, res$year), , drop = FALSE]
+  res <- res[order(res$la_name, res$year_start), , drop = FALSE]
   rownames(res) <- NULL
   out <- tibble::as_tibble(res)
   what <- unique(out$measure)

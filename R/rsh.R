@@ -73,7 +73,7 @@
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' if (requireNamespace("readxl", quietly = TRUE)) {
 #'   x <- sh_rsh("rent net", level = "england")
-#'   stopifnot(x$ha_rent_net[x$year == 2025] == 121.72)
+#'   stopifnot(x$ha_rent_net[x$year_start == 2025] == 121.72)
 #' }
 #' options(old)
 #' }
@@ -86,12 +86,12 @@
 #' # from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
 #' # rises to 121.72 by 31 March 2026.
 #' rent <- sh_rsh("rent net", level = "england")
-#' rent[, c("year_label", "ha_rent_net")]
+#' rent[, c("year", "ha_rent_net")]
 #'
 #' # 2. Housing association rents and empty homes in two boroughs
 #' ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 #' two <- sh_areas(ha, la = c("Hackney", "Islington"))
-#' two[, c("la_name", "year_label", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+#' two[, c("la_name", "year", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
 #'
 #' # 3. Regions against each other, then a chart and a map
 #' sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]
@@ -181,17 +181,17 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
     nation = "England",
     la_code = ifelse(is_la, ids$code, NA_character_),
     la_name = ids$name,
-    year = year, year_label = year_label(year),
+    year_start = year, year = fy_label(year),
     period_start = fy_start(year), period_end = fy_end(year),
     frequency = "annual", status = "final",
     stringsAsFactors = FALSE
   )
   out <- cbind(out, vals[measures])[keep, , drop = FALSE]
   if (!is.null(years)) {
-    check_years_found(years, out$year, "the Regulator's data")
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, "the Regulator's data")
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
-  out <- out[order(out$la_name, out$year), , drop = FALSE]
+  out <- out[order(out$la_name, out$year_start), , drop = FALSE]
   rownames(out) <- NULL
 
   last_heads <- pieces[[length(pieces)]]$heads
@@ -283,8 +283,8 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
     }
     d <- d[!is.na(d$RP_Type) & d$RP_Type != "Region" & grepl("^E[0-9]{8}$", d$LA_Code), , drop = FALSE]
     out <- tibble::tibble(
-      nation = "England", la_code = d$LA_Code, la_name = trimws(d$LA_Nm), year = march - 1L,
-      year_label = year_label(march - 1L), period_start = as.Date(paste0(march, "-03-31")),
+      nation = "England", la_code = d$LA_Code, la_name = trimws(d$LA_Nm), year_start = march - 1L,
+      year = fy_label(march - 1L), period_start = as.Date(paste0(march, "-03-31")),
       period_end = as.Date(paste0(march, "-03-31")), frequency = "annual", status = "final",
       landlord_name = trimws(d$RP_Name), landlord_code = trimws(d$RP_Code), landlord_size = tolower(d$RP_Type)
     )
@@ -303,16 +303,16 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
   parts <- lapply(gots, read_geo)
   out <- do.call(rbind, lapply(parts, `[[`, "data"))
   if (!is.null(years)) {
-    if (!any(out$year %in% years)) {
+    if (!any(out$year_start %in% years)) {
       cli::cli_abort(c(
-        "This file holds {year_label(unique(out$year))}, not {year_label(years)}.",
+        "This file holds {fy_label(unique(out$year_start))}, not {fy_label(years)}.",
         "i" = "Leave {.arg file} out to fetch each year's file."
       ), class = "socialhousingR_no_data", call = call)
     }
-    out <- out[out$year %in% years, , drop = FALSE]
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
   codes <- parts[[length(parts)]]$codes
-  latest <- max(out$year)
+  latest <- max(out$year_start)
 
   if (length(want_rent)) {
     if (!is.null(file)) {
@@ -346,14 +346,14 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
     m <- match(key_o, key_r)
     for (nm in rent_names) {
       v <- suppressWarnings(as.numeric(r[[where[[nm]]]]))[m]
-      v[out$year != r_year] <- NA_real_
+      v[out$year_start != r_year] <- NA_real_
       # Averages over no homes are published as 0; they are not rents.
       if (nm != "ha_rent_units") v[!is.na(v) & v == 0] <- NA_real_
       out[[nm]] <- v
     }
     codes <- c(codes, stats::setNames(sub("^Combined general needs - ", "", names(r)[where]), rent_names))
-    if (any(out$year != r_year)) {
-      cli::cli_inform(c("i" = "Rents by landlord are read for {year_label(r_year)} only; other years are {.code NA}."))
+    if (any(out$year_start != r_year)) {
+      cli::cli_inform(c("i" = "Rents by landlord are read for {fy_label(r_year)} only; other years are {.code NA}."))
     }
   }
   out <- out[c(names(out)[1:12], squashed)]

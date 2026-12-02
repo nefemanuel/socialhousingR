@@ -71,7 +71,7 @@
 #' # to 255,729 in 2014 (The Guardian), after the Localism Act 2011 let councils
 #' # decide who may join.
 #' london <- sh_areas(lists, region = "London")
-#' aggregate(value ~ period_end, london[london$year %in% c(2011, 2013), ], sum)
+#' aggregate(value ~ period_end, london[london$year_start %in% c(2011, 2013), ], sum)
 #'
 #' # Counties and combined authorities
 #' kent <- sh_areas(lists, county = "Kent")
@@ -274,7 +274,7 @@ resolve_group <- function(x, kind, call = rlang::caller_env()) {
 
 # A table from this package has these three columns.
 check_frame <- function(data, call = rlang::caller_env()) {
-  if (!is.data.frame(data) || !all(c("la_code", "la_name", "year") %in% names(data))) {
+  if (!is.data.frame(data) || !all(c("la_code", "la_name", "year_start") %in% names(data))) {
     cli::cli_abort(c(
       "{.arg data} must be a table returned by this package.",
       "i" = "It needs the columns {.field la_code}, {.field la_name} and {.field year}."
@@ -412,7 +412,7 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' # 2. By region. London's lists fell from 380,301 to 255,729 between 2012
 #' # and 2014 (The Guardian).
 #' regions <- sh_totals(lists, by = "region")
-#' regions[regions$la_name == "London", c("la_name", "year_label", "waiting_list")]
+#' regions[regions$la_name == "London", c("la_name", "year", "waiting_list")]
 #' sh_plot(regions, measure = "waiting_list")
 #'
 #' # 3. Social rent homes completed in each combined authority, 2024-25
@@ -470,14 +470,14 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
     grepl(paste0("(_rate|_share)( |$)|average|percentage|proportion|weekly_rent|weekly rent|per_week|per week|",
                  "percent|per_person|_price( |$)|rent_(net|gross)( |$)|service_charge( |$)|relet_days|epc_rating"), text)
   }
-  skip_cols <- c("year", "quarter")
+  skip_cols <- c("year_start", "year_end", "quarter")
   never_key <- c("la_code", "la_name", "status", "raw", "flag", "source_file", "source_item",
                  "county_name", "region_name")
   long_keys <- function(d) {
     is_text <- vapply(d, function(x) is.character(x) || is.factor(x) || inherits(x, "Date"), logical(1))
     setdiff(names(d)[is_text | names(d) %in% skip_cols], never_key)
   }
-  wide_keys <- function(d) intersect(c("nation", "year", "year_label", "quarter", "period_start", "period_end", "frequency"), names(d))
+  wide_keys <- function(d) intersect(c("nation", "year_start", "year", "year_end", "quarter", "period_start", "period_end", "frequency"), names(d))
   # With by = "la", a table that already has one row for each authority
   # and period is not added to anything, so averages and rates are kept.
   one_each <- FALSE
@@ -534,15 +534,15 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   counted <- if (long) !is.na(d$value) else rowSums(!is.na(d[num_cols])) > 0
   res$authorities <- as.integer(tapply(ifelse(counted, d$la_code, NA_character_), f,
                                        function(v) length(unique(v[!is.na(v)]))))
-  front <- intersect(c("nation", "la_code", "la_name", "area_type", "year", "year_label", "quarter",
+  front <- intersect(c("nation", "la_code", "la_name", "area_type", "year", "year_start", "year_end", "quarter",
                        "period_start", "period_end", "frequency"), names(res))
   res <- res[c(front, setdiff(names(res), front))]
-  res <- res[order(res$la_name, res$year), , drop = FALSE]
+  res <- res[order(res$la_name, res$year_start), , drop = FALSE]
   rownames(res) <- NULL
   res <- tibble::as_tibble(res)
   for (a in names(keep_attr)) if (!is.null(keep_attr[[a]])) attr(res, a) <- keep_attr[[a]]
   if (!inherits(res, "sh_tbl")) class(res) <- c("sh_tbl", class(res))
-  if (any(res$year < 1990, na.rm = TRUE) && by %in% c("england", "region")) {
+  if (any(res$year_start < 1990, na.rm = TRUE) && by %in% c("england", "region")) {
     cli::cli_inform(c(
       "i" = "Before 1991 the sum of authorities is below the national series for council stock, by up to 10 per cent.",
       " " = "{.code sh_live_table(104)} is the national series. {.code ?sh_totals} explains."

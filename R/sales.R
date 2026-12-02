@@ -48,21 +48,21 @@
 #' # Council sales in every authority in England since 1980-81
 #' sales <- sh_sales(landlord = "local_authority", type = "sale")
 #' rtb <- sales[sales$disposal_scheme == "Right to Buy", ]
-#' by_year <- aggregate(value ~ year_label, rtb, sum)
+#' by_year <- aggregate(value ~ year, rtb, sum)
 #'
 #' # 1. Tunstall (2020, The Fall and Rise of Social Housing) has sales peaking at
 #' # 167,000 in 1982/83, and 1.9 million council homes bought in England
 #' # between 1980/81 and 2017/18
 #' by_year[which.max(by_year$value), ]              # 1982-83: 167,123
-#' sum(sales$value[sales$year %in% 1980:2017])      # 1,882,682, all council sales
-#' sum(rtb$value[rtb$year %in% 1980:2017])          # 1,843,801, Right to Buy alone
+#' sum(sales$value[sales$year_start %in% 1980:2017])      # 1,882,682, all council sales
+#' sum(rtb$value[rtb$year_start %in% 1980:2017])          # 1,843,801, Right to Buy alone
 #'
 #' # 2. Cole and others (2015): 1.8 million bought under Right to Buy in England
 #' # between 1980/81 and 2013/14
-#' sum(rtb$value[rtb$year %in% 1980:2013])          # 1,793,166
+#' sum(rtb$value[rtb$year_start %in% 1980:2013])          # 1,793,166
 #'
 #' # 3. MHCLG: over 130,000 sold in each of 1988-89 and 1989-90
-#' by_year[by_year$year_label %in% c("1988-89", "1989-90"), ]   # 135,701 and 133,804
+#' by_year[by_year$year %in% c("1988-89", "1989-90"), ]   # 135,701 and 133,804
 #'
 #' # 4. MHCLG: 19,941 social housing sales in 2024-25, 7,950 by councils and
 #' # 11,991 by housing associations
@@ -70,10 +70,10 @@
 #'
 #' # 5. The same for one place: Right to Buy in London by decade
 #' lon <- sh_areas(rtb, region = "London")
-#' aggregate(value ~ decade, transform(lon, decade = 10 * (year %/% 10)), sum)
+#' aggregate(value ~ decade, transform(lon, decade = 10 * (year_start %/% 10)), sum)
 #'
 #' # Demolitions, and the kinds of sale there are
-#' aggregate(value ~ year_label, sh_sales(type = "demolition", years = 2015:2024), sum)
+#' aggregate(value ~ year, sh_sales(type = "demolition", years = 2015:2024), sum)
 #' table(sh_sales()$disposal_scheme)
 #' @export
 sh_sales <- function(landlord = c("local_authority", "housing_association"),
@@ -125,8 +125,8 @@ sh_sales <- function(landlord = c("local_authority", "housing_association"),
     nation = "England",
     la_code = if (cur) dat$LAD24CD else dat$LA_Code,
     la_name = if (cur) dat$LAD24NM else sub("\\s+UA$", "", dat$LA_Name),
-    year = year,
-    year_label = year_label(year),
+    year_start = year,
+    year = fy_label(year),
     period_start = fy_start(year),
     period_end = fy_end(year),
     frequency = "annual",
@@ -151,12 +151,12 @@ sh_sales <- function(landlord = c("local_authority", "housing_association"),
   }
   out <- out[out$landlord %in% landlord & out$disposal_type %in% type, , drop = FALSE]
   if (!is.null(years)) {
-    check_years_found(years, out$year, "sales")
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, "sales")
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
 
   if (cur && nrow(out)) {
-    by <- c("la_code", "year", "landlord", "disposal_type", "disposal_group",
+    by <- c("la_code", "year_start", "landlord", "disposal_type", "disposal_group",
             "disposal_scheme", "disposal_detail")
     key <- do.call(paste, c(out[by], sep = "\r"))
     f <- factor(key, levels = unique(key))

@@ -37,7 +37,7 @@
 #' Stock and waiting list tables are counts on one day, 1 April. A column
 #' headed 1997 in the published table is the position at 1 April 1997,
 #' which is the end of financial year 1996-97, so it is returned with
-#' `year` 1996 and both `period_start` and `period_end` set to
+#' `year_start` 1996 and both `period_start` and `period_end` set to
 #' 1 April 1997. This matches [sh_lahs()], where stock for 1996-97 is the
 #' stock at the end of that year. Rent tables cover a financial year.
 #' Quarterly tables are returned by quarter, with `frequency` set to
@@ -113,7 +113,7 @@
 #'   live table is the better source).
 #'
 #'   With a `table`, a tibble with one row per authority and period: `nation`,
-#'   `la_code`, `la_name`, `year`, `year_label`, `quarter` (quarterly
+#'   `la_code`, `la_name`, `year`, `year_start`, `year_end`, `quarter` (quarterly
 #'   tables only), `period_start`, `period_end`, `frequency`, `status`,
 #'   `measure`, `code`, `landlord`, `unit`, `value`, `raw` and `flag`.
 #' @seealso [sh_stock()], [sh_rents()] and [sh_waiting_lists()], which
@@ -136,7 +136,7 @@
 #' # 2. Households on waiting lists. An MHCLG research report on allocations
 #' # gives 1.16 million at 31 March 2019.
 #' lists <- sh_live_table(600)
-#' aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+#' aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
 #'
 #' # 3. Housing association homes in each area since 1997
 #' ha <- sh_live_table(115)
@@ -145,7 +145,7 @@
 #' # 4. Right to Buy sales by quarter, either side of the higher discounts
 #' # brought in in April 2012
 #' q <- sh_live_table(691, years = 2011:2013)
-#' aggregate(value ~ year_label + quarter, q, sum)
+#' aggregate(value ~ year + quarter, q, sum)
 #' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 #'
 #' # Council stock on the boundaries of 2015
@@ -160,7 +160,7 @@
 #' # 1. Households on waiting lists. An MHCLG research report on allocations
 #' # gives 1.16 million at 31 March 2019.
 #' lists <- sh_live_table(600)
-#' aggregate(value ~ period_end, lists[lists$year == 2018, ], sum)   # 1,160,260
+#' aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
 #'
 #' # 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
 #' stock <- sh_live_table(116, years = 2010)
@@ -173,7 +173,7 @@
 #' # 4. Right to Buy sales by quarter, either side of the higher discounts
 #' # brought in in April 2012
 #' q <- sh_live_table(691, years = 2011:2013)
-#' aggregate(value ~ year_label + quarter, q, sum)
+#' aggregate(value ~ year + quarter, q, sum)
 #' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 #'
 #' # Council stock on the boundaries of 2015
@@ -225,8 +225,8 @@ sh_live_table <- function(table = NULL, years = NULL,
   out <- live_parse(rows, spec)
 
   if (!is.null(years)) {
-    check_years_found(years, out$year, paste("live table", id))
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, paste("live table", id))
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
   if (geography == "current") {
     out <- live_to_current(out)
@@ -287,8 +287,8 @@ live_table_104 <- function(years, drop, file, refresh, call = rlang::caller_env(
     raw <- vapply(body, `[`, character(1), tenures[[t]])
     value <- suppressWarnings(as.numeric(gsub(",", "", raw)))
     tibble::tibble(
-      nation = "England", la_code = "E92000001", la_name = "England", year = fy,
-      year_label = year_label(fy), period_start = when, period_end = when,
+      nation = "England", la_code = "E92000001", la_name = "England", year_start = fy,
+      year = fy_label(fy), period_start = when, period_end = when,
       frequency = "annual", status = "final", measure = t, code = "live_table_104",
       landlord = if (t %in% c("local_authority", "housing_association")) t else NA_character_,
       unit = "dwellings", value = value, raw = raw,
@@ -296,8 +296,8 @@ live_table_104 <- function(years, drop, file, refresh, call = rlang::caller_env(
   })
   out <- do.call(rbind, pieces)
   if (!is.null(years)) {
-    check_years_found(years, out$year, "live table 104")
-    out <- out[out$year %in% years, , drop = FALSE]
+    check_years_found(years, out$year_start, "live table 104")
+    out <- out[out$year_start %in% years, , drop = FALSE]
   }
   if (drop == "missing") out <- out[!is.na(out$value), , drop = FALSE]
   out <- out[order(out$period_end, match(out$measure, names(tenures))), , drop = FALSE]
@@ -417,8 +417,8 @@ live_parse <- function(rows, spec) {
     nation = "England",
     la_code = rep(m[keep, code_col], times = n_p),
     la_name = rep(gsub("\\s*\\[note[^]]*\\]|\\s+UA$", "", m[keep, name_col]), times = n_p),
-    year = rep(year, each = n_la),
-    year_label = rep(year_label(year), each = n_la),
+    year_start = rep(year, each = n_la),
+    year = rep(fy_label(year), each = n_la),
     quarter = rep(quarter, each = n_la),
     period_start = rep(start, each = n_la),
     period_end = rep(end, each = n_la),

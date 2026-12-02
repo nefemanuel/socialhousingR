@@ -28,7 +28,7 @@
 #' @examplesIf interactive()
 #' # Read one year's capital outturn workbook, fetched with sh_finance_workbooks()
 #' books <- sh_finance_workbooks(download = TRUE)
-#' sh_cor_annual(books$path[books$form == "COR4" & books$year == 2007][1])
+#' sh_cor_annual(books$path[books$form == "COR4" & books$year_start == 2007][1])
 #' @export
 sh_cor_annual <- function(file, items = c("housing", "all")) {
   items <- arg_match(items)
@@ -91,8 +91,8 @@ cor_annual_read <- function(file, items, check_kind = TRUE) {
     la_lgf_code = out$la_lgf_code,
     la_name = out$la_name,
     la_class = out$la_class,
-    year = yr,
-    year_label = year_label(yr),
+    year_start = yr,
+    year = fy_label(yr),
     period_start = fy_start(yr),
     period_end = fy_end(yr),
     frequency = "annual",

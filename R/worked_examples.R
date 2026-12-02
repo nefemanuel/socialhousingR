@@ -96,28 +96,28 @@
 #' @examplesIf interactive()
 #' # MHCLG: 1.34 million households on waiting lists at 31 March 2025
 #' lists <- sh_lahs("waiting list")
-#' tail(aggregate(waiting_list ~ year_label, lists, sum), 3)
+#' tail(aggregate(waiting_list ~ year, lists, sum), 3)
 #'
 #' # Shelter: 110 households waiting for every social rent home delivered
 #' social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
-#' sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE) / sum(social$value)
+#' sum(lists$waiting_list[lists$year_start == 2024], na.rm = TRUE) / sum(social$value)
 #'
 #' # The Guardian: London's lists fell from 380,301 in 2012 to 255,729 in 2014
 #' london <- sh_totals(sh_areas(lists, region = "London"), by = "region")
-#' london[london$year %in% c(2011, 2013), c("year_label", "waiting_list")]
+#' london[london$year_start %in% c(2011, 2013), c("year", "waiting_list")]
 #'
 #' # Tunstall (2020): Right to Buy sales peaked at 167,000 in 1982/83
 #' rtb <- sh_sales(landlord = "local_authority", type = "sale")
 #' rtb <- rtb[rtb$disposal_scheme == "Right to Buy", ]
-#' by_year <- aggregate(value ~ year_label, rtb, sum)
+#' by_year <- aggregate(value ~ year, rtb, sum)
 #' by_year[which.max(by_year$value), ]
 #'
 #' # Cole and others (2015): 1.8 million bought, 1980/81 to 2013/14
-#' sum(rtb$value[rtb$year %in% 1980:2013])
+#' sum(rtb$value[rtb$year_start %in% 1980:2013])
 #'
 #' # MHCLG allocations research: 314,000 new social lettings in 2018/19
 #' lets <- sh_core("1a")
-#' lets[lets$year == 2018, c("year_label", "total")]
+#' lets[lets$year_start == 2018, c("year", "total")]
 #'
 #' # National Audit Office: 2.13 billion pounds on temporary accommodation
 #' sum(sh_housing_finance("ta_gross", authorities = "all", years = 2023)$value)
