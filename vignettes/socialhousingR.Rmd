@@ -49,7 +49,7 @@ lists
 ```
 
 Every table has the same first columns: the area's code and name, the
-financial year (`year` is the year it starts in, so 2011 is 2011-12),
+financial year (`year` is "2011-12", with `year_start` 2011 and `year_end` 2012),
 and the dates the figure refers to. Ask for several measures at once and
 each gets a column.
 
@@ -71,7 +71,7 @@ writeLines(strwrap(sh_notes(homes)$note[3], 90))
 and keep every authority inside them.
 
 ```{r}
-sh_areas(lists, la = c("Hackney", "Islington"))[1:4, c("la_name", "year_label", "waiting_list")]
+sh_areas(lists, la = c("Hackney", "Islington"))[1:4, c("la_name", "year", "waiting_list")]
 nrow(unique(sh_areas(lists, region = "London")["la_code"]))
 nrow(unique(sh_areas(lists, county = "Inner London")["la_code"]))
 ```
@@ -89,7 +89,7 @@ for 2011-12 and 2013-14.
 
 ```{r}
 london <- sh_totals(sh_areas(lists, region = "London"), by = "region")
-london[london$year %in% 2010:2014, c("la_name", "year_label", "waiting_list", "authorities")]
+london[london$year_start %in% 2010:2014, c("la_name", "year", "waiting_list", "authorities")]
 ```
 
 Counts and money are added. Rates and average rents are not, because an
@@ -104,7 +104,7 @@ never changes them. It tells you when a result holds some, and
 ```{r}
 empty <- sh_lahs(c("council stock", "vacant council", "vacancy rate"))
 doubt <- sh_checks(empty)
-doubt[doubt$problem == "outside 0 to 100 per cent", c("la_name", "year_label", "value", "problem")]
+doubt[doubt$problem == "outside 0 to 100 per cent", c("la_name", "year", "value", "problem")]
 ```
 
 Bromley has almost no council homes left, and its return for 2020-21
@@ -113,7 +113,7 @@ years when an authority's stock more than doubled, which is what homes
 arriving from another public landlord looks like:
 
 ```{r}
-doubt[grepl("jumped", doubt$problem), c("la_name", "year_label", "value")]
+doubt[grepl("jumped", doubt$problem), c("la_name", "year", "value")]
 ```
 
 ## 6. See it
@@ -138,19 +138,19 @@ ones that hold many tables or measures list what they can read.
 # Homes sold: Right to Buy in Inner London, by decade
 sales <- sh_sales(landlord = "local_authority", type = "sale")
 rtb <- sales[sales$disposal_scheme == "Right to Buy", ]
-aggregate(value ~ decade, transform(rtb, decade = 10 * (year %/% 10)), sum)
+aggregate(value ~ decade, transform(rtb, decade = 10 * (year_start %/% 10)), sum)
 
 # Homes built: social rent completions in Inner London
 built <- sh_supply(tenure = "social rent", by = "none", years = 2020:2024)
-sh_totals(built, by = "county")[, c("la_name", "year_label", "value")]
+sh_totals(built, by = "county")[, c("la_name", "year", "value")]
 
 # Housing associations: the four years of rent cuts from April 2016
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year_label", "ha_rent_net")]
+rent[, c("year", "ha_rent_net")]
 
 # New lettings: 314,000 in 2018/19
 lets <- sh_core("1a")
-lets[lets$year == 2018, c("year_label", "total")]
+lets[lets$year_start == 2018, c("year", "total")]
 ```
 
 Money is in `sh_housing_finance()`, which joins the annual finance
