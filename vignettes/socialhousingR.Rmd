@@ -146,7 +146,7 @@ sh_totals(built, by = "county")[, c("la_name", "year", "value")]
 
 # Housing associations: the four years of rent cuts from April 2016
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year", "ha_rent_net")]
+rent[, c("year", "ha_social_rent_net")]
 
 # New lettings: 314,000 in 2018/19
 lets <- sh_core("1a")

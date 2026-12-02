@@ -312,14 +312,14 @@ sh_rsh()                                           # nothing asked for: the 33 m
 # Who owns the housing association homes in one place?
 owners <- sh_rsh(c("social stock", "rent net"), level = "landlord")
 hackney <- sh_areas(owners, la = "Hackney")
-head(hackney[order(-hackney$ha_social_stock), c("landlord_name", "ha_social_stock", "ha_rent_net")])
+head(hackney[order(-hackney$ha_social_stock), c("landlord_name", "ha_social_stock", "ha_social_rent_net")])
 
 # One landlord over time
 history <- sh_rsh("social stock", level = "landlord", years = 2019:2025)
 peabody <- history[history$landlord_name == "Peabody Trust", ]
 aggregate(ha_social_stock ~ year, peabody, sum)
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
-sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_rent_net")
+sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_social_rent_net")
 sh_rsh("ha_social_stock", level = "england")       # or "region"
 ```
 
