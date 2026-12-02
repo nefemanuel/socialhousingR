@@ -63,12 +63,13 @@ arguments.
 sh_areas(stock, la = c("Hackney", "Islington"))
 sh_areas(stock, region = "London")
 sh_areas(stock, county = "Kent")
+sh_areas(stock, la = -c("Hackney", "Islington"))   # a minus sign leaves places out
 ```
 
 **4. Add up, chart or map.**
 
 ```r
-sh_totals(stock, by = "region")                       # regional totals
+sh_totals(stock, by = "region")                       # totals by region, county, combined authority or "la"
 sh_plot(stock, la = "Hackney", measure = "council_stock")
 sh_map(stock, year = 2023, region = "South East")
 ```
@@ -82,6 +83,43 @@ sh_cite(stock)     # how to cite it
 
 Typing a function with nothing in the brackets lists what it offers:
 `sh_rsh()`, `sh_core()`, `sh_live_table()`, `sh_areas()`.
+
+## Examples
+
+**Right to Buy sales in England since 1980.** Every council's sales, added up and charted in three lines.
+
+```r
+rtb <- sh_lahs("rtb_sales")
+england <- sh_totals(rtb)
+sh_plot(england)
+```
+
+<img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="640">
+
+| Year | Homes sold | Councils reporting |
+|---|---:|---:|
+| 1982-83 | 167,123 | 354 |
+| 1990-91 | 76,332 | 354 |
+| 2000-01 | 52,380 | 354 |
+| 2010-11 | 2,752 | 326 |
+| 2020-21 | 6,918 | 312 |
+| 2024-25 | 7,617 | 296 |
+
+**Waiting lists by region.** Each region gets its own line.
+
+```r
+lists <- sh_lahs("waiting list")
+sh_plot(sh_totals(lists, by = "region"))
+```
+
+<img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="640">
+
+**One place, or everywhere but a few.**
+
+```r
+sh_plot(lists, la = c("Hackney", "Islington"))                     # two councils
+sh_areas(lists, region = "London", la = -c("Hackney", "Islington"))  # London without them
+```
 
 ## What is in it
 
