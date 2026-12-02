@@ -101,8 +101,8 @@ sh_plot(england)
 ```r
 library(dplyr)
 
-england |>
-  filter(year %in% c("1982-83", "1990-91", "2000-01", "2010-11", "2020-21", "2024-25")) |>
+england %>%
+  filter(year %in% c("1982-83", "1990-91", "2000-01", "2010-11", "2020-21", "2024-25")) %>%
   select(year, rtb_sales, authorities)
 ```
 
@@ -125,12 +125,48 @@ sh_plot(regions)
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
 
-**A map of housing association rents, in your own colours.**
+**A map of housing association social rents, in your own colours.** `sh_rsh()` covers housing associations only. `ha_rent_net` is the net rent on general needs homes let at social rent; Affordable Rent is `ha_affordable_rent`.
 
 ```r
-ha_rent <- sh_rsh("ha_rent_net")     # housing association rents; council rents are in sh_rents()
+ha_rent <- sh_rsh("ha_rent_net")     # council rents are in sh_rents()
 sh_map(ha_rent, colours = c("blue", "white", "red"))
 ```
+
+**Two charts side by side, one with two series on it.** Everything the package returns is an ordinary table, so it goes straight into `dplyr` and `ggplot2`. This puts Right to Buy sales next to the number of homes councils and housing associations own, using the `patchwork` package to join the two charts.
+
+```r
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+# Left: council homes sold under Right to Buy each year
+sold <- sh_lahs("rtb_sales") %>%
+  sh_totals() %>%
+  filter(year_start >= 1980) %>%
+  ggplot(aes(year_start, rtb_sales / 1000)) +
+  geom_col(fill = "#0072B2") +
+  labs(title = "Sold under Right to Buy", x = NULL, y = "Thousand homes a year") +
+  theme_minimal()
+
+# Right: council and housing association homes, drawn on one chart
+homes <- sh_live_table(104) %>%
+  filter(measure %in% c("local_authority", "housing_association"), year_start >= 1980) %>%
+  mutate(landlord = recode(measure, local_authority = "Councils", housing_association = "Housing associations")) %>%
+  ggplot(aes(period_end, value / 1e6, colour = landlord)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("Councils" = "#D55E00", "Housing associations" = "#0072B2")) +
+  labs(title = "Homes owned", x = NULL, y = "Million homes", colour = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+# Side by side, with a shared title
+both <- sold + homes +
+  plot_annotation(title = "Council housing in England since 1980",
+                  caption = "Source: MHCLG, Local Authority Housing Statistics and live table 104.")
+both
+```
+
+<img src="man/figures/rtb-and-stock.svg" alt="Two charts. Left, council homes sold under Right to Buy each year since 1980. Right, homes owned by councils and by housing associations since 1980." width="820">
 
 **One place, or everywhere but a few.**
 
