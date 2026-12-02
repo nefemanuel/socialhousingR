@@ -14,7 +14,8 @@ sh_map(
   boundaries = NULL,
   refresh = FALSE,
   county = NULL,
-  combined_authority = NULL
+  combined_authority = NULL,
+  colours = NULL
 )
 }
 \arguments{
@@ -45,6 +46,11 @@ file. One of its columns must hold ONS area codes.}
 \item{county, combined_authority}{Counties or combined authorities to
 show, for example \code{county = "Kent"} or
 \code{combined_authority = "Greater Manchester"}. \code{sh_areas()} lists them.}
+
+\item{colours}{Colours for the scale, from the lowest value to the
+highest, for example \code{c("blue", "red")} or
+\code{c("blue", "white", "red")}. Leave as \code{NULL} for the default scale,
+which is readable in greyscale and by colour-blind readers.}
 }
 \value{
 A \code{ggplot} object.
