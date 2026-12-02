@@ -161,9 +161,9 @@ test_that("labels on plots and maps can be changed with labs()", {
 
 test_that("charts carry a plain title, the place and year, a unit and a short caption", {
   skip_if_not_installed("ggplot2")
-  expect_equal(chart_title("ha_rent_net"), "Housing association net rent")
+  expect_equal(chart_title("ha_social_rent_net"), "Housing association social rent, net")
   expect_equal(chart_unit("vacancy_rate", data.frame(meaning = "Vacant homes as a percentage of homes"), "value"), "%")
-  expect_equal(chart_unit("ha_rent_net", data.frame(meaning = "average weekly net rent"), "value"), "£ per week")
+  expect_equal(chart_unit("ha_social_rent_net", data.frame(meaning = "average weekly net rent"), "value"), "£ per week")
   expect_equal(chart_unit("waiting_list", data.frame(meaning = "Households on housing register"), "value"), "Households")
   expect_null(chart_unit("evictions", data.frame(meaning = "Evictions carried out"), "value"))
   expect_equal(chart_labels("%")(c(1, 2.54)), c("1.0%", "2.5%"))

@@ -79,7 +79,7 @@ test_that("housing association stock is read by landlord and area", {
   f <- test_path("fixtures", "sample_rsh_geo.xlsx")
   x <- sh_rsh("all", level = "landlord", file = f)
   expect_equal(nrow(x), 40L)
-  expect_false("ha_rent_net" %in% names(x))   # rents come from a second file
+  expect_false("ha_social_rent_net" %in% names(x))   # rents come from a second file
   expect_error(sh_rsh("rent net", level = "landlord", file = f), "second file")
   expect_true(all(c("landlord_name", "landlord_code", "landlord_size", "ha_social_stock",
                     "ha_nondecent_homes") %in% names(x)))
@@ -203,4 +203,18 @@ test_that("tables carry year, year_start and year_end", {
   expect_equal(unique(one$year_start), 2023L)
   cash <- data.frame(year = c("2009-10", "2017-18"), value = c(2513, 1425))
   expect_equal(nrow(suppressMessages(sh_deflate(cash, base_year = 2017))), 2)
+})
+
+test_that("housing association rent measures name the rent, and old names still work", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  m <- sh_rsh()
+  expect_true(all(c("ha_social_rent_net", "ha_social_rent_gross", "ha_affordable_rent_gross") %in% m$name))
+  expect_false(any(c("ha_rent_net", "ha_affordable_rent") %in% m$name))
+  new <- suppressMessages(sh_rsh("ha_social_rent_net"))
+  old <- suppressMessages(sh_rsh("ha_rent_net"))
+  loose <- suppressMessages(sh_rsh("rent net"))
+  expect_true("ha_social_rent_net" %in% names(old))
+  expect_equal(old$ha_social_rent_net, new$ha_social_rent_net)
+  expect_equal(loose$ha_social_rent_net, new$ha_social_rent_net)
+  expect_true("ha_affordable_rent_gross" %in% names(suppressMessages(sh_rsh("affordable rent"))))
 })
