@@ -96,20 +96,24 @@ sh_plot(england)
 
 <img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
 
-`england` has a row for every year. The table below shows six of them, picked with the line under here. `year` is the year a financial year starts in, so 1982 is 1982-83.
+`england` has a row for every year. The table below shows six of them, picked with the lines under here. Every table also has `year_start` and `year_end` as numbers, for sorting and filtering.
 
 ```r
-england[england$year %in% c(1982, 1990, 2000, 2010, 2020, 2024), c("year", "rtb_sales", "authorities")]
+library(dplyr)
+
+england |>
+  filter(year %in% c("1982-83", "1990-91", "2000-01", "2010-11", "2020-21", "2024-25")) |>
+  select(year, rtb_sales, authorities)
 ```
 
 | year | rtb_sales | authorities |
 |---|---:|---:|
-| 1982 | 167,123 | 354 |
-| 1990 | 76,332 | 354 |
-| 2000 | 52,380 | 354 |
-| 2010 | 2,752 | 326 |
-| 2020 | 6,918 | 312 |
-| 2024 | 7,617 | 296 |
+| 1982-83 | 167,123 | 354 |
+| 1990-91 | 76,332 | 354 |
+| 2000-01 | 52,380 | 354 |
+| 2010-11 | 2,752 | 326 |
+| 2020-21 | 6,918 | 312 |
+| 2024-25 | 7,617 | 296 |
 
 **Waiting lists by region.** Each region gets its own line.
 

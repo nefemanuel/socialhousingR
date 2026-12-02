@@ -1,5 +1,7 @@
 # socialhousingR 0.0.0.9000
 
+* **Year columns have changed.** `year` is now the financial year in full, such as `"1982-83"`. Two new columns give it as numbers: `year_start` (1982) and `year_end` (1983). `year_label` has gone, and what was the number in `year` is now in `year_start`. Code that used `x$year == 2023` needs `x$year_start == 2023` or `x$year == "2023-24"`. The `years` and `year` arguments take either form.
+
 * `sh_map()` takes `colours`, for example `colours = c("blue", "red")`.
 
 * A minus sign leaves places out: `sh_areas(x, la = -c("Hackney", "Islington"))`. It works for `region`, `county` and `combined_authority` too, and in `sh_plot()` and `sh_map()`.
