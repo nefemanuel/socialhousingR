@@ -10,14 +10,14 @@ library(socialhousingR)
 # Source: MHCLG, Social housing lettings in England, tenants: April 2024 to
 # March 2025.
 lists <- sh_lahs("waiting list")
-england <- aggregate(waiting_list ~ year_label, lists, sum)
+england <- aggregate(waiting_list ~ year, lists, sum)
 tail(england, 12)
 #> 2024-25: 1,340,527.  2023-24: 1,330,602 (+0.7%).  Last higher in 2013-14 (1,370,410).
 
 # A change between any two years, for any place
 change <- function(data, measure, from, to) {
-  a <- data[data$year == from, c("la_code", "la_name", measure)]
-  b <- data[data$year == to, c("la_code", measure)]
+  a <- data[data$year_start == from, c("la_code", "la_name", measure)]
+  b <- data[data$year_start == to, c("la_code", measure)]
   out <- merge(a, b, by = "la_code", suffixes = c("_from", "_to"))
   out$change_pct <- round(100 * (out[[4]] / out[[3]] - 1), 1)
   out[order(-out$change_pct), ]
@@ -32,19 +32,19 @@ head(change(sh_areas(lists, region = "London"), "waiting_list", 2019, 2024), 10)
 # open data and live table 600.
 social <- sh_supply(tenure = "social rent", by = "none")
 built <- aggregate(value ~ year, social, sum)
-waiting <- sum(lists$waiting_list[lists$year == 2024], na.rm = TRUE)
-built[built$year %in% 2023:2024, ]
+waiting <- sum(lists$waiting_list[lists$year_start == 2024], na.rm = TRUE)
+built[built$year_start %in% 2023:2024, ]
 #> 2023-24: 10,325.  2024-25: 12,267.  (Shelter: 10,320 and 12,198; the file has been revised.)
-waiting / built$value[built$year == 2024]                 # households per home: 109
-waiting / mean(built$value[built$year %in% 2023:2024])    # years to clear the list: 119
+waiting / built$value[built$year_start == 2024]                 # households per home: 109
+waiting / mean(built$value[built$year_start %in% 2023:2024])    # years to clear the list: 119
 
 # The same ratio by region. Shelter: "between 61 and 237 households on the
 # waiting list for every social home delivered in 2024-25".
 lk <- sh_la_lookup()
-w <- lists[lists$year == 2024, ]
+w <- lists[lists$year_start == 2024, ]
 w$region <- lk$region_name[match(w$la_code, lk$la_code)]
 by_region <- merge(aggregate(waiting_list ~ region, w, sum),
-                   aggregate(value ~ region_name, social[social$year == 2024, ], sum),
+                   aggregate(value ~ region_name, social[social$year_start == 2024, ], sum),
                    by.x = "region", by.y = "region_name")
 by_region$households_per_home <- round(by_region$waiting_list / by_region$value)
 by_region[order(by_region$households_per_home), ]
@@ -78,9 +78,9 @@ aggregate(value ~ landlord, sh_sales(type = "sale", years = 2024), sum)
 # No published claim here: this is what the returns say. Vacant council homes
 # in England rose from 25,226 at 31 March 2015 to 33,368 at 31 March 2025.
 empty <- sh_lahs(c("vacant_council_total", "vacancy_rate"), geography = "latest")
-aggregate(vacant_council_total ~ year_label, empty[empty$year %in% c(2014, 2019, 2024), ], sum)
+aggregate(vacant_council_total ~ year, empty[empty$year_start %in% c(2014, 2019, 2024), ], sum)
 # Which councils have the highest share of their homes standing empty?
-latest <- empty[empty$year == 2024 & !is.na(empty$vacancy_rate), ]
+latest <- empty[empty$year_start == 2024 & !is.na(empty$vacancy_rate), ]
 head(latest[order(-latest$vacancy_rate), c("la_name", "vacant_council_total", "vacancy_rate")], 10)
 sh_plot(empty, la = c("Hackney", "Islington"), measure = "vacancy_rate", years = 2010:2024)
 
@@ -88,8 +88,8 @@ sh_plot(empty, la = c("Hackney", "Islington"), measure = "vacancy_rate", years =
 # The Regulator's trend tool gives England's average general needs net rent as
 # £96.61 a week at 31 March 2017 and £121.72 at 31 March 2026.
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year_label", "ha_rent_net")]
-round(100 * (rent$ha_rent_net[rent$year == 2025] / rent$ha_rent_net[rent$year == 2016] - 1), 1)   # +26.0%
+rent[, c("year", "ha_rent_net")]
+round(100 * (rent$ha_rent_net[rent$year_start == 2025] / rent$ha_rent_net[rent$year_start == 2016] - 1), 1)   # +26.0%
 
 
 # ---------------------------------------------------------------------------
@@ -103,11 +103,11 @@ round(100 * (rent$ha_rent_net[rent$year == 2025] / rent$ha_rent_net[rent$year ==
 # 20 Estates. Bristol: Policy Press, chapter 14. ISBN 978-1447351375.
 council <- sh_sales(landlord = "local_authority", type = "sale")
 rtb <- council[council$disposal_scheme == "Right to Buy", ]
-by_year <- aggregate(value ~ year_label, rtb, sum)
+by_year <- aggregate(value ~ year, rtb, sum)
 by_year[which.max(by_year$value), ]
 #> 1982-83: 167,123.
-sum(council$value[council$year %in% 1980:2017])   # all council sales: 1,882,682
-sum(rtb$value[rtb$year %in% 1980:2017])           # Right to Buy alone: 1,843,801
+sum(council$value[council$year_start %in% 1980:2017])   # all council sales: 1,882,682
+sum(rtb$value[rtb$year_start %in% 1980:2017])           # Right to Buy alone: 1,843,801
 # The 1.9 million is every kind of council sale. Right to Buy alone is 1.84
 # million, so which total a paper quotes depends on the definition; Murie (2016,
 # The Right to Buy?, Policy Press) makes the same point about published series.
@@ -121,10 +121,10 @@ sum(rtb$value[rtb$year %in% 1980:2017])           # Right to Buy alone: 1,843,80
 # of Right to Buy to Housing Associations. Project report for the Communities
 # and Local Government Select Committee. CRESR, Sheffield Hallam University.
 # https://shura.shu.ac.uk/14930
-sum(rtb$value[rtb$year %in% 1980:2013])
+sum(rtb$value[rtb$year_start %in% 1980:2013])
 #> 1,793,166.
 stock <- sh_lahs("council stock")
-aggregate(council_stock ~ year_label, stock[stock$year %in% c(1979, 2013), ], sum)
+aggregate(council_stock ~ year, stock[stock$year_start %in% c(1979, 2013), ], sum)
 #> 1979-80 (1 April 1980): 4,763,597.  2013-14 (1 April 2014): 1,668,772.
 # The 2014 figure matches. The 1980 one does not: the authorities add up to 4.8
 # million. The 5.1 million is the national series, live table 104:
@@ -139,7 +139,7 @@ council[format(council$period_end, "%Y") %in% c("1980", "1990", "1991", "2014"),
 national[national$measure == "other_public_sector", c("period_end", "value")][1:3, ]
 # sh_checks() shows the years in which an authority's own stock jumped:
 breaks <- sh_checks(stock)
-breaks[grepl("jumped", breaks$problem), c("la_name", "year_label", "value")]
+breaks[grepl("jumped", breaks$problem), c("la_name", "year", "value")]
 #> Solihull 1980-81; Redditch and West Lancashire 1984-85; Tower Hamlets
 #> 1985-86; City of London 1986-87; Milton Keynes 1991-92; Basildon 1993-94.
 
@@ -151,8 +151,8 @@ breaks[grepl("jumped", breaks$problem), c("la_name", "year_label", "value")]
 # from 1980-81 to 1991-92 as a percentage of the stock in 1980-81, on today's
 # boundaries so that it can be joined to later outcomes.
 x <- sh_lahs(c("council stock", "rtb sales"), geography = "latest")
-base <- x[x$year == 1980, c("la_code", "la_name", "council_stock")]
-sold <- aggregate(rtb_sales ~ la_code, x[x$year %in% 1980:1991, ], sum)
+base <- x[x$year_start == 1980, c("la_code", "la_name", "council_stock")]
+sold <- aggregate(rtb_sales ~ la_code, x[x$year_start %in% 1980:1991, ], sum)
 exposure <- merge(base, sold)
 exposure <- exposure[exposure$council_stock > 1000, ]
 # Leave out authorities whose stock later jumped: their 1980 base is too small
@@ -172,19 +172,19 @@ head(exposure[order(-exposure$percent_sold), ], 10)
 # 255,729 in 2014 (Dawn Foster in The Guardian); an MHCLG research report on allocations
 # gives 1.16 million at 31 March 2019 and 314,000 lettings in 2018/19.
 lists <- sh_lahs("waiting list")
-england <- aggregate(waiting_list ~ year_label, lists, sum)
-england[england$year_label %in% c("2011-12", "2015-16", "2018-19"), ]
+england <- aggregate(waiting_list ~ year, lists, sum)
+england[england$year %in% c("2011-12", "2015-16", "2018-19"), ]
 #> 1,851,884; 1,184,750; 1,160,261.
 london <- sh_areas(lists, region = "London")
-aggregate(waiting_list ~ year_label, london[london$year %in% c(2011, 2013), ], sum)
+aggregate(waiting_list ~ year, london[london$year_start %in% c(2011, 2013), ], sum)
 #> 380,301; 255,729.
 lets <- sh_core("1a")
-lets[lets$year == 2018, c("year_label", "total")]
+lets[lets$year_start == 2018, c("year", "total")]
 #> 313,964.
 # Which councils cut their lists most? A fall of 95% is a change of rules, not
 # of need.
-was <- lists[lists$year == 2011, c("la_code", "la_name", "waiting_list")]
-now <- lists[lists$year == 2013, c("la_code", "waiting_list")]
+was <- lists[lists$year_start == 2011, c("la_code", "la_name", "waiting_list")]
+now <- lists[lists$year_start == 2013, c("la_code", "waiting_list")]
 cut <- merge(was, now, by = "la_code", suffixes = c("_2012", "_2014"))
 cut$percent <- round(100 * (cut$waiting_list_2014 / cut$waiting_list_2012 - 1))
 head(cut[order(cut$percent), ], 10)
@@ -195,7 +195,7 @@ head(cut[order(cut$percent), ], 10)
 # Source: National Audit Office (2025) Local government financial
 # sustainability.
 ta <- sh_housing_finance("ta_gross", authorities = "all")
-aggregate(value ~ year_label, ta[ta$year %in% c(2015, 2023), ], sum)   # thousands of pounds
+aggregate(value ~ year, ta[ta$year_start %in% c(2015, 2023), ], sum)   # thousands of pounds
 #> 2023-24: 2,127,183.  2015-16: 850,150.
 # The NAO calls 2023-24 "nearly double" 2015-16. In cash, on this measure, it
 # is two and a half times; the NAO's comparison is on its own basis, so only
