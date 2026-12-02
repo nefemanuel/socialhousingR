@@ -32,19 +32,19 @@ modern_start <- c(revenue = 2017L, capital = 2018L)
 parts <- suppressWarnings(socialhousingR:::finance_annual_parts(
   files, single, composite, comps, modern_start, authorities = "all"))
 hist <- do.call(rbind, lapply(parts, function(p) {
-  p[c("la_code", "la_name", "la_class", "year", "concept", "value", "source_item", "source_file")]
+  p[c("la_code", "la_name", "la_class", "year_start", "concept", "value", "source_item", "source_file")]
 }))
 hist <- hist[!is.na(hist$value), ]
 
 # A year can have the same measure from two summary forms; keep one.
 summary_src <- grepl("Housing services \\(GFRA only\\)", hist$source_item)
-hist <- hist[!(summary_src & duplicated(hist[c("la_code", "year", "concept")])), ]
-hist <- hist[!duplicated(hist[c("la_code", "year", "concept")]), ]
-hist <- hist[order(hist$concept, hist$year, hist$la_code), ]
+hist <- hist[!(summary_src & duplicated(hist[c("la_code", "year_start", "concept")])), ]
+hist <- hist[!duplicated(hist[c("la_code", "year_start", "concept")]), ]
+hist <- hist[order(hist$concept, hist$year_start, hist$la_code), ]
 
 con <- gzfile("inst/extdata/finance_history.csv.gz", "w", encoding = "UTF-8")
 utils::write.csv(hist, con, row.names = FALSE)
 close(con)
-message(nrow(hist), " rows; years ", min(hist$year), " to ", max(hist$year), "; ",
+message(nrow(hist), " rows; years ", min(hist$year_start), " to ", max(hist$year_start), "; ",
         length(unique(hist$la_code)), " authorities; ",
         length(unique(hist$source_file)), " workbooks.")

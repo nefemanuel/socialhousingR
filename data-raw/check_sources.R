@@ -67,8 +67,8 @@ for (id in names(readers)) {
   res <- tryCatch({
     x <- suppressWarnings(suppressMessages(readers[[id]]()))
     sprintf("%s rows, years %s to %s", format(nrow(x), big.mark = ","),
-            if ("year" %in% names(x)) min(x$year, na.rm = TRUE) else "-",
-            if ("year" %in% names(x)) max(x$year, na.rm = TRUE) else "-")
+            if ("year_start" %in% names(x)) min(x$year_start, na.rm = TRUE) else "-",
+            if ("year_start" %in% names(x)) max(x$year_start, na.rm = TRUE) else "-")
   }, error = function(e) {
     failed <<- c(failed, id)
     paste("FAILED:", conditionMessage(e))
