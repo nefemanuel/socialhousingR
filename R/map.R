@@ -20,6 +20,10 @@
 #'   an `sf` object, or the path to a shapefile, GeoPackage or GeoJSON
 #'   file. One of its columns must hold ONS area codes.
 #' @param refresh Download the boundaries again even if a copy is cached.
+#' @param colours Colours for the scale, from the lowest value to the
+#'   highest, for example `c("blue", "red")` or
+#'   `c("blue", "white", "red")`. Leave as `NULL` for the default scale,
+#'   which is readable in greyscale and by colour-blind readers.
 #'
 #' @details
 #' The map uses today's local authorities. Tables on older boundaries have
@@ -50,8 +54,18 @@
 #' @export
 sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
-                   county = NULL, combined_authority = NULL) {
+                   county = NULL, combined_authority = NULL, colours = NULL) {
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
+  if (!is.null(colours)) {
+    ok <- is.character(colours) && length(colours) >= 2L &&
+      !inherits(try(grDevices::col2rgb(colours), silent = TRUE), "try-error")
+    if (!ok) {
+      cli::cli_abort(c(
+        "{.arg colours} must be two or more colours, from the lowest value to the highest.",
+        "i" = "For example {.code colours = c(\"blue\", \"red\")}."
+      ), class = "socialhousingR_bad_argument")
+    }
+  }
   check_frame(data)
   if (!is.null(year) && length(year) != 1L) {
     cli::cli_abort("{.arg year} must be one financial year.", class = "socialhousingR_bad_argument")
@@ -124,8 +138,12 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   )
   ggplot2::ggplot(shp) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$value), colour = "white", linewidth = 0.15) +
-    ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
-                                  option = "viridis", direction = -1) +
+    (if (is.null(colours)) {
+      ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
+                                    option = "viridis", direction = -1)
+    } else {
+      ggplot2::scale_fill_gradientn(colours = colours, labels = chart_labels(d$unit), na.value = "grey85")
+    }) +
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", year_label(year)),
                   fill = d$unit, caption = paste(credit, collapse = "\n")) +
