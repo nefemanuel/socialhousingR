@@ -59,7 +59,7 @@ test_that("totals add counts and leave averages out", {
   expect_equal(t$authorities, c(33L, 33L))
   expect_false("vacancy_rate" %in% names(t))
   expect_equal(nrow(suppressMessages(sh_totals(x, by = "county"))), 4L)
-  expect_error(suppressMessages(sh_totals(x[c("la_code", "la_name", "year", "vacancy_rate")])),
+  expect_error(suppressMessages(sh_totals(x[c("la_code", "la_name", "year_start", "vacancy_rate")])),
                class = "socialhousingR_not_additive")
 })
 
@@ -67,11 +67,11 @@ test_that("doubtful figures are listed and never changed", {
   withr::local_options(socialhousingR.use_samples = TRUE)
   x <- suppressMessages(sh_lahs(c("council stock", "vacant_council", "vacancy_rate")))
   k <- sh_checks(x)
-  expect_true(all(c("la_name", "year_label", "measure", "value", "problem") %in% names(k)))
-  expect_true(any(k$la_name == "Bromley" & k$year == 2020 & k$problem == "outside 0 to 100 per cent"))
-  expect_true(any(k$la_name == "Tower Hamlets" & k$year == 1985 & grepl("jumped", k$problem)))
-  expect_equal(nrow(sh_checks(x[x$la_name == "Hackney" & x$year == 2024, ])), 0L)
-  expect_equal(round(x$vacancy_rate[x$la_name == "Bromley" & x$year == 2020]), 5867)
+  expect_true(all(c("la_name", "year", "measure", "value", "problem") %in% names(k)))
+  expect_true(any(k$la_name == "Bromley" & k$year_start == 2020 & k$problem == "outside 0 to 100 per cent"))
+  expect_true(any(k$la_name == "Tower Hamlets" & k$year_start == 1985 & grepl("jumped", k$problem)))
+  expect_equal(nrow(sh_checks(x[x$la_name == "Hackney" & x$year_start == 2024, ])), 0L)
+  expect_equal(round(x$vacancy_rate[x$la_name == "Bromley" & x$year_start == 2020]), 5867)
 })
 
 test_that("housing association stock is read by landlord and area", {
@@ -84,7 +84,7 @@ test_that("housing association stock is read by landlord and area", {
   expect_true(all(c("landlord_name", "landlord_code", "landlord_size", "ha_social_stock",
                     "ha_nondecent_homes") %in% names(x)))
   expect_equal(unique(x$la_name), "Hackney")
-  expect_equal(unique(x$year), 2025L)
+  expect_equal(unique(x$year_start), 2025L)
   expect_true(all(x$landlord_size %in% c("large", "small")))
   one <- sh_rsh("social stock", level = "landlord", file = f)
   expect_equal(one$ha_social_stock, x$ha_social_stock)
@@ -103,9 +103,9 @@ test_that("the national stock series is read by date and tenure", {
                                        "local_authority", "other_public_sector", "all_dwellings"))
   la <- x[x$measure == "local_authority", ]
   expect_equal(la$value[la$period_end == as.Date("1980-12-31")], 5119000)
-  expect_equal(la$year[la$period_end == as.Date("1980-12-31")], 1980L)
+  expect_equal(la$year_start[la$period_end == as.Date("1980-12-31")], 1980L)
   expect_equal(la$value[la$period_end == as.Date("2014-03-31")], 1668772)
-  expect_equal(la$year[la$period_end == as.Date("2014-03-31")], 2013L)
+  expect_equal(la$year_start[la$period_end == as.Date("2014-03-31")], 2013L)
   other <- x[x$measure == "other_public_sector", ]
   expect_equal(min(other$period_end), as.Date("1991-03-31"))
   expect_error(sh_live_table(104, file = test_path("fixtures", "sample_core_tenancies.ods")))
@@ -129,12 +129,12 @@ test_that("totals can be kept by local authority, and nine regions get a legend"
   x <- suppressMessages(sh_lahs(c("council stock", "waiting list")))
   by_la <- suppressMessages(sh_totals(x, by = "la"))
   expect_equal(unique(by_la$area_type), "la")
-  expect_equal(nrow(by_la), nrow(unique(x[!is.na(x$la_code), c("la_code", "year")])))
-  one <- x[x$la_name == "Hackney" & x$year == 2020, ]
-  expect_equal(by_la$council_stock[by_la$la_name == "Hackney" & by_la$year == 2020], one$council_stock)
+  expect_equal(nrow(by_la), nrow(unique(x[!is.na(x$la_code), c("la_code", "year_start")])))
+  one <- x[x$la_name == "Hackney" & x$year_start == 2020, ]
+  expect_equal(by_la$council_stock[by_la$la_name == "Hackney" & by_la$year_start == 2020], one$council_stock)
   s <- suppressMessages(sh_sales("local_authority", "sale"))
   tot <- suppressMessages(sh_totals(s, by = "la"))
-  expect_false(anyDuplicated(tot[c("la_code", "year", setdiff(names(tot)[vapply(tot, is.character, TRUE)], c("la_code", "la_name")))]) > 0)
+  expect_false(anyDuplicated(tot[c("la_code", "year_start", setdiff(names(tot)[vapply(tot, is.character, TRUE)], c("la_code", "la_name")))]) > 0)
   skip_if_not_installed("ggplot2")
   expect_length(chart_colours(12), 12)
   expect_false(anyNA(chart_colours(12)))
@@ -185,4 +185,22 @@ test_that("a map takes its own colours", {
   expect_s3_class(m, "ggplot")
   expect_error(sh_map(x, colours = "blue"), class = "socialhousingR_bad_argument")
   expect_error(sh_map(x, colours = c("blue", "notacolour")), class = "socialhousingR_bad_argument")
+})
+
+test_that("tables carry year, year_start and year_end", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs("council stock"))
+  expect_true(all(c("year", "year_start", "year_end") %in% names(x)))
+  expect_type(x$year, "character")
+  expect_match(x$year[1], "^[0-9]{4}-[0-9]{2}$")
+  expect_equal(x$year_end, x$year_start + 1L)
+  expect_equal(substr(x$year, 1, 4), as.character(x$year_start))
+  expect_false("year_label" %in% names(x))
+  tot <- suppressMessages(sh_totals(x, by = "region"))
+  expect_true(all(c("year", "year_start", "year_end") %in% names(tot)))
+  expect_equal(tot$year_end, tot$year_start + 1L)
+  one <- suppressMessages(sh_lahs("council stock", years = "2023-24"))
+  expect_equal(unique(one$year_start), 2023L)
+  cash <- data.frame(year = c("2009-10", "2017-18"), value = c(2513, 1425))
+  expect_equal(nrow(suppressMessages(sh_deflate(cash, base_year = 2017))), 2)
 })

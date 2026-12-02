@@ -15,7 +15,7 @@ geo_table <- function(g) {
     nation = "England",
     la_code = c(g$parts$la_code, g$late$la_code),
     la_name = c(g$parts$la_name, g$late$la_name),
-    year = c(2005L, 2005L, 2021L), year_label = c("2005-06", "2005-06", "2021-22"),
+    year_start = c(2005L, 2005L, 2021L), year = c("2005-06", "2005-06", "2021-22"),
     status = "Submitted", stock = c(100, 250, 999), answer = c("Yes", "No", "Yes")
   )
 }
@@ -27,7 +27,7 @@ test_that("geography can be as published, latest or a year", {
   expect_equal(check_geography("current")$mode, "current")
   expect_message(g <- check_geography(2015), "2009-10 to 2018-19")
   expect_true(g$regroup)
-  expect_equal(g$year, 2015L)
+  expect_equal(g$year_start, 2015L)
   expect_message(g <- check_geography("2024-25"), "2023-24 to 2024-25")
   expect_equal(g$mode, "current")
   expect_false(g$regroup)
@@ -70,7 +70,7 @@ test_that("a missing part gives a missing total, and long tables keep their meas
   d$stock[2] <- NA
   expect_true(is.na(suppressMessages(regroup_areas(d, 2015))$stock))
   long <- tibble::tibble(la_code = rep(g$parts$la_code, 2), la_name = rep(g$parts$la_name, 2),
-                         year = 2005L, measure = rep(c("a", "b"), each = 2), value = c(1, 2, 10, 20),
+                         year_start = 2005L, measure = rep(c("a", "b"), each = 2), value = c(1, 2, 10, 20),
                          flag = NA_character_)
   out <- suppressMessages(regroup_areas(long, 2015))
   expect_equal(out$value[order(out$measure)], c(3, 30))

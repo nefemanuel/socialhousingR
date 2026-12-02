@@ -74,7 +74,7 @@ test_that("sales choices give a clear error", {
 })
 
 test_that("per-person and deflator inputs are checked", {
-  d <- data.frame(la_code = "E09000019", year = 2015L, value = 5000)
+  d <- data.frame(la_code = "E09000019", year_start = 2015L, value = 5000)
   expect_error(sh_per_person(d, data.frame(la_code = "E09000019", year = 2015L, population = 0)),
                class = "socialhousingR_bad_argument")
   expect_equal(sh_deflate(d, base_year = "2015-16")$value_real, 5000)

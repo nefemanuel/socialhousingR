@@ -3,7 +3,7 @@ fxc <- function(n) test_path("fixtures", n)
 
 test_that("service labels are read from within their block of columns", {
   x <- sh_cor_annual(fxc("sample_cor1_2007-08.xlsx"))
-  expect_equal(unique(x$year), 2007L)
+  expect_equal(unique(x$year_start), 2007L)
   expect_equal(unique(x$form), "COR 1")
   expect_equal(unique(x$group), "Total Housing")
   expect_equal(unique(x$measure), c("Acquisition of land & existing buildings",
@@ -32,7 +32,7 @@ test_that("split headings, line numbers and financing columns are read", {
 
 test_that("item codes in 2017-18 workbooks are returned and used for labels", {
   x <- sh_cor_annual(fxc("sample_cor_a1_201803.xlsx"))
-  expect_equal(unique(x$year), 2017L)
+  expect_equal(unique(x$year_start), 2017L)
   expect_equal(unique(x$item), c("EandR1_houshratot_exptot", "EandR1_houstot_exptot"))
   expect_equal(unique(x$landlord[x$item == "EandR1_houshratot_exptot"]), "local_authority")
   expect_equal(unique(x$landlord[x$item == "EandR1_houstot_exptot"]), "area")

@@ -6,13 +6,13 @@ test_that("revenue returns housing authorities, RO4 only, without totals", {
   expect_equal(nrow(x), 6)                       # county, police and totals dropped
   expect_false(any(x$la_subclass %in% c("Shire County", "Police", "Eng")))
   expect_named(x, c("nation", "la_code", "la_name", "la_class", "la_subclass", "year",
-                    "year_label", "period_start", "period_end", "frequency", "status",
+                    "year_start", "year_end", "period_start", "period_end", "frequency", "status",
                     "RO4_housgfcftot_net_cur_exp", "RO4_hraexprepair_net_tot_cst"))
-  expect_equal(x$year[1], 2022L)                 # year ending March 2023
-  expect_equal(x$year_label[1], "2022-23")
+  expect_equal(x$year_start[1], 2022L)                 # year ending March 2023
+  expect_equal(x$year[1], "2022-23")
   expect_equal(x$period_end[1], as.Date("2023-03-31"))
   expect_equal(attr(x, "sh_unit"), "GBP thousands, cash terms")
-  expect_equal(x$RO4_hraexprepair_net_tot_cst[x$la_name == "Islington" & x$year == 2022], -7)
+  expect_equal(x$RO4_hraexprepair_net_tot_cst[x$la_name == "Islington" & x$year_start == 2022], -7)
 })
 
 test_that("authorities, totals, form, variables and years select rows and columns", {
@@ -22,7 +22,7 @@ test_that("authorities, totals, form, variables and years select rows and column
   expect_true("RG_granttot_tot_grant" %in% names(sh_revenue(names = "code", file = rv, form = c("RG", "RO4"))))
   one <- sh_revenue("ro4_hraexprepair_net_tot_cst", years = 2023, file = rv)
   expect_equal(nrow(one), 2)
-  expect_equal(names(one)[12], "RO4_hraexprepair_net_tot_cst")
+  expect_equal(names(one)[13], "RO4_hraexprepair_net_tot_cst")
   expect_error(sh_revenue("RO4_hraexprepair", file = rv), "Did you mean")
   expect_error(sh_revenue(form = "RO9", file = rv), "Forms in the file")
   expect_error(sh_revenue(years = 2001, file = rv), "covers 2022-23 to 2023-24")
@@ -33,7 +33,7 @@ test_that("long format labels landlord and flags non-submission", {
   x <- sh_revenue(names = "code", file = rv, format = "long")
   expect_equal(unique(x$landlord[x$code == "RO4_hraexprepair_net_tot_cst"]), "local_authority")
   expect_equal(unique(x$landlord[x$code == "RO4_housgfcftot_net_cur_exp"]), "area")
-  ns <- x[x$la_name == "Islington" & x$year == 2023, ]
+  ns <- x[x$la_name == "Islington" & x$year_start == 2023, ]
   expect_true(all(is.na(ns$value)))
   expect_equal(unique(ns$flag), "[not submitted]")
   expect_equal(nrow(sh_revenue(names = "code", file = rv, format = "long", drop = "missing")),
@@ -48,7 +48,7 @@ test_that("current geography merges districts and keeps totals", {
   pub <- sh_revenue(names = "code", file = rv)
   cur <- sh_revenue(names = "code", file = rv, geography = "current")
   expect_equal(nrow(cur), 4)
-  c22 <- cur[cur$la_code == "E06000063" & cur$year == 2022, ]
+  c22 <- cur[cur$la_code == "E06000063" & cur$year_start == 2022, ]
   expect_equal(c22$la_name, "Cumberland")
   expect_equal(c22$RO4_housgfcftot_net_cur_exp, 60)
   expect_true(is.na(c22$RO4_hraexprepair_net_tot_cst))   # one part missing

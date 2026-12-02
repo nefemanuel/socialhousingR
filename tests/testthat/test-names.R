@@ -53,9 +53,9 @@ test_that("the shipped history reproduces published totals", {
   h <- socialhousingR:::finance_history()
   expect_gt(nrow(h), 50000)
   expect_false(anyNA(h$la_code))
-  expect_false(anyDuplicated(h[c("la_code", "year", "concept")]) > 0)
+  expect_false(anyDuplicated(h[c("la_code", "year_start", "concept")]) > 0)
   housing <- h[socialhousingR:::finance_is_housing(h$la_class), ]
-  total <- function(d, m, y) sum(d$value[d$concept == m & d$year == y]) / 1000
+  total <- function(d, m, y) sum(d$value[d$concept == m & d$year_start == y]) / 1000
   # National Audit Office (2017): 845m on temporary accommodation and
   # 1.15bn on homelessness in 2015-16; 2.77bn on housing services.
   expect_equal(total(housing, "ta_gross", 2015), 841, tolerance = 0.001)
@@ -65,11 +65,11 @@ test_that("the shipped history reproduces published totals", {
   expect_equal(total(h, "gf_housing_net", 2009), 2730, tolerance = 0.001)
   expect_equal(total(housing, "gf_housing_net", 2009), 2513, tolerance = 0.001)
   # capital goes back to 2000-01, revenue to 2007-08
-  expect_equal(min(h$year[h$concept == "capital_housing"]), 2000L)
-  expect_equal(min(h$year[h$concept == "gf_housing_net"]), 2007L)
+  expect_equal(min(h$year_start[h$concept == "capital_housing"]), 2000L)
+  expect_equal(min(h$year_start[h$concept == "gf_housing_net"]), 2007L)
   # temporary accommodation can never exceed homelessness, which contains it
-  ta <- tapply(housing$value[housing$concept == "ta_gross"], housing$year[housing$concept == "ta_gross"], sum)
-  hm <- tapply(housing$value[housing$concept == "homelessness_gross"], housing$year[housing$concept == "homelessness_gross"], sum)
+  ta <- tapply(housing$value[housing$concept == "ta_gross"], housing$year_start[housing$concept == "ta_gross"], sum)
+  hm <- tapply(housing$value[housing$concept == "homelessness_gross"], housing$year_start[housing$concept == "homelessness_gross"], sum)
   expect_true(all(ta <= hm[names(ta)]))
 })
 
@@ -82,8 +82,8 @@ test_that("counties are added when all authorities are requested", {
 test_that("topic functions and per-person figures work", {
   expect_error(sh_stock(landlord = "nobody"))
   expect_error(sh_rents(landlord = "nobody"))
-  spend <- data.frame(la_code = c("A", "B"), year = 2015L, value = c(100, 50))
-  pop <- data.frame(la_code = "A", year = 2015L, population = 20)
+  spend <- data.frame(la_code = c("A", "B"), year_start = 2015L, value = c(100, 50))
+  pop <- data.frame(la_code = "A", year_start = 2015L, population = 20)
   expect_warning(out <- sh_per_person(spend, pop), "No population")
   expect_equal(out$per_person, c(5, NA))
   expect_error(sh_per_person(spend, data.frame(la_code = "A")))
@@ -113,9 +113,9 @@ test_that("asking for everything gives plain names, and names = 'code' gives cod
   code <- sh_lahs(names = "code", file = f)
   expect_true(all(c("a1a", "a2ia") %in% names(code)))
   expect_equal(unname(as.list(plain)), unname(as.list(code)), ignore_attr = TRUE)
-  expect_equal(names(sh_lahs("a1a", file = f))[10], "a1a")
-  expect_equal(names(sh_lahs("a1a", names = "plain", file = f))[10], "council_stock")
-  expect_equal(names(sh_lahs("council_stock", names = "code", file = f))[10], "a1a")
+  expect_equal(names(sh_lahs("a1a", file = f))[11], "a1a")
+  expect_equal(names(sh_lahs("a1a", names = "plain", file = f))[11], "council_stock")
+  expect_equal(names(sh_lahs("council_stock", names = "code", file = f))[11], "a1a")
   long <- sh_lahs(section = "a", format = "long", drop = "none", file = f)
   expect_true("council_stock" %in% long$measure)
   expect_true("a1a" %in% long$code)
@@ -130,7 +130,7 @@ test_that("sh_notes gives the meaning of each measure with its code in brackets"
   expect_equal(n$code, c("a1a", "a2ia"))
   expect_match(n$note[1], "^Local authority owned dwellings.*\\(a1a\\)$")
   expect_match(n$note[2], "\\(a2ia\\)$")
-  expect_equal(nrow(sh_notes(x[c("la_code", "la_name", "year", "council_stock")])), 1)
+  expect_equal(nrow(sh_notes(x[c("la_code", "la_name", "year_start", "council_stock")])), 1)
   fin <- sh_housing_finance("hra_repairs", revenue_file = fx("sample_revenue.csv"),
                             capital_file = fx("sample_capital.csv"))
   expect_match(sh_notes(fin)$note, "repairs")

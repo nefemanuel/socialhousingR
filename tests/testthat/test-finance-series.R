@@ -18,10 +18,10 @@ test_that("concepts are listed with their old and new sources", {
 
 test_that("modern data alone gives the modern years", {
   x <- series("hra_repairs")
-  expect_equal(sort(unique(x$year)), c(2022L, 2023L))
+  expect_equal(sort(unique(x$year_start)), c(2022L, 2023L))
   expect_equal(unique(x$source), "multi-year")
   expect_equal(unique(x$landlord), "local_authority")
-  expect_equal(x$value[x$la_name == "Islington" & x$year == 2022], -7)
+  expect_equal(x$value[x$la_name == "Islington" & x$year_start == 2022], -7)
   expect_equal(attr(x, "sh_unit"), "GBP thousands, cash terms")
 })
 
@@ -33,14 +33,14 @@ test_that("annual workbooks extend the series backwards without double counting"
     class = "socialhousingR_duplicate_rows"
   )
   rep <- x[x$measure == "hra_repairs", ]
-  expect_equal(sort(unique(rep$year)), c(2012L, 2016L, 2022L, 2023L))
-  expect_equal(rep$value[rep$la_name == "Islington" & rep$year == 2016], 700.5)
-  expect_equal(rep$value[rep$la_name == "Islington" & rep$year == 2012], 321)
-  expect_equal(unique(rep$source[rep$year < 2020]), "annual workbook")
+  expect_equal(sort(unique(rep$year_start)), c(2012L, 2016L, 2022L, 2023L))
+  expect_equal(rep$value[rep$la_name == "Islington" & rep$year_start == 2016], 700.5)
+  expect_equal(rep$value[rep$la_name == "Islington" & rep$year_start == 2012], 321)
+  expect_equal(unique(rep$source[rep$year_start < 2020]), "annual workbook")
   cap <- x[x$measure == "capital_hra", ]
-  expect_equal(sort(unique(cap$year)), c(2017L, 2022L, 2023L))
-  expect_equal(cap$value[cap$la_name == "Allerdale" & cap$year == 2017], 50)
-  expect_false(anyDuplicated(x[, c("la_code", "year", "measure")]) > 0)
+  expect_equal(sort(unique(cap$year_start)), c(2017L, 2022L, 2023L))
+  expect_equal(cap$value[cap$la_name == "Allerdale" & cap$year_start == 2017], 50)
+  expect_false(anyDuplicated(x[, c("la_code", "year_start", "measure")]) > 0)
   expect_false(any(x$la_name == "Cumbria"))                 # counties are not housing authorities
 })
 
@@ -48,7 +48,7 @@ test_that("a folder of workbooks, years and current boundaries all work", {
   withr::local_options(rlib_message_verbosity = "quiet")
   x <- series("gf_housing_net", annual_files = fx_dir, years = 2022,
               geography = "current")
-  expect_equal(unique(x$year), 2022L)
+  expect_equal(unique(x$year_start), 2022L)
   expect_equal(x$value[x$la_code == "E06000063"], 60)
   expect_equal(x$la_name[x$la_code == "E06000063"], "Cumberland")
   expect_error(series("not_a_concept"), "sh_housing_finance")
@@ -59,7 +59,7 @@ test_that("homelessness measures are built from their component lines", {
   cs <- c("bb_net", "ta_net",
           "homelessness_net")
   x <- sh_housing_finance(cs, revenue_file = hm, annual_files = samples)
-  val <- function(concept, la, yr) x$value[x$measure == concept & x$la_name == la & x$year == yr]
+  val <- function(concept, la, yr) x$value[x$measure == concept & x$la_name == la & x$year_start == yr]
   # 2018-19: lines are added; the homelessness total includes administration
   expect_equal(val("bb_net", "Islington", 2018), 10)
   expect_equal(val("ta_net", "Islington", 2018), 15)
@@ -72,8 +72,8 @@ test_that("homelessness measures are built from their component lines", {
   expect_length(val("homelessness_net", "Hackney", 2020), 0)   # did not submit
   # 2012-13 comes from the annual workbook
   expect_equal(val("bb_net", "Islington", 2012), 70)
-  expect_equal(unique(x$source[x$year == 2012]), "annual workbook")
-  expect_false(anyDuplicated(x[, c("la_code", "year", "measure")]) > 0)
+  expect_equal(unique(x$source[x$year_start == 2012]), "annual workbook")
+  expect_false(anyDuplicated(x[, c("la_code", "year_start", "measure")]) > 0)
   expect_equal(unique(x$landlord), "area")
   expect_equal(unique(x$scope), "not social housing")
 })
@@ -97,7 +97,7 @@ test_that("the workbook register gives a link and a page for each file", {
   expect_false(anyDuplicated(reg$file) > 0)
   expect_true(all(grepl("^https://assets\\.publishing\\.service\\.gov\\.uk/media/", reg$url)))
   expect_true(all(grepl("^https://www\\.gov\\.uk/government/", reg$page)))
-  expect_equal(range(reg$year), c(2000L, 2017L))
+  expect_equal(range(reg$year_start), c(2000L, 2017L))
   expect_equal(sum(!is.na(reg$archive)), 14)
   expect_true(all(is.na(reg$path)) || is.character(reg$path))
   expect_gt(sum(reg$in_series), 40)

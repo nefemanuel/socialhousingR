@@ -2,14 +2,14 @@ fxn <- function(name) test_path("fixtures", name)
 
 test_that("affordable housing supply is read and added up as asked", {
   x <- sh_supply(file = fxn("sample_supply.csv"))
-  expect_true(all(c("la_code", "la_name", "year", "activity", "tenure", "value") %in% names(x)))
+  expect_true(all(c("la_code", "la_name", "year_start", "activity", "tenure", "value") %in% names(x)))
   expect_setequal(unique(x$activity), "completions")
-  hk <- x[x$la_name == "Hackney" & x$year == 2023, ]
+  hk <- x[x$la_name == "Hackney" & x$year_start == 2023, ]
   expect_equal(hk$value[hk$tenure == "Social Rent"], 17)
   expect_equal(hk$value[hk$tenure == "Shared Ownership"], 35)
   one <- sh_supply(by = "none", file = fxn("sample_supply.csv"))
-  expect_equal(one$value[one$la_name == "Hackney" & one$year == 2023], sum(hk$value))
-  expect_false(anyDuplicated(one[c("la_name", "year")]) > 0)
+  expect_equal(one$value[one$la_name == "Hackney" & one$year_start == 2023], sum(hk$value))
+  expect_false(anyDuplicated(one[c("la_name", "year_start")]) > 0)
 })
 
 test_that("supply can be filtered by tenure, provider and activity, typed loosely", {
@@ -39,8 +39,8 @@ test_that("the Regulator's housing association data is read by area and year", {
   f <- fxn("sample_rsh_trend.xlsx")
   x <- sh_rsh("all", file = f)
   expect_setequal(unique(x$la_name), c("Adur", "Hackney", "Islington"))
-  expect_equal(sort(unique(x$year)), c(2016L, 2017L))   # 31 March 2017 and 2018
-  hk <- x[x$la_name == "Hackney" & x$year == 2016, ]
+  expect_equal(sort(unique(x$year_start)), c(2016L, 2017L))   # 31 March 2017 and 2018
+  hk <- x[x$la_name == "Hackney" & x$year_start == 2016, ]
   expect_equal(hk$ha_social_stock, 26581)
   expect_equal(hk$ha_vacancy_rate, 100 * hk$ha_vacant_total / hk$ha_large_provider_general_needs)
   eng <- sh_rsh("social stock", level = "england", file = f)
@@ -68,8 +68,8 @@ test_that("CORE summary tables are listed and read as published", {
   tabs <- sh_core(file = f)
   expect_equal(tabs$table, c("1a", "2c"))
   x <- sh_core("1a", file = f)
-  expect_equal(names(x), c("year", "year_label", "total", "sr_general_needs_la", "sr_general_needs_prp"))
-  expect_equal(x$year, c(2024L, 2023L, 1995L))
+  expect_equal(names(x), c("year", "year_start", "year_end", "total", "sr_general_needs_la", "sr_general_needs_prp"))
+  expect_equal(x$year_start, c(2024L, 2023L, 1995L))
   expect_equal(x$total, c(262942, 260481, NA))       # [nc] is missing
   expect_equal(x$sr_general_needs_prp[3], 141321)
   expect_match(sh_notes(x)$note[sh_notes(x)$name == "sr_general_needs_la"], "weighted for non-response")
@@ -84,7 +84,7 @@ test_that("CORE summary tables are listed and read as published", {
 test_that("counties and combined authorities can be chosen", {
   d <- data.frame(la_code = c("E09000012", "E09000019", "E08000035", "E07000105", "E06000052"),
                   la_name = c("Hackney", "Islington", "Leeds", "Ashford", "Cornwall"),
-                  year = 2020L, value = 1:5)
+                  year_start = 2020L, value = 1:5)
   expect_equal(sh_areas(d, county = "inner london")$la_name, c("Hackney", "Islington"))
   expect_equal(sh_areas(d, county = "Kent")$la_name, "Ashford")
   expect_equal(sh_areas(d, combined_authority = "West Yorkshire Combined Authority")$la_name, "Leeds")
@@ -117,8 +117,8 @@ test_that("the bundled samples are real, readable and listed", {
   expect_equal(length(unique(x$la_code)), 33L)   # every London authority
   # London waiting lists as reported: 380,301 on 1 April 2012, 255,729 on 1 April 2014
   w <- suppressMessages(sh_lahs("waiting list", years = c(2011, 2013), file = sh_example("lahs")))
-  expect_equal(as.vector(tapply(w$waiting_list, w$year, sum)), c(380301, 255729))
-  expect_equal(x$council_stock[x$la_name == "Hackney" & x$year == 2024], 21552)   # as published
+  expect_equal(as.vector(tapply(w$waiting_list, w$year_start, sum)), c(380301, 255729))
+  expect_equal(x$council_stock[x$la_name == "Hackney" & x$year_start == 2024], 21552)   # as published
   expect_equal(nrow(sh_core(file = sh_example("core"))), 3L)
   expect_gt(nrow(sh_supply(file = sh_example("supply"))), 100)
   expect_gt(nrow(sh_sales(file = sh_example("sales"))), 100)
@@ -135,16 +135,16 @@ test_that("a function with nothing asked for lists what it can read", {
                      getNamespaceExports("socialhousingR")))
   skip_if_not_installed("readxl")
   r <- sh_rsh("rent net", level = "england", file = sh_example("rsh"))
-  expect_equal(r$ha_rent_net[r$year %in% c(2016, 2019, 2025)], c(96.61, 94.25, 121.72))
+  expect_equal(r$ha_rent_net[r$year_start %in% c(2016, 2019, 2025)], c(96.61, 94.25, 121.72))
   lets <- sh_core("1a", file = sh_example("core"))
-  expect_equal(lets$total[lets$year == 2018], 313964)
+  expect_equal(lets$total[lets$year_start == 2018], 313964)
 })
 
 test_that("la takes local authorities only, and London has its own arguments", {
   x <- suppressMessages(sh_lahs("waiting list", years = c(2011, 2013), file = sh_example("lahs")))
   lon <- sh_areas(x, region = "London")
   expect_equal(length(unique(lon$la_code)), 33L)
-  expect_equal(as.vector(tapply(lon$waiting_list, lon$year, sum)), c(380301, 255729))
+  expect_equal(as.vector(tapply(lon$waiting_list, lon$year_start, sum)), c(380301, 255729))
   expect_equal(nrow(sh_areas(x, county = "London")), nrow(lon))
   expect_equal(nrow(sh_areas(x, county = "greater london")), nrow(lon))
   expect_equal(length(unique(sh_areas(x, county = "Inner London")$la_code)), 14L)

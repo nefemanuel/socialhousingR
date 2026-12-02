@@ -13,8 +13,8 @@ agg_file <- function() {
 test_that("an aggregate follows the return across a change in the question", {
   out <- suppressMessages(sh_lahs("vacant_unavailable_all", file = agg_file()))
   hackney <- out[out$la_name == "Hackney", ]
-  expect_equal(hackney$vacant_unavailable_all[hackney$year == 2021], 150)
-  expect_equal(hackney$vacant_unavailable_all[hackney$year == 2022], 200)
+  expect_equal(hackney$vacant_unavailable_all[hackney$year_start == 2021], 150)
+  expect_equal(hackney$vacant_unavailable_all[hackney$year_start == 2022], 200)
 })
 
 test_that("a missing part gives a missing result, never a partial sum", {
@@ -29,8 +29,8 @@ test_that("rates are worked out and are missing when divided by zero", {
   expect_equal(out$vacancy_rate[out$la_name == "Islington"], c(1, NA))
   # Owned basis: e2dc / a2ia.
   expect_equal(out$vacancy_rate_owned[out$la_name == "Hackney"], c(2, 2.5))
-  expect_true(is.na(out$vacancy_rate_owned[out$la_name == "Islington" & out$year == 2021]))
-  expect_equal(out$vacancy_rate_owned[out$la_name == "Islington" & out$year == 2022], 1)
+  expect_true(is.na(out$vacancy_rate_owned[out$la_name == "Islington" & out$year_start == 2021]))
+  expect_equal(out$vacancy_rate_owned[out$la_name == "Islington" & out$year_start == 2022], 1)
 })
 
 test_that("the long-run vacancy rate starts with the return, not in 2011", {
@@ -42,7 +42,7 @@ test_that("the long-run vacancy rate starts with the return, not in 2011", {
 
 test_that("aggregates sit next to published measures in the order asked", {
   out <- suppressMessages(sh_lahs(c("council_stock", "vacancy_rate", "e2dc"), file = agg_file()))
-  expect_equal(names(out)[10:12], c("council_stock", "vacancy_rate", "e2dc"))
+  expect_equal(names(out)[11:13], c("council_stock", "vacancy_rate", "e2dc"))
   expect_equal(out$council_stock[1], 21000)
 })
 

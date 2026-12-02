@@ -4,7 +4,7 @@ test_that("wide output has the standard frame and numeric values", {
   x <- sh_lahs(names = "code", file = fx)
   expect_s3_class(x, "tbl_df")
   expect_equal(nrow(x), 9)
-  expect_named(x, c("nation", "la_code", "la_name", "year", "year_label",
+  expect_named(x, c("nation", "la_code", "la_name", "year", "year_start", "year_end",
                     "period_start", "period_end", "frequency", "status",
                     "a1a", "a2ia", "c1a", "h1a"))
   expect_true(all(x$nation == "England"))
@@ -16,8 +16,8 @@ test_that("wide output has the standard frame and numeric values", {
 
 test_that("years are parsed into start year, label and period dates", {
   x <- sh_lahs(names = "code", file = fx)
-  expect_equal(x$year[1], 1999L)
-  expect_equal(x$year_label[1], "1999-00")
+  expect_equal(x$year_start[1], 1999L)
+  expect_equal(x$year[1], "1999-00")
   expect_equal(x$period_start[1], as.Date("1999-04-01"))
   expect_equal(x$period_end[1], as.Date("2000-03-31"))
 })
@@ -25,7 +25,7 @@ test_that("years are parsed into start year, label and period dates", {
 test_that("filters on years, variables and section work", {
   x <- sh_lahs(measures = c("C1A", "a1a"), years = 2022, file = fx)
   expect_equal(nrow(x), 4)
-  expect_equal(names(x)[10:11], c("c1a", "a1a"))
+  expect_equal(names(x)[11:12], c("c1a", "a1a"))
   s <- sh_lahs(section = "a", names = "code", file = fx)
   expect_true(all(c("a1a", "a2ia") %in% names(s)))
   expect_false("c1a" %in% names(s))
@@ -39,7 +39,7 @@ test_that("long output keeps markers and labels the landlord", {
   x <- sh_lahs(measures = c("a2ia", "c1a"), file = fx, format = "long", drop = "none")
   expect_equal(nrow(x), 18)
   expect_true(all(c("measure", "code", "landlord", "value", "raw", "flag") %in% names(x)))
-  first <- x[x$code == "a2ia" & x$year == 1999, ]
+  first <- x[x$code == "a2ia" & x$year_start == 1999, ]
   expect_equal(first$flag, "[z]")
   expect_true(is.na(first$value))
   expect_equal(unique(x$landlord[x$code == "c1a"]), "unclassified")
@@ -105,6 +105,6 @@ test_that("drop removes not-applicable or all missing rows in long format", {
   expect_true(any(no_z$flag %in% "[x]"))
   expect_equal(nrow(no_na), sum(!is.na(all_rows$value)))
   expect_false(anyNA(no_na$value))
-  kept <- merge(no_na, all_rows, by = c("la_code", "year", "code"))
+  kept <- merge(no_na, all_rows, by = c("la_code", "year_start", "code"))
   expect_equal(kept$value.x, kept$value.y)
 })

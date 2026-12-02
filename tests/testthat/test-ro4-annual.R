@@ -3,8 +3,8 @@ fxa <- function(y) test_path("fixtures", paste0("sample_ro4_", y, ".xlsx"))
 
 test_that("a workbook with line numbers and an ONS code column is read", {
   x <- sh_ro4_annual(fxa("2016-17"))
-  expect_equal(unique(x$year), 2016L)
-  expect_equal(unique(x$year_label), "2016-17")
+  expect_equal(unique(x$year_start), 2016L)
+  expect_equal(unique(x$year), "2016-17")
   expect_equal(length(unique(x$la_lgf_code)), 4)                 # England row dropped
   isl <- x[x$la_name == "Islington", ]
   expect_equal(isl$la_code[1], "E09000019")
@@ -22,7 +22,7 @@ test_that("a workbook with line numbers and an ONS code column is read", {
 
 test_that("a workbook with split headings and no ONS codes is read", {
   x <- sh_ro4_annual(fxa("2008-09"))
-  expect_equal(unique(x$year), 2008L)
+  expect_equal(unique(x$year_start), 2008L)
   expect_setequal(unique(x$measure), c("empl", "run_exp", "tot_exp", "net_tot_cst"))
   expect_equal(unique(x$line), c("Housing strategy advice and enabling",
                                  "TOTAL HOUSING SERVICES (GFRA only)"))
@@ -35,7 +35,7 @@ test_that("a workbook with split headings and no ONS codes is read", {
 
 test_that("a workbook split over several sheets is combined", {
   x <- sh_ro4_annual(fxa("2012-13"))
-  expect_equal(unique(x$year), 2012L)
+  expect_equal(unique(x$year_start), 2012L)
   isl <- x[x$la_name == "Islington", ]
   bb <- isl[isl$line == "Bed/breakfast accommodation", ]
   expect_setequal(bb$measure, c("empl", "run_exp", "tot_exp", "sfc", "oth_inc", "tot_inc",

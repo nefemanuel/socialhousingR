@@ -53,7 +53,7 @@ test_that("cache helpers work in a temporary directory", {
 })
 
 test_that("year helpers round-trip", {
-  expect_equal(socialhousingR:::year_label(c(1999L, 2024L)), c("1999-00", "2024-25"))
+  expect_equal(socialhousingR:::fy_label(c(1999L, 2024L)), c("1999-00", "2024-25"))
   expect_equal(socialhousingR:::year_start(c("1999-00", "2024-25")), c(1999L, 2024L))
 })
 

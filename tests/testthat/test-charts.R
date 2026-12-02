@@ -2,7 +2,7 @@ toy <- function() {
   data.frame(
     la_code = rep(c("E09000012", "E09000019", "E08000035", "E07000084"), each = 3),
     la_name = rep(c("Hackney", "Islington", "Leeds", "Basingstoke and Deane"), each = 3),
-    year = rep(2000:2002, 4),
+    year_start = rep(2000:2002, 4),
     measure = "rtb_sales",
     value = c(410, 520, 610, 380, 450, 500, 900, 950, 990, 60, 70, 80),
     stringsAsFactors = FALSE

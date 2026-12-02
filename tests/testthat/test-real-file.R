@@ -14,11 +14,11 @@ test_that("the real LAHS file gives the published totals", {
   f <- real_lahs()
   skip_if(is.na(f), "Real LAHS file not available")
   x <- sh_lahs(c("a1a", "cc1a"), file = f)
-  skip_if(max(x$year) != 2024, "Expected values are for the 2024-25 release")
+  skip_if(max(x$year_start) != 2024, "Expected values are for the 2024-25 release")
   expect_equal(nrow(x), 16075)
   expect_equal(length(unique(x$la_code)), 376)
-  expect_equal(sum(x$cc1a[x$year == 2024]), 1340527)
-  expect_equal(sum(x$a1a[x$year == 2024]), 1573536)
+  expect_equal(sum(x$cc1a[x$year_start == 2024]), 1340527)
+  expect_equal(sum(x$a1a[x$year_start == 2024]), 1573536)
 })
 
 test_that("merging boundaries preserves totals on the real file", {
@@ -27,11 +27,11 @@ test_that("merging boundaries preserves totals on the real file", {
   withr::local_options(rlib_message_verbosity = "quiet")
   pub <- sh_lahs(section = c("a", "cc"), file = f)
   cur <- sh_lahs(section = c("a", "cc"), file = f, geography = "current")
-  expect_equal(length(unique(cur$la_code[cur$year == max(cur$year)])),
-               length(unique(pub$la_code[pub$year == max(pub$year)])))
+  expect_equal(length(unique(cur$la_code[cur$year_start == max(cur$year_start)])),
+               length(unique(pub$la_code[pub$year_start == max(pub$year_start)])))
   for (v in c("council_stock", "waiting_list")) {
-    a <- tapply(pub[[v]], pub$year, sum)
-    b <- tapply(cur[[v]], cur$year, sum)
+    a <- tapply(pub[[v]], pub$year_start, sum)
+    b <- tapply(cur[[v]], cur$year_start, sum)
     ok <- !is.na(a) & !is.na(b)
     expect_equal(a[ok], b[ok])
   }
@@ -59,16 +59,16 @@ test_that("the real revenue outturn file gives the published figures", {
   skip_if(is.na(f), "Real revenue outturn file not available")
   rep <- "RO4_hraexprepair_net_tot_cst"
   x <- sh_revenue(rep, file = f, authorities = "all")
-  skip_if(max(x$year) != 2025, "Expected values are for the 2025-26 release")
-  expect_equal(sum(x[[rep]][x$year == 2024], na.rm = TRUE), 2675202)
-  expect_equal(x[[rep]][x$la_name == "Islington" & x$year == 2024], 57397)
+  skip_if(max(x$year_start) != 2025, "Expected values are for the 2025-26 release")
+  expect_equal(sum(x[[rep]][x$year_start == 2024], na.rm = TRUE), 2675202)
+  expect_equal(x[[rep]][x$la_name == "Islington" & x$year_start == 2024], 57397)
   tot <- sh_revenue(rep, file = f, totals = TRUE, authorities = "all")
-  expect_equal(tot[[rep]][tot$la_code == "E92000001" & tot$year == 2024], 2675202)
+  expect_equal(tot[[rep]][tot$la_code == "E92000001" & tot$year_start == 2024], 2675202)
   withr::local_options(rlib_message_verbosity = "quiet")
   cur <- sh_revenue(rep, file = f, geography = "current")
   pub <- sh_revenue(rep, file = f)
-  expect_equal(sum(cur[[rep]][cur$year == 2017], na.rm = TRUE),
-               sum(pub[[rep]][pub$year == 2017], na.rm = TRUE))
+  expect_equal(sum(cur[[rep]][cur$year_start == 2017], na.rm = TRUE),
+               sum(pub[[rep]][pub$year_start == 2017], na.rm = TRUE))
 })
 
 test_that("the real revenue metadata file can be read", {
@@ -98,12 +98,12 @@ test_that("the real capital outturn file gives the published figures", {
   skip_if(is.na(f), "Real capital outturn file not available")
   v <- "EandR1_houshratot_exptot"
   x <- sh_capital(v, file = f, authorities = "all")
-  skip_if(max(x$year) != 2024, "Expected values are for the 2024-25 release")
-  expect_equal(sum(x[[v]][x$year == 2018], na.rm = TRUE), 3544026)
-  expect_equal(sum(x[[v]][x$year == 2024], na.rm = TRUE), 6870701)
-  expect_equal(x[[v]][x$la_name == "Islington" & x$year == 2024], 182345)
+  skip_if(max(x$year_start) != 2024, "Expected values are for the 2024-25 release")
+  expect_equal(sum(x[[v]][x$year_start == 2018], na.rm = TRUE), 3544026)
+  expect_equal(sum(x[[v]][x$year_start == 2024], na.rm = TRUE), 6870701)
+  expect_equal(x[[v]][x$la_name == "Islington" & x$year_start == 2024], 182345)
   tot <- sh_capital(v, file = f, totals = TRUE, authorities = "all")
-  expect_equal(tot[[v]][tot$la_name == "England (grossed)" & tot$year == 2024], 6940219)
+  expect_equal(tot[[v]][tot$la_name == "England (grossed)" & tot$year_start == 2024], 6940219)
 })
 
 test_that("the real capital metadata file can be read", {
@@ -149,7 +149,7 @@ test_that("real annual COR workbooks are read consistently", {
   skip_if(length(files) == 0, "Real COR workbooks not available")
   for (f in files) {
     x <- sh_cor_annual(f, items = "all")
-    expect_false(is.na(unique(x$year)))
+    expect_false(is.na(unique(x$year_start)))
     expect_false(anyDuplicated(x[, c("la_lgf_code", "sheet", "group", "measure", "item")]) > 0)
     housing <- x[x$la_class %in% c("SD", "UA", "MD", "L", "LB"), ]
     expect_false(anyNA(housing$la_code))
@@ -177,8 +177,8 @@ test_that("the joined finance series is continuous across old and new sources", 
   wb <- wb[!grepl("^sample_", basename(wb))]
   skip_if(is.na(rv) || is.na(cp) || length(wb) == 0, "Real files not available")
   x <- suppressMessages(sh_housing_finance("all", annual_files = wb, revenue_file = rv, capital_file = cp))
-  expect_false(anyDuplicated(x[, c("la_code", "year", "measure")]) > 0)
-  tot <- tapply(x$value, list(x$measure, x$year), sum)
+  expect_false(anyDuplicated(x[, c("la_code", "year_start", "measure")]) > 0)
+  tot <- tapply(x$value, list(x$measure, x$year_start), sum)
   if (all(c("2016", "2017") %in% colnames(tot))) {
     # Housing Revenue Account repairs: last annual workbook against first multi-year figure
     expect_lt(abs(tot["hra_repairs", "2017"] / tot["hra_repairs", "2016"] - 1), 0.1)
@@ -191,7 +191,7 @@ test_that("the joined finance series is continuous across old and new sources", 
   # No measure should jump implausibly between consecutive years.
   for (cn in rownames(tot)) {
     v <- tot[cn, ]
-    v <- v[!is.na(v) & names(v) != as.character(max(x$year))]
+    v <- v[!is.na(v) & names(v) != as.character(max(x$year_start))]
     # Small net figures swing a lot, so only large measures are checked.
     if (length(v) > 1 && min(v) > 5e5) expect_lt(max(abs(diff(v)) / utils::head(v, -1)), 0.7)
   }
@@ -233,6 +233,6 @@ test_that("temporary accommodation lines add up to the published subtotal", {
   f <- real_fixture("^Revenue_Outturn_time_series_data.*\\.csv$")
   skip_if(is.na(f), "Real revenue outturn file not available")
   sub <- sh_revenue("ta_subtotal_gross", file = f, format = "long", drop = "missing")
-  mine <- sh_housing_finance("ta_gross", revenue_file = f, years = unique(sub$year))
+  mine <- sh_housing_finance("ta_gross", revenue_file = f, years = unique(sub$year_start))
   expect_equal(sum(mine$value), sum(sub$value))
 })
