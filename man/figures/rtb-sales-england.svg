@@ -90,26 +90,26 @@
 <circle cx='546.96' cy='254.75' r='2.06' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMHwzNzQuNDA=)'>
-<text x='57.24' y='268.67' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='6.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='57.24' y='200.23' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='32.82px' lengthAdjust='spacingAndGlyphs'>50,000</text>
-<text x='57.24' y='131.80' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.94px' lengthAdjust='spacingAndGlyphs'>100,000</text>
-<text x='57.24' y='63.37' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.72px' lengthAdjust='spacingAndGlyphs'>150,000</text>
-<text x='85.68' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.09px' lengthAdjust='spacingAndGlyphs'>1980-81</text>
-<text x='138.10' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='37.91px' lengthAdjust='spacingAndGlyphs'>1985-86</text>
-<text x='190.52' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.12px' lengthAdjust='spacingAndGlyphs'>1990-91</text>
-<text x='242.93' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='37.94px' lengthAdjust='spacingAndGlyphs'>1995-96</text>
-<text x='295.35' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='38.39px' lengthAdjust='spacingAndGlyphs'>2000-01</text>
-<text x='347.77' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='40.21px' lengthAdjust='spacingAndGlyphs'>2005-06</text>
-<text x='400.19' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='34.08px' lengthAdjust='spacingAndGlyphs'>2010-11</text>
-<text x='452.61' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='35.91px' lengthAdjust='spacingAndGlyphs'>2015-16</text>
-<text x='505.02' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='37.99px' lengthAdjust='spacingAndGlyphs'>2020-21</text>
-<text x='316.32' y='299.42' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;' textLength='78.70px' lengthAdjust='spacingAndGlyphs'>Financial year</text>
-<text transform='translate(14.71,149.22) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;' textLength='39.96px' lengthAdjust='spacingAndGlyphs'>Homes</text>
+<text x='57.24' y='268.67' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>0</text>
+<text x='57.24' y='200.23' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>50,000</text>
+<text x='57.24' y='131.80' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>100,000</text>
+<text x='57.24' y='63.37' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>150,000</text>
+<text x='85.68' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1980-81</text>
+<text x='138.10' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1985-86</text>
+<text x='190.52' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1990-91</text>
+<text x='242.93' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1995-96</text>
+<text x='295.35' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2000-01</text>
+<text x='347.77' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2005-06</text>
+<text x='400.19' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2010-11</text>
+<text x='452.61' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2015-16</text>
+<text x='505.02' y='285.63' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2020-21</text>
+<text x='316.32' y='299.42' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;'>Financial year</text>
+<text transform='translate(14.71,149.22) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;'>Homes</text>
 <line x1='291.12' y1='328.59' x2='304.95' y2='328.59' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='298.03' cy='328.59' r='2.06' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
-<text x='312.65' y='332.07' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='36.57px' lengthAdjust='spacingAndGlyphs'>England</text>
-<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold; font-family: Arial, Helvetica, sans-serif;' textLength='67.05px' lengthAdjust='spacingAndGlyphs'>RTB sales</text>
-<text x='5.98' y='355.37' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='110.66px' lengthAdjust='spacingAndGlyphs'>Right to Buy dwellings sold.</text>
-<text x='5.98' y='366.59' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='235.68px' lengthAdjust='spacingAndGlyphs'>Source: MHCLG, Local Authority Housing Statistics (b2aa).</text>
+<text x='312.65' y='332.07' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>England</text>
+<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold; font-family: Arial, Helvetica, sans-serif;'>RTB sales</text>
+<text x='5.98' y='355.37' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>Right to Buy dwellings sold.</text>
+<text x='5.98' y='366.59' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>Source: MHCLG, Local Authority Housing Statistics (b2aa).</text>
 </g>
 </svg>

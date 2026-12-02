@@ -401,18 +401,18 @@
 <circle cx='547.05' cy='203.43' r='2.06' style='stroke-width: 0.71; stroke: #882255; fill: #882255;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMHw0MzIuMDA=)'>
-<text x='59.26' y='264.58' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.94px' lengthAdjust='spacingAndGlyphs'>100,000</text>
-<text x='59.26' y='185.09' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='38.89px' lengthAdjust='spacingAndGlyphs'>200,000</text>
-<text x='59.26' y='105.60' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='38.97px' lengthAdjust='spacingAndGlyphs'>300,000</text>
-<text x='135.97' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='36.12px' lengthAdjust='spacingAndGlyphs'>1990-91</text>
-<text x='196.42' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='37.94px' lengthAdjust='spacingAndGlyphs'>1995-96</text>
-<text x='256.88' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='38.39px' lengthAdjust='spacingAndGlyphs'>2000-01</text>
-<text x='317.33' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='40.21px' lengthAdjust='spacingAndGlyphs'>2005-06</text>
-<text x='377.78' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='34.08px' lengthAdjust='spacingAndGlyphs'>2010-11</text>
-<text x='438.24' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='35.91px' lengthAdjust='spacingAndGlyphs'>2015-16</text>
-<text x='498.69' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='37.99px' lengthAdjust='spacingAndGlyphs'>2020-21</text>
-<text x='317.33' y='339.74' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;' textLength='78.70px' lengthAdjust='spacingAndGlyphs'>Financial year</text>
-<text transform='translate(14.71,169.38) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;' textLength='67.44px' lengthAdjust='spacingAndGlyphs'>Households</text>
+<text x='59.26' y='264.58' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>100,000</text>
+<text x='59.26' y='185.09' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>200,000</text>
+<text x='59.26' y='105.60' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>300,000</text>
+<text x='135.97' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1990-91</text>
+<text x='196.42' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1995-96</text>
+<text x='256.88' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2000-01</text>
+<text x='317.33' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2005-06</text>
+<text x='377.78' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2010-11</text>
+<text x='438.24' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2015-16</text>
+<text x='498.69' y='325.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2020-21</text>
+<text x='317.33' y='339.74' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;'>Financial year</text>
+<text transform='translate(14.71,169.38) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: Arial, Helvetica, sans-serif;'>Households</text>
 <line x1='72.57' y1='368.91' x2='86.39' y2='368.91' style='stroke-width: 1.71; stroke: #0072B2; stroke-linecap: butt;' />
 <circle cx='79.48' cy='368.91' r='2.06' style='stroke-width: 0.71; stroke: #0072B2; fill: #0072B2;' />
 <line x1='72.57' y1='386.19' x2='86.39' y2='386.19' style='stroke-width: 1.71; stroke: #D55E00; stroke-linecap: butt;' />
@@ -431,17 +431,17 @@
 <circle cx='336.63' cy='386.19' r='2.06' style='stroke-width: 0.71; stroke: #F0E442; fill: #F0E442;' />
 <line x1='426.09' y1='368.91' x2='439.91' y2='368.91' style='stroke-width: 1.71; stroke: #882255; stroke-linecap: butt;' />
 <circle cx='433.00' cy='368.91' r='2.06' style='stroke-width: 0.71; stroke: #882255; fill: #882255;' />
-<text x='94.10' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='63.24px' lengthAdjust='spacingAndGlyphs'>East Midlands</text>
-<text x='94.10' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='70.62px' lengthAdjust='spacingAndGlyphs'>East of England</text>
-<text x='193.96' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='34.14px' lengthAdjust='spacingAndGlyphs'>London</text>
-<text x='193.96' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='47.46px' lengthAdjust='spacingAndGlyphs'>North East</text>
-<text x='270.65' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='51.36px' lengthAdjust='spacingAndGlyphs'>North West</text>
-<text x='270.65' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='48.45px' lengthAdjust='spacingAndGlyphs'>South East</text>
-<text x='351.25' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='52.34px' lengthAdjust='spacingAndGlyphs'>South West</text>
-<text x='351.25' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='67.13px' lengthAdjust='spacingAndGlyphs'>West Midlands</text>
-<text x='447.62' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;' textLength='122.18px' lengthAdjust='spacingAndGlyphs'>Yorkshire and The Humber</text>
-<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold; font-family: Arial, Helvetica, sans-serif;' textLength='76.81px' lengthAdjust='spacingAndGlyphs'>Waiting list</text>
-<text x='5.98' y='412.97' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='192.18px' lengthAdjust='spacingAndGlyphs'>Households on housing register (or waiting list).</text>
-<text x='5.98' y='424.19' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;' textLength='233.68px' lengthAdjust='spacingAndGlyphs'>Source: MHCLG, Local Authority Housing Statistics (cc1a).</text>
+<text x='94.10' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>East Midlands</text>
+<text x='94.10' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>East of England</text>
+<text x='193.96' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>London</text>
+<text x='193.96' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>North East</text>
+<text x='270.65' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>North West</text>
+<text x='270.65' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>South East</text>
+<text x='351.25' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>South West</text>
+<text x='351.25' y='389.67' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>West Midlands</text>
+<text x='447.62' y='372.39' style='font-size: 9.60px; font-family: Arial, Helvetica, sans-serif;'>Yorkshire and The Humber</text>
+<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold; font-family: Arial, Helvetica, sans-serif;'>Waiting list</text>
+<text x='5.98' y='412.97' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>Households on housing register (or waiting list).</text>
+<text x='5.98' y='424.19' style='font-size: 8.50px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>Source: MHCLG, Local Authority Housing Statistics (cc1a).</text>
 </g>
 </svg>
