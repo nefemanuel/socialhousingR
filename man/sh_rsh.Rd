@@ -14,7 +14,7 @@ sh_rsh(
 }
 \arguments{
 \item{measures}{Plain names such as \code{"ha_social_stock"} or
-\code{"ha_rent_net"}, typed loosely. Leave it out to list the measures
+\code{"ha_social_rent_net"}, typed loosely. Leave it out to list the measures
 there are. \code{"all"} returns every one.}
 
 \item{years}{Financial years to keep, given as the starting year: the
@@ -79,8 +79,8 @@ year from 2019-20 (31 March 2020): \code{ha_social_stock},
 \code{years} the latest year is returned; ask for \code{years = 2019:2025} and
 each year's file is fetched and kept.
 \item \strong{Rents}, from the Regulator's full data release, for the latest
-year and large providers only: \code{ha_rent_net}, \code{ha_service_charge}
-and \code{ha_rent_units} (the general needs homes the averages cover).
+year and large providers only: \code{ha_social_rent_net}, \code{ha_social_service_charge}
+and \code{ha_social_rent_units} (the general needs homes the averages cover).
 An average rent of zero in the published file means no homes, and
 is returned as \code{NA}. Rents by bedroom size, and for supported
 housing and Affordable Rent, are in the same file and not read.
@@ -93,7 +93,7 @@ housing and Affordable Rent, are in the same file and not read.
 old <- options(socialhousingR.use_samples = TRUE)
 if (requireNamespace("readxl", quietly = TRUE)) {
   x <- sh_rsh("rent net", level = "england")
-  stopifnot(x$ha_rent_net[x$year_start == 2025] == 121.72)
+  stopifnot(x$ha_social_rent_net[x$year_start == 2025] == 121.72)
 }
 options(old)
 }
@@ -106,17 +106,17 @@ sh_rsh()
 # from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
 # rises to 121.72 by 31 March 2026.
 rent <- sh_rsh("rent net", level = "england")
-rent[, c("year", "ha_rent_net")]
+rent[, c("year", "ha_social_rent_net")]
 
 # 2. Housing association rents and empty homes in two boroughs
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 two <- sh_areas(ha, la = c("Hackney", "Islington"))
-two[, c("la_name", "year", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+two[, c("la_name", "year", "ha_social_stock", "ha_social_rent_net", "ha_vacancy_rate")]
 
 # 3. Regions against each other, then a chart and a map
-sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]
-sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_rent_net")
-sh_map(ha, measure = "ha_rent_net", year = 2025, region = "London")
+sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_social_rent_net")]
+sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_social_rent_net")
+sh_map(ha, measure = "ha_social_rent_net", year = 2025, region = "London")
 
 # What a measure covers, with the Regulator's own column name
 sh_notes(ha)
