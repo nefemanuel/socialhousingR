@@ -1,5 +1,7 @@
 # socialhousingR 0.0.0.9000
 
+* `sh_map()` takes `colours`, for example `colours = c("blue", "red")`.
+
 * A minus sign leaves places out: `sh_areas(x, la = -c("Hackney", "Islington"))`. It works for `region`, `county` and `combined_authority` too, and in `sh_plot()` and `sh_map()`.
 * `sh_totals(by = "la")` works on every table that has local authorities, and keeps averages and rates when there is nothing to add up.
 

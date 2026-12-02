@@ -86,7 +86,7 @@ Typing a function with nothing in the brackets lists what it offers:
 
 ## Examples
 
-**Right to Buy sales in England since 1980.** Every council's sales, added up and charted in three lines.
+**Right to Buy sales in England since 1980.** Every council's sales, added up and charted.
 
 ```r
 rtb <- sh_lahs("rtb_sales")
@@ -94,7 +94,14 @@ england <- sh_totals(rtb)
 sh_plot(england)
 ```
 
-<img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="640">
+<img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
+
+`england` has a row for every year. The table below shows six of them, picked with:
+
+```r
+years <- c("1982-83", "1990-91", "2000-01", "2010-11", "2020-21", "2024-25")
+england[england$year_label %in% years, c("year_label", "rtb_sales", "authorities")]
+```
 
 | Year | Homes sold | Councils reporting |
 |---|---:|---:|
@@ -109,17 +116,27 @@ sh_plot(england)
 
 ```r
 lists <- sh_lahs("waiting list")
-sh_plot(sh_totals(lists, by = "region"))
+regions <- sh_totals(lists, by = "region")
+sh_plot(regions)
 ```
 
-<img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="640">
+<img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
+
+**A map, in your own colours.**
+
+```r
+rent <- sh_rsh("rent net")
+sh_map(rent, colours = c("blue", "white", "red"))
+```
 
 **One place, or everywhere but a few.**
 
 ```r
-sh_plot(lists, la = c("Hackney", "Islington"))                     # two councils
+sh_plot(lists, la = c("Hackney", "Islington"))                       # two councils
 sh_areas(lists, region = "London", la = -c("Hackney", "Islington"))  # London without them
 ```
+
+More examples, with the map, are on the [package page](https://nefemanuel.github.io/r-package/).
 
 ## What is in it
 
