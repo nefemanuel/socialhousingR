@@ -197,7 +197,7 @@ chart_where <- function(la, region, county, combined_authority, out) {
 chart_title <- function(x) {
   x <- gsub("_", " ", x, fixed = TRUE)
   x <- sub("^ha ", "housing association ", x)
-  x <- sub("\\b(supported )?rent (net|gross|formula)\\b", "\\1\\2 rent", x)
+  x <- sub("\\b((supported )?(social |affordable )?rent) (net|gross|formula)\\b", "\\1, \\4", x)
   for (a in c("rtb", "hra", "epc", "gf", "ta", "la", "lsvt", "gbp")) {
     x <- gsub(paste0("\\b", a, "\\b"), toupper(a), x)
   }

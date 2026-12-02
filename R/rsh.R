@@ -12,7 +12,7 @@
 #' landlord based elsewhere is counted where its homes are.
 #'
 #' @param measures Plain names such as `"ha_social_stock"` or
-#'   `"ha_rent_net"`, typed loosely. Leave it out to list the measures
+#'   `"ha_social_rent_net"`, typed loosely. Leave it out to list the measures
 #'   there are. `"all"` returns every one.
 #' @param years Financial years to keep, given as the starting year: the
 #'   position at 31 March 2026 is `2025` (2025-26).
@@ -45,8 +45,8 @@
 #'   `years` the latest year is returned; ask for `years = 2019:2025` and
 #'   each year's file is fetched and kept.
 #' * **Rents**, from the Regulator's full data release, for the latest
-#'   year and large providers only: `ha_rent_net`, `ha_service_charge`
-#'   and `ha_rent_units` (the general needs homes the averages cover).
+#'   year and large providers only: `ha_social_rent_net`, `ha_social_service_charge`
+#'   and `ha_social_rent_units` (the general needs homes the averages cover).
 #'   An average rent of zero in the published file means no homes, and
 #'   is returned as `NA`. Rents by bedroom size, and for supported
 #'   housing and Affordable Rent, are in the same file and not read.
@@ -73,7 +73,7 @@
 #' old <- options(socialhousingR.use_samples = TRUE)
 #' if (requireNamespace("readxl", quietly = TRUE)) {
 #'   x <- sh_rsh("rent net", level = "england")
-#'   stopifnot(x$ha_rent_net[x$year_start == 2025] == 121.72)
+#'   stopifnot(x$ha_social_rent_net[x$year_start == 2025] == 121.72)
 #' }
 #' options(old)
 #' }
@@ -86,17 +86,17 @@
 #' # from 96.61 pounds a week at 31 March 2017 to 94.25 at 31 March 2020, then
 #' # rises to 121.72 by 31 March 2026.
 #' rent <- sh_rsh("rent net", level = "england")
-#' rent[, c("year", "ha_rent_net")]
+#' rent[, c("year", "ha_social_rent_net")]
 #'
 #' # 2. Housing association rents and empty homes in two boroughs
 #' ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
 #' two <- sh_areas(ha, la = c("Hackney", "Islington"))
-#' two[, c("la_name", "year", "ha_social_stock", "ha_rent_net", "ha_vacancy_rate")]
+#' two[, c("la_name", "year", "ha_social_stock", "ha_social_rent_net", "ha_vacancy_rate")]
 #'
 #' # 3. Regions against each other, then a chart and a map
-#' sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_rent_net")]
-#' sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_rent_net")
-#' sh_map(ha, measure = "ha_rent_net", year = 2025, region = "London")
+#' sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_social_rent_net")]
+#' sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_social_rent_net")
+#' sh_map(ha, measure = "ha_social_rent_net", year = 2025, region = "London")
 #'
 #' # What a measure covers, with the Regulator's own column name
 #' sh_notes(ha)
@@ -115,7 +115,9 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
   spec <- rsh_spec()
   if (!is.null(measures)) {
     squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
+    squashed <- rsh_old_names(squashed)
     squashed <- ifelse(squashed %in% spec$name, squashed, paste0("ha_", squashed))
+    squashed <- rsh_old_names(squashed)
     bad <- measures[!squashed %in% spec$name]
     if (length(bad)) {
       near <- near_matches(gsub("[^a-z0-9]+", "_", tolower(bad)), spec$name, 4)
@@ -237,15 +239,17 @@ rsh_landlord_cols <- c(ha_social_stock = "^Total Social Stock$", ha_general_need
                        ha_general_needs_bedspaces = "GN_BSp_Own$", ha_supported_housing = "Sup_Own$",
                        ha_older_people_housing = "HOP_Own$", ha_nondecent_homes = "DHS_Fails$",
                        ha_low_cost_home_ownership = "LCHO.*Own$")
-rsh_landlord_rents <- c(ha_rent_units = "Total units/bedspaces .* - All units$",
-                        ha_rent_net = "Average weekly NET rent .* - All units$",
-                        ha_service_charge = "Average service charge eligible .* - All units$")
+rsh_landlord_rents <- c(ha_social_rent_units = "Total units/bedspaces .* - All units$",
+                        ha_social_rent_net = "Average weekly NET rent .* - All units$",
+                        ha_social_service_charge = "Average service charge eligible .* - All units$")
 
 rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_env()) {
   stock_names <- names(rsh_landlord_cols); rent_names <- names(rsh_landlord_rents)
   squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
   everything <- identical(squashed, "all") || setequal(squashed, rsh_spec()$name)
+  squashed <- rsh_old_names(squashed)
   squashed <- ifelse(squashed %in% c(stock_names, rent_names), squashed, paste0("ha_", squashed))
+  squashed <- rsh_old_names(squashed)
   if (everything) {
     squashed <- c(stock_names, if (is.null(file)) rent_names)
     measures <- squashed
@@ -348,7 +352,7 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
       v <- suppressWarnings(as.numeric(r[[where[[nm]]]]))[m]
       v[out$year_start != r_year] <- NA_real_
       # Averages over no homes are published as 0; they are not rents.
-      if (nm != "ha_rent_units") v[!is.na(v) & v == 0] <- NA_real_
+      if (nm != "ha_social_rent_units") v[!is.na(v) & v == 0] <- NA_real_
       out[[nm]] <- v
     }
     codes <- c(codes, stats::setNames(sub("^Combined general needs - ", "", names(r)[where]), rent_names))
@@ -359,9 +363,9 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
   out <- out[c(names(out)[1:12], squashed)]
   spec <- rsh_spec()
   label <- spec$label[match(squashed, spec$name)]
-  label[squashed == "ha_rent_units"] <- "General needs homes the rent figures cover"
-  label[squashed == "ha_rent_net"] <- "General needs social rent: average weekly net rent"
-  label[squashed == "ha_service_charge"] <- "General needs social rent: average weekly service charge eligible for benefit"
+  label[squashed == "ha_social_rent_units"] <- "General needs homes the rent figures cover"
+  label[squashed == "ha_social_rent_net"] <- "General needs social rent: average weekly net rent"
+  label[squashed == "ha_social_service_charge"] <- "General needs social rent: average weekly service charge eligible for benefit"
   notes <- data.frame(
     name = squashed, code = unname(codes[squashed]),
     meaning = paste0(label, ", for this housing association in the area.",
@@ -371,4 +375,21 @@ rsh_landlords <- function(measures, years, file, refresh, call = rlang::caller_e
   got <- gots[[length(gots)]]
   set_provenance(out, "Regulator of Social Housing Statistical Data Return (geographic look-up tool)",
                  got$url, got$retrieved)
+}
+
+# Names used before December 2026, so that older code still runs.
+rsh_old_names <- function(x) {
+  old <- c(ha_rent_net = "ha_social_rent_net", ha_rent_formula = "ha_social_rent_formula",
+           ha_rent_gross = "ha_social_rent_gross", ha_rent_units = "ha_social_rent_units",
+           ha_service_charge = "ha_social_service_charge",
+           ha_supported_rent_net = "ha_supported_social_rent_net",
+           ha_supported_rent_formula = "ha_supported_social_rent_formula",
+           ha_supported_rent_gross = "ha_supported_social_rent_gross",
+           ha_supported_rent_units = "ha_supported_social_rent_units",
+           ha_supported_service_charge = "ha_supported_social_service_charge",
+           ha_affordable_rent = "ha_affordable_rent_gross",
+           ha_supported_affordable_rent = "ha_supported_affordable_rent_gross")
+  hit <- x %in% names(old)
+  x[hit] <- unname(old[x[hit]])
+  x
 }
