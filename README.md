@@ -96,21 +96,20 @@ sh_plot(england)
 
 <img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
 
-`england` has a row for every year. The table below shows six of them, picked with:
+`england` has a row for every year. The table below shows six of them, picked with the line under here. `year` is the year a financial year starts in, so 1982 is 1982-83.
 
 ```r
-years <- c("1982-83", "1990-91", "2000-01", "2010-11", "2020-21", "2024-25")
-england[england$year_label %in% years, c("year_label", "rtb_sales", "authorities")]
+england[england$year %in% c(1982, 1990, 2000, 2010, 2020, 2024), c("year", "rtb_sales", "authorities")]
 ```
 
-| Year | Homes sold | Councils reporting |
+| year | rtb_sales | authorities |
 |---|---:|---:|
-| 1982-83 | 167,123 | 354 |
-| 1990-91 | 76,332 | 354 |
-| 2000-01 | 52,380 | 354 |
-| 2010-11 | 2,752 | 326 |
-| 2020-21 | 6,918 | 312 |
-| 2024-25 | 7,617 | 296 |
+| 1982 | 167,123 | 354 |
+| 1990 | 76,332 | 354 |
+| 2000 | 52,380 | 354 |
+| 2010 | 2,752 | 326 |
+| 2020 | 6,918 | 312 |
+| 2024 | 7,617 | 296 |
 
 **Waiting lists by region.** Each region gets its own line.
 
@@ -122,11 +121,11 @@ sh_plot(regions)
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
 
-**A map, in your own colours.**
+**A map of housing association rents, in your own colours.**
 
 ```r
-rent <- sh_rsh("rent net")
-sh_map(rent, colours = c("blue", "white", "red"))
+ha_rent <- sh_rsh("ha_rent_net")     # housing association rents; council rents are in sh_rents()
+sh_map(ha_rent, colours = c("blue", "white", "red"))
 ```
 
 **One place, or everywhere but a few.**
