@@ -11,8 +11,8 @@ downloading or cleaning a single spreadsheet.
 ```r
 library(socialhousingR)
 
-lists <- sh_lahs("waiting list")                 # every council, every year
-sh_plot(lists, la = c("Hackney", "Islington"))   # a chart of two of them
+waiting_lists <- sh_lahs("waiting list")                 # every council, every year
+sh_plot(waiting_lists, la = c("Hackney", "Islington"))   # a chart of two of them
 ```
 
 The package finds the current file on GOV.UK, downloads it once, and
@@ -43,7 +43,7 @@ The package reads the official published tables. Each has its own function, and 
 
 | Published source | Covers | How to ask for it |
 |---|---|---|
-| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on | `sh_lahs("waiting list")` |
+| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on | `sh_lahs("")` |
 | Live table 104 | Homes by tenure, England, 1801 on | `sh_live_table(104)` |
 | Live table 115 | Housing association homes by district, 1997 on | `sh_live_table(115)` |
 | Live table 116 | Council homes by district, 1979 on | `sh_live_table(116)` |
@@ -52,8 +52,8 @@ The package reads the official published tables. Each has its own function, and 
 | Live tables 691 and 692 | Quarterly Right to Buy sales and receipts, to 2020-21 | `sh_live_table(691)`, `sh_live_table(692)` |
 | Social housing sales and demolitions | Sales by scheme, 1980-81 on | `sh_sales()` |
 | Affordable housing supply | New affordable homes, 1991-92 on | `sh_supply()` |
-| Regulator of Social Housing returns | Housing association stock and rents, 2017 on | `sh_rsh("ha_social_rent_net")` |
-| CORE lettings | New social lettings, England, 1995-96 on | `sh_core("1a")` |
+| Regulator of Social Housing returns | Housing association stock and rents, 2017 on | `sh_rsh("")` |
+| CORE lettings | New social lettings, England, 1995-96 on | `sh_core("")` |
 | Revenue and capital outturn | Council housing finance, 2000-01 on | `sh_housing_finance()` |
 
 `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 600`, and `sh_cite()` gives the wording to cite.
@@ -141,8 +141,8 @@ england %>%
 **Waiting lists by region.** Each region gets its own line.
 
 ```r
-lists <- sh_lahs("waiting list")
-regions <- sh_totals(lists, by = "region")
+waiting_lists <- sh_lahs("waiting list")
+regions <- sh_totals(waiting_lists, by = "region")
 sh_plot(regions)
 ```
 
