@@ -56,8 +56,6 @@ readers <- list(
   rsh_release = function() sh_rsh("rent net", level = "landlord"),
   live_table_104 = function() sh_live_table(104),
   live_table_115 = function() sh_live_table(115),
-  live_table_116 = function() sh_live_table(116),
-  live_table_600 = function() sh_live_table(600),
   live_table_702 = function() sh_live_table(702),
   live_table_704 = function() sh_live_table(704),
   live_table_691 = function() sh_live_table(691)
