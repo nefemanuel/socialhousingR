@@ -259,3 +259,17 @@ test_that("loading the package says its version and release date", {
   expect_match(msg, as.character(utils::packageVersion("socialhousingR")), fixed = TRUE)
   expect_match(msg, "released [0-9]{1,2} [A-Z][a-z]+ [0-9]{4}$")
 })
+
+test_that("quarterly Right to Buy sales and receipts sit side by side", {
+  s <- suppressMessages(sh_live_table(691, file = test_path("fixtures", "sample_live_table_691.ods"), drop = "none"))
+  r <- s[s$year_start >= 2012, ]
+  r$value <- r$value * 100
+  j <- socialhousingR:::rtb_quarterly_join(s, r)
+  expect_true(all(c("quarter", "rtb_sales", "rtb_receipts", "rtb_receipt_per_sale") %in% names(j)))
+  expect_equal(nrow(j), sum(!is.na(s$value)))
+  ok <- !is.na(j$rtb_sales) & j$rtb_sales > 0 & j$year_start >= 2012
+  expect_true(all(j$rtb_receipt_per_sale[ok] == 100000))
+  expect_true(all(is.na(j$rtb_receipts[j$year_start < 2012])))
+  none <- socialhousingR:::rtb_quarterly_join(s, NULL)
+  expect_true(all(is.na(none$rtb_receipts)))
+})
