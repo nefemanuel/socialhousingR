@@ -162,11 +162,7 @@ not need them otherwise.
 releases, charities and academic work, and shows the code that
 reproduces each one. The help page of each function carries its own:
 `?sh_sales` has the Right to Buy figures, `?sh_lahs` and
-`?sh_waiting_lists` the waiting lists, `?sh_rsh` the rent cuts. The script is in the package:
-
-```r
-file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))
-```
+`?sh_waiting_lists` the waiting lists, `?sh_rsh` the rent cuts.
 
 | Claim | Published | Package |
 |---|---|---|
