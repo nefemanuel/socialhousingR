@@ -1,5 +1,7 @@
 # socialhousingR 0.0.0.9000
 
+* An empty pair of quotes lists what a source holds: `sh_lahs("")`, `sh_rsh("")`, `sh_core("")`, `sh_live_table("")`, `sh_housing_finance("")` and `sh_define("")`.
+
 * **Housing association rent measures say which rent they are.** `ha_rent_net` is now `ha_social_rent_net`, and likewise `ha_social_rent_gross`, `ha_social_rent_formula`, `ha_social_rent_units` and `ha_social_service_charge`. Supported housing follows the same pattern (`ha_supported_social_rent_net`). Affordable Rent is `ha_affordable_rent_gross`, because the Regulator publishes it gross only. The old names still work when asking for a measure.
 
 * **Year columns have changed.** `year` is now the financial year in full, such as `"1982-83"`. Two new columns give it as numbers: `year_start` (1982) and `year_end` (1983). `year_label` has gone, and what was the number in `year` is now in `year_start`. Code that used `x$year == 2023` needs `x$year_start == 2023` or `x$year == "2023-24"`. The `years` and `year` arguments take either form.

@@ -56,7 +56,7 @@ The package reads the official published tables. Each has its own function, and 
 | CORE lettings | New social lettings, England, 1995-96 on | `sh_core("")` |
 | Revenue and capital outturn | Council housing finance, 2000-01 on | `sh_housing_finance()` |
 
-`sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 600`, and `sh_cite()` gives the wording to cite.
+An empty pair of quotes lists what a source holds: `sh_lahs("")` gives every LAHS measure, `sh_rsh("")` the Regulator's, and `sh_core("")` the CORE tables. `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 600`, and `sh_cite()` gives the wording to cite.
 
 The examples further down use LAHS for Right to Buy sales and waiting lists, the affordable housing supply data for homes completed by councils, and the Regulator's returns for housing association rents.
 
@@ -94,7 +94,7 @@ sh_areas(stock, la = -c("Hackney", "Islington"))   # a minus sign leaves places 
 ```r
 sh_totals(stock, by = "region")                       # totals by region, county, combined authority or "la"
 sh_plot(stock, la = "Hackney", measure = "council_stock")
-sh_map(stock, year = 2023, region = "South East")
+sh_map(stock, measure = "council_stock", year = 2023, region = "South East")
 ```
 
 **5. See what a figure means and where it came from.**
@@ -190,8 +190,8 @@ chart
 **One place, or everywhere but a few.**
 
 ```r
-sh_plot(lists, la = c("Hackney", "Islington"))                       # two councils
-sh_areas(lists, region = "London", la = -c("Hackney", "Islington"))  # London without them
+sh_plot(waiting_lists, la = c("Hackney", "Islington"))                       # two councils
+sh_areas(waiting_lists, region = "London", la = -c("Hackney", "Islington"))  # London without them
 ```
 
 More examples, with the map, are on the [package page](https://nefemanuel.github.io/r-package/).

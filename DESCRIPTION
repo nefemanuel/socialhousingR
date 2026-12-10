@@ -13,8 +13,8 @@ Description: Downloads official statistics on social housing in England
     revenue and capital outturn for housing, the housing live tables,
     social housing sales and affordable housing supply, published by the
     Ministry of Housing, Communities and Local Government, and housing
-    association returns published by the Regulator of Social Housing. Tables carry a nation column, 'ONS'
-    area codes, explicit reporting periods, a label saying whose housing
+    association returns published by the Regulator of Social Housing.
+    Tables carry a nation column, 'ONS' area codes, explicit reporting periods, a label saying whose housing
     each figure describes and the publisher's missing-value markers, and
     can be aggregated to current local authority boundaries. Includes a
     joined housing finance series from 2000-01, a GDP deflator and a
