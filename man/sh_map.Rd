@@ -49,8 +49,10 @@ show, for example \code{county = "Kent"} or
 
 \item{colours}{Colours for the scale, from the lowest value to the
 highest, for example \code{c("blue", "red")} or
-\code{c("blue", "white", "red")}. Leave as \code{NULL} for the default scale,
-which is readable in greyscale and by colour-blind readers.}
+\code{c("navy", "gold")}. Left as \code{NULL}, the scale runs from blue for
+the lowest value through white to red for the highest. Use
+\code{colours = "viridis"} for a scale that is readable in greyscale and
+by colour-blind readers.}
 }
 \value{
 A \code{ggplot} object.
