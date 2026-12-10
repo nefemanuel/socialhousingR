@@ -9,7 +9,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2,
-                      dev = "svg", message = FALSE)
+                      dev = if (isTRUE(capabilities("cairo"))) "svg" else "png", message = FALSE)
 # This article has to build where there is no internet, so the readers
 # are pointed at the small real samples that come with the package.
 old <- options(socialhousingR.use_samples = TRUE, width = 100)
