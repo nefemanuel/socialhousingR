@@ -159,7 +159,7 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   values <- aggregate_values(base[key[tolower(need)]], base$year_start, agg_names, spec)
   plain_as <- measure_names(names, unname(key[tolower(plain_codes)]), plain, "lahs")
 
-  id_cols <- c("nation", "la_code", "la_name", "year_start", "year", "year_end", "period_start",
+  id_cols <- c("nation", "la_code", "la_name", "year", "year_start", "year_end", "period_start",
                "period_end", "frequency", "status")
   notes <- aggregate_notes(agg_names, spec)
   if (length(plain)) {

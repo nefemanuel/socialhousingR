@@ -22,8 +22,10 @@
 #' @param refresh Download the boundaries again even if a copy is cached.
 #' @param colours Colours for the scale, from the lowest value to the
 #'   highest, for example `c("blue", "red")` or
-#'   `c("blue", "white", "red")`. Leave as `NULL` for the default scale,
-#'   which is readable in greyscale and by colour-blind readers.
+#'   `c("navy", "gold")`. Left as `NULL`, the scale runs from blue for
+#'   the lowest value through white to red for the highest. Use
+#'   `colours = "viridis"` for a scale that is readable in greyscale and
+#'   by colour-blind readers.
 #'
 #' @details
 #' The map uses today's local authorities. Tables on older boundaries have
@@ -56,7 +58,9 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
                    county = NULL, combined_authority = NULL, colours = NULL) {
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
-  if (!is.null(colours)) {
+  if (is.null(colours)) colours <- c("#2166AC", "#F7F7F7", "#B2182B")
+  viridis <- identical(colours, "viridis")
+  if (!viridis) {
     ok <- is.character(colours) && length(colours) >= 2L &&
       !inherits(try(grDevices::col2rgb(colours), silent = TRUE), "try-error")
     if (!ok) {
@@ -137,8 +141,9 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     if (!own) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
   )
   ggplot2::ggplot(shp) +
-    ggplot2::geom_sf(ggplot2::aes(fill = .data$value), colour = "white", linewidth = 0.15) +
-    (if (is.null(colours)) {
+    ggplot2::geom_sf(ggplot2::aes(fill = .data$value),
+                     colour = if (viridis) "white" else "grey55", linewidth = 0.15) +
+    (if (viridis) {
       ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
                                     option = "viridis", direction = -1)
     } else {
