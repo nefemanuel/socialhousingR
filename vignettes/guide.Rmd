@@ -22,7 +22,7 @@ here covers as much for as long. `sh_find()` lists it first.
 
 | You want | Start with | Use something else when |
 |---|---|---|
-| Council stock, empty homes, waiting lists, lettings, evictions, sales, by authority | `sh_lahs()` | You need an England or regional total: use the live table (`sh_stock()`, `sh_waiting_lists()`). The publisher's totals include estimates for missing returns; adding up authorities does not. |
+| Council stock, empty homes, waiting lists, lettings, evictions, sales, by authority | `sh_lahs()` | You need England's stock by tenure: `sh_live_table(104)`. The publisher's national totals include estimates for missing returns; adding up authorities does not. `sh_stock()` and `sh_waiting_lists()` give the same LAHS counts in the long layout. |
 | Right to Buy sales | `sh_lahs("rtb_sales")`, annual from 1980-81 | You need quarters (`sh_live_table(691)`, to 2020-21) or sales by scheme (`sh_sales()`). |
 | Spending, income and capital | `sh_housing_finance()` | You need a single line of the return: `sh_revenue()`, `sh_capital()`. LAHS has rent roll and arrears but little else on money. |
 | Average rents | `sh_rents()` | LAHS open data does not hold average weekly rents. |
@@ -134,7 +134,8 @@ Each data set is downloaded only when you first ask for it:
 | `sh_lahs()` | LAHS open data | 39 MB |
 | `sh_revenue()`, `sh_housing_finance()` | Revenue outturn multi-year file | 16 MB |
 | `sh_capital()`, `sh_housing_finance()` | Capital outturn time series | 24 MB |
-| `sh_live_table()`, `sh_stock()`, `sh_rents()`, `sh_waiting_lists()` | One live table each | under 1 MB |
+| `sh_live_table()`, `sh_rents()`, `sh_stock("housing_association")` | One live table each | under 1 MB |
+| `sh_stock()`, `sh_waiting_lists()` | LAHS open data, as above | 39 MB |
 | `sh_sales()` | Sales and demolitions open data | 4 MB |
 | `sh_supply()` | Affordable housing supply open data | 12 MB |
 | `sh_rsh()` | Regulator's local authority trend workbook | 1 MB |
@@ -254,7 +255,7 @@ stock
 #> # Source:   LAHS (a1a, cc1a)
 
 sh_plot(sh_waiting_lists(), la = "Hackney")
-#> i Source: Live Table 600
+#> i Source: LAHS (cc1a)
 ```
 
 Plots carry the same line in their caption, with the meaning and code of
@@ -555,8 +556,9 @@ The readers have been run against the real published files and reproduce
 published totals, including the LAHS open data (June 2026 release), the
 revenue outturn multi-year file, the capital outturn time series, every
 annual RO4 workbook from 2008-09 to 2016-17, and the COR workbooks from
-2000-01 to 2017-18. Council stock in LAHS and live table 116 agree for
-every authority and year the two share.
+2000-01 to 2017-18. Council stock and waiting lists in LAHS were compared
+with live tables 116 and 600 and agree for all but a handful of
+authority-years, so the package reads LAHS alone for both.
 
 To repeat the checks, put the real files in `tests/testthat/fixtures/`
 (they are kept out of the built package and out of git) and run the tests.
