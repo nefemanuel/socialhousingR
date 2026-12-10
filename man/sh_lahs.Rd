@@ -21,7 +21,9 @@ sh_lahs(
 or \code{"council_stock"} (see \code{\link[=sh_find]{sh_find()}}), or LAHS question codes such
 as \code{"cc1a"}. Totals and rates this package works out, such as
 \code{"vacancy_rate"}, can be asked for in the same way: see
-\code{\link[=sh_aggregates]{sh_aggregates()}}. \code{NULL} returns every published variable.}
+\code{\link[=sh_aggregates]{sh_aggregates()}}. \code{NULL} returns every published variable, and
+an empty pair of quotes, \code{sh_lahs("")}, lists the measures there
+are to choose from.}
 
 \item{years}{Integer vector of financial years by their starting year
 (\code{2024} for 2024-25). \code{NULL} returns all years.}
