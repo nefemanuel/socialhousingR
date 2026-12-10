@@ -1,22 +1,31 @@
-#' Inspect or clear the download cache
+#' Where downloaded files are kept
 #'
 #' Downloaded files are kept in a per-user cache directory given by
 #' [tools::R_user_dir()]. Set `options(socialhousingR.cache_dir = "path")`
 #' to use a different location.
 #'
-#' @return `sh_cache_dir()` returns the cache path. `sh_cache_info()`
-#'   returns a tibble of cached files. `sh_cache_clear()` deletes them and
-#'   returns the number of files removed, invisibly.
+#' @return The path of the cache directory.
+#' @seealso [sh_cache_info()] to list what is there, [sh_cache_clear()]
+#'   to delete it.
 #' @examples
 #' sh_cache_dir()
-#' sh_cache_info()
 #' @export
 sh_cache_dir <- function() {
   getOption("socialhousingR.cache_dir",
             tools::R_user_dir("socialhousingR", "cache"))
 }
 
-#' @rdname sh_cache_dir
+#' List the files you have downloaded
+#'
+#' One row for each file in the download cache, with its size and when
+#' it was fetched.
+#'
+#' @return A tibble with the `file` name, its `size_mb` and when it was
+#'   `modified`.
+#' @seealso [sh_cache_dir()], [sh_cache_clear()], and [sh_update()] to
+#'   check for newer releases.
+#' @examples
+#' sh_cache_info()
 #' @export
 sh_cache_info <- function() {
   dir <- sh_cache_dir()
@@ -29,7 +38,15 @@ sh_cache_info <- function() {
   )
 }
 
-#' @rdname sh_cache_dir
+#' Delete the downloaded files
+#'
+#' Empties the download cache. Each data set is fetched again the next
+#' time it is asked for.
+#'
+#' @return The number of files removed, invisibly.
+#' @seealso [sh_cache_dir()], [sh_cache_info()]
+#' @examplesIf interactive()
+#' sh_cache_clear()
 #' @export
 sh_cache_clear <- function() {
   dir <- sh_cache_dir()

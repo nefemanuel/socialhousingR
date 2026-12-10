@@ -125,5 +125,4 @@
 #' # Open the full script, with all eleven scenarios
 #' file.edit(system.file("examples", "worked_examples.R", package = "socialhousingR"))
 #' @name sh_worked_examples
-#' @aliases worked_examples
 NULL
