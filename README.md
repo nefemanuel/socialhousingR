@@ -43,11 +43,9 @@ The package reads the official published tables. Each has its own function, and 
 
 | Published source | Covers | How to ask for it |
 |---|---|---|
-| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on | `sh_lahs("")` |
+| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on, including council homes and waiting lists by district | `sh_lahs("")` |
 | Live table 104 | Homes by tenure, England, 1801 on | `sh_live_table(104)` |
 | Live table 115 | Housing association homes by district, 1997 on | `sh_live_table(115)` |
-| Live table 116 | Council homes by district, 1979 on | `sh_live_table(116)` |
-| Live table 600 | Households on waiting lists by district, 1987 on | `sh_live_table(600)` |
 | Live tables 702 and 704 | Average weekly rents by district, council and housing association, to 2022-23 | `sh_live_table(702)`, `sh_live_table(704)` |
 | Live tables 691 and 692 | Quarterly Right to Buy sales and receipts, to 2020-21 | `sh_live_table(691)`, `sh_live_table(692)` |
 | Social housing sales and demolitions | Sales by scheme, 1980-81 on | `sh_sales()` |
@@ -56,7 +54,7 @@ The package reads the official published tables. Each has its own function, and 
 | CORE lettings | New social lettings, England, 1995-96 on | `sh_core("")` |
 | Revenue and capital outturn | Council housing finance, 2000-01 on | `sh_housing_finance()` |
 
-An empty pair of quotes lists what a source holds: `sh_lahs("")` gives every LAHS measure, `sh_rsh("")` the Regulator's, and `sh_core("")` the CORE tables. `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 600`, and `sh_cite()` gives the wording to cite.
+An empty pair of quotes lists what a source holds: `sh_lahs("")` gives every LAHS measure, `sh_rsh("")` the Regulator's, and `sh_core("")` the CORE tables. `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 115`, and `sh_cite()` gives the wording to cite.
 
 The examples further down use LAHS for Right to Buy sales and waiting lists, the affordable housing supply data for homes completed by councils, and the Regulator's returns for housing association rents.
 

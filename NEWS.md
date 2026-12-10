@@ -1,5 +1,9 @@
 # socialhousingR 0.0.0.9000
 
+* `library(socialhousingR)` now says which version is loaded and the date it was released.
+
+* **Live tables 116 and 600 are no longer read.** LAHS holds the same council stock and waiting list counts for every authority and year, so `sh_stock("local_authority")` and `sh_waiting_lists()` now read LAHS and return it in the same long layout as before. `sh_live_table(116)` and `sh_live_table(600)` stop with a message naming the replacement. The newest year now arrives when the LAHS open data is updated.
+
 * An empty pair of quotes lists what a source holds: `sh_lahs("")`, `sh_rsh("")`, `sh_core("")`, `sh_live_table("")`, `sh_housing_finance("")` and `sh_define("")`.
 
 * **Housing association rent measures say which rent they are.** `ha_rent_net` is now `ha_social_rent_net`, and likewise `ha_social_rent_gross`, `ha_social_rent_formula`, `ha_social_rent_units` and `ha_social_service_charge`. Supported housing follows the same pattern (`ha_supported_social_rent_net`). Affordable Rent is `ha_affordable_rent_gross`, because the Regulator publishes it gross only. The old names still work when asking for a measure.

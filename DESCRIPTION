@@ -1,12 +1,10 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
 Version: 0.0.0.9000
-Authors@R: c(
+Date: 2026-12-10
+Authors@R:
     person("Neftalem", "Emanuel", email = "160043908+nefemanuel@users.noreply.github.com",
-           role = c("aut", "cre", "cph")),
-    person("Economic and Social Research Council", role = "fnd",
-           comment = "Grant ES/P000649/1")
-  )
+           role = c("aut", "cre", "cph"))
 Description: Downloads official statistics on social housing in England
     and returns tidy tables with one row per local authority per period.
     Covers the Local Authority Housing Statistics ('LAHS') open data,
