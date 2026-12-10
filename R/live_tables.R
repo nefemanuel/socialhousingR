@@ -183,7 +183,7 @@ sh_live_table <- function(table = NULL, years = NULL,
                           geography = "as_published",
                           drop = c("missing", "none"),
                           file = NULL, refresh = FALSE) {
-  if (is.null(table)) return(live_tables_list())
+  if (is.null(table) || is_blank(table)) return(live_tables_list())
   geo <- check_geography(geography)
   drop <- arg_match(drop)
   years <- check_years(years)

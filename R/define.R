@@ -25,7 +25,7 @@ sh_define <- function(term, nation = "England") {
   gl$checked <- as.Date(gl$checked)
   gl <- gl[gl$nation %in% nation, , drop = FALSE]
 
-  if (missing(term)) {
+  if (missing(term) || is_blank(tryCatch(term, error = function(e) NULL))) {
     return(gl[, c("term", "label", "nation", "landlord", "kind")])
   }
 

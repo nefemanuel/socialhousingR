@@ -51,7 +51,9 @@
 #'   or `"council_stock"` (see [sh_find()]), or LAHS question codes such
 #'   as `"cc1a"`. Totals and rates this package works out, such as
 #'   `"vacancy_rate"`, can be asked for in the same way: see
-#'   [sh_aggregates()]. `NULL` returns every published variable.
+#'   [sh_aggregates()]. `NULL` returns every published variable, and
+#'   an empty pair of quotes, `sh_lahs("")`, lists the measures there
+#'   are to choose from.
 #' @param names How measures are named in the result. `"auto"` (default)
 #'   keeps what you typed, and uses plain names when you ask for
 #'   everything or for a section. `"plain"` always uses plain names and
@@ -159,6 +161,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   years <- check_years(years)
   check_flag(refresh, "refresh")
 
+  if (is_blank(measures)) return(lahs_measures_list())
   measures <- tidy_measures(measures, "lahs")
   if (is.null(measures) && is.null(section) && missing(names) && interactive()) {
     cli::cli_inform(c("i" = "Returning every variable. To choose, search with {.code sh_find()} and ask by name, for example {.code sh_lahs(\"council_stock\")}."),
@@ -442,4 +445,15 @@ lahs_long <- function(frame, parsed, drop = "not_applicable", landlord = NULL,
       flag = as.character(pick("flag"))
     )
   ))
+}
+
+# What sh_lahs("") returns: every LAHS measure with its plain name, the
+# publisher's code and wording, and the first year it was collected.
+lahs_measures_list <- function() {
+  cat <- sh_extdata("measures.csv")
+  cat <- cat[cat$source == "lahs", , drop = FALSE]
+  cli::cli_inform(c(
+    "i" = "{nrow(cat)} measures in LAHS. Ask for one by name, for example {.code sh_lahs(\"council_stock\")}, or search with {.code sh_find(\"waiting list\")}."
+  ))
+  tibble::as_tibble(cat[, c("name", "code", "label", "landlord", "start_year", "end_year")])
 }

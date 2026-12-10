@@ -96,7 +96,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
                                geography = "as_published",
                                revenue_file = NULL, capital_file = NULL,
                                refresh = FALSE, history = TRUE) {
-  if (is.null(measures)) return(finance_measures_list())
+  if (is.null(measures) || is_blank(measures)) return(finance_measures_list())
   if (identical(tolower(measures), "all")) measures <- NULL
   authorities <- arg_match(authorities)
   geo <- check_geography(geography)

@@ -63,7 +63,7 @@
 sh_core <- function(table = NULL, release = c("tenancies", "tenants"), file = NULL, refresh = FALSE) {
   release <- arg_match(release)
   check_flag(refresh, "refresh")
-  if (is.null(table)) return(core_tables_list(release, file, refresh))
+  if (is.null(table) || is_blank(table)) return(core_tables_list(release, file, refresh))
   if (!is.character(table) && !is.numeric(table) || length(table) != 1L || is.na(table)) {
     cli::cli_abort("{.arg table} must be one table name, for example {.val 1a}.",
                    class = "socialhousingR_bad_argument")

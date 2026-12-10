@@ -178,7 +178,7 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
   } else {
     covered <- function(nm) {
       s <- spec[spec$name == nm, , drop = FALSE]
-      base$year_start >= min(s$from_year) & (anyNA(s$to_year) | base$year_start <= max(s$to_year, na.rm = TRUE))
+      base$year_start >= min(s$from_year) & (anyNA(s$to_year) | base$year_start <= suppressWarnings(max(s$to_year, na.rm = TRUE)))
     }
     pieces <- lapply(agg_names, function(nm) {
       keep <- covered(nm) & (drop != "missing" | !is.na(values[[nm]]))

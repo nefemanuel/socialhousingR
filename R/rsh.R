@@ -106,7 +106,7 @@
 #' @export
 sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england", "landlord"),
                    file = NULL, refresh = FALSE) {
-  if (is.null(measures)) return(rsh_measures_list())
+  if (is.null(measures) || is_blank(measures)) return(rsh_measures_list())
   if (identical(tolower(measures), "all")) measures <- rsh_spec()$name
   level <- arg_match(level)
   years <- check_years(years)

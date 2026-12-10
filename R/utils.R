@@ -367,3 +367,8 @@ with_year_start <- function(data) {
   data$year_start <- if (is.numeric(y)) as.integer(y) else suppressWarnings(as.integer(substr(as.character(y), 1, 4)))
   data
 }
+
+# An empty pair of quotes, sh_lahs(""), is read as "show me what there is".
+is_blank <- function(x) {
+  is.character(x) && length(x) >= 1L && all(!is.na(x)) && all(!nzchar(trimws(x)))
+}
