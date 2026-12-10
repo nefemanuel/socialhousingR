@@ -47,7 +47,21 @@ test_that("with samples switched on the readers use the bundled files", {
   x <- suppressMessages(sh_lahs("waiting list", years = c(2011, 2013)))
   expect_equal(length(unique(x$la_code)), 33L)
   expect_equal(nrow(sh_core()), 3L)
-  expect_error(sh_live_table(116), class = "socialhousingR_no_data")
+  expect_error(sh_live_table(115), class = "socialhousingR_no_data")
+})
+
+test_that("council stock and waiting lists come from the housing statistics", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  expect_error(sh_live_table(116), "sh_stock", class = "socialhousingR_unknown_table")
+  expect_error(sh_live_table(600), "sh_waiting_lists", class = "socialhousingR_unknown_table")
+  w <- suppressMessages(sh_waiting_lists(years = 2013))
+  l <- suppressMessages(sh_lahs("waiting_list", years = 2013))
+  expect_equal(sum(w$value), sum(l$waiting_list, na.rm = TRUE))
+  expect_equal(unique(w$unit), "households")
+  expect_equal(unique(w$period_end), as.Date("2014-04-01"))
+  s <- suppressMessages(sh_stock("local_authority", years = 2013))
+  expect_equal(unique(s$landlord), "local_authority")
+  expect_true(all(c("unit", "value", "flag") %in% names(s)))
 })
 
 test_that("totals add counts and leave averages out", {
@@ -232,4 +246,10 @@ test_that("an empty pair of quotes lists what a source holds", {
   expect_equal(sh_housing_finance(""), sh_housing_finance())
   expect_equal(sh_define(""), sh_define())
   expect_s3_class(suppressMessages(sh_define("waiting list")), "data.frame")
+})
+
+test_that("loading the package says its version and release date", {
+  msg <- socialhousingR:::attach_message()
+  expect_match(msg, as.character(utils::packageVersion("socialhousingR")), fixed = TRUE)
+  expect_match(msg, "released [0-9]{1,2} [A-Z][a-z]+ [0-9]{4}$")
 })

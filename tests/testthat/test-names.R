@@ -22,7 +22,8 @@ test_that("revenue items can be asked for by plain name", {
 
 test_that("the catalogue can be searched across sources", {
   hit <- sh_find("waiting list")
-  expect_true(all(c("lahs", "live_table") %in% hit$source))
+  expect_true("lahs" %in% hit$source)
+  expect_false("live_table" %in% hit$source)
   expect_equal(hit$name[1], "waiting_list")
   expect_true(all(c("source", "name", "code", "label", "landlord", "how") %in% names(hit)))
   fin <- sh_find("temporary accommodation", source = "finance")

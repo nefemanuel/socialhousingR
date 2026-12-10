@@ -46,11 +46,11 @@ test_that("file arguments are checked before reading", {
 })
 
 test_that("a live table file is not relabelled as another table", {
-  expect_error(sh_live_table(116, file = fx("sample_live_table_691.ods")),
+  expect_error(sh_live_table(115, file = fx("sample_live_table_691.ods")),
                class = "socialhousingR_wrong_file")
   expect_error(sh_live_table(115, file = fx("sample_live_table_702.xlsx")),
                class = "socialhousingR_wrong_file")
-  expect_error(sh_live_table(c(115, 116), file = fx("sample_live_table_115.ods")),
+  expect_error(sh_live_table(c(115, 704), file = fx("sample_live_table_115.ods")),
                class = "socialhousingR_bad_argument")
   expect_error(sh_live_table(NA, file = fx("sample_live_table_115.ods")),
                class = "socialhousingR_bad_argument")

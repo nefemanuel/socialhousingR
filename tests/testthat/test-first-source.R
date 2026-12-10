@@ -20,8 +20,7 @@ test_that("a search word has to start a word", {
 
 test_that("see_also says when another source is the better choice", {
   stock <- sh_find("council stock")
-  expect_match(stock$see_also[stock$name == "council_stock" & stock$source == "lahs"], "sh_live_table(116)", fixed = TRUE)
-  expect_match(stock$see_also[stock$source == "live_table"][1], "sh_lahs", fixed = TRUE)
+  expect_match(stock$see_also[stock$name == "council_stock" & stock$source == "lahs"], "sh_live_table(104)", fixed = TRUE)
   starts <- sh_find("social rent starts")
   expect_true(all(grepl("sh_supply", starts$see_also[starts$source == "lahs"])))
   expect_match(sh_find("starts all owners")$see_also[1], "sh_supply")
@@ -30,7 +29,6 @@ test_that("see_also says when another source is the better choice", {
 test_that("every live table says how it stands next to the housing statistics", {
   reg <- sh_live_table()
   expect_true(all(!is.na(reg$lahs) & nzchar(reg$lahs)))
-  expect_match(reg$lahs[reg$table == "116"], "1978-79")
   expect_match(reg$lahs[reg$table == "702"], "source for rents")
 })
 
