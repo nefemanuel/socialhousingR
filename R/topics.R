@@ -154,3 +154,54 @@ topic_tables <- function(tables, landlord, years, geography, drop, refresh) {
   attr(out, "sh_source") <- lapply(parts, attr, "sh_source")
   out
 }
+
+#' Right to Buy sales and receipts by quarter
+#'
+#' Council homes sold under Right to Buy in each quarter and the money
+#' received for them, side by side for every local authority. Sales
+#' (live table 691) run from 2006-07 to 2020-21 and receipts (live table
+#' 692) from 2012-13 to 2020-21; both tables have stopped. LAHS has the
+#' same sales by year from 1980-81, `sh_lahs("rtb_sales")`, so use this
+#' only when the quarter matters.
+#'
+#' @param years,geography,refresh Passed to [sh_live_table()].
+#' @return A tibble with one row per local authority and quarter:
+#'   `rtb_sales` (homes), `rtb_receipts` (thousands of pounds, `NA`
+#'   before 2012-13) and `rtb_receipt_per_sale` (pounds).
+#' @examplesIf interactive()
+#' # The higher discounts brought in in April 2012: sales by quarter
+#' q <- sh_rtb_quarterly(years = 2011:2013)
+#' aggregate(cbind(rtb_sales, rtb_receipts) ~ year + quarter, q, sum, na.action = na.pass)
+#' @seealso [sh_lahs()] for annual sales, prices and discounts;
+#'   [sh_sales()] for sales by scheme.
+#' @export
+sh_rtb_quarterly <- function(years = NULL, geography = "as_published", refresh = FALSE) {
+  sales <- sh_live_table(691, years = years, geography = geography, drop = "none", refresh = refresh)
+  # Receipts start in 2012-13, so years before that have none to read.
+  r_years <- if (is.null(years)) NULL else years[years >= 2012]
+  receipts <- if (is.null(years) || length(r_years)) {
+    sh_live_table(692, years = r_years, geography = geography, drop = "none", refresh = refresh)
+  } else {
+    NULL
+  }
+  out <- rtb_quarterly_join(sales, receipts)
+  attr(out, "sh_source") <- c(list(attr(sales, "sh_source")),
+                              if (!is.null(receipts)) list(attr(receipts, "sh_source")))
+  out
+}
+
+# Sales and receipts side by side: every quarter with sales is kept, and
+# receipts are joined on authority and quarter.
+rtb_quarterly_join <- function(sales, receipts) {
+  id <- c("nation", "la_code", "la_name", "year", "year_start", "year_end", "quarter",
+          "period_start", "period_end", "frequency", "status")
+  out <- sales[, intersect(id, names(sales)), drop = FALSE]
+  out$rtb_sales <- sales$value
+  key <- function(x) paste(x$la_code, x$year_start, x$quarter)
+  out$rtb_receipts <- if (is.null(receipts)) NA_real_ else receipts$value[match(key(sales), key(receipts))]
+  out$rtb_receipt_per_sale <- ifelse(!is.na(out$rtb_sales) & out$rtb_sales > 0,
+                                     round(1000 * out$rtb_receipts / out$rtb_sales), NA_real_)
+  out <- out[!(is.na(out$rtb_sales) & is.na(out$rtb_receipts)), , drop = FALSE]
+  if (inherits(out, "sh_tbl")) class(out) <- setdiff(class(out), "sh_tbl")
+  tibble::as_tibble(out)
+}

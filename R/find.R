@@ -160,7 +160,7 @@ find_see_also <- function(out) {
   note[lahs & grepl("^(newbuild|non_new|starts)_", ifelse(is.na(out$name), "", out$name)) & !nzchar(code)] <- unreported
   note[lahs & code == "a1a"] <- "The count by authority. For England's stock by tenure use sh_live_table(104)."
   note[lahs & code == "cc1a"] <- "The count by authority. A sum of authorities leaves out estimates for missing returns."
-  note[lahs & code == "b2aa"] <- "Annual. For quarterly figures to 2020-21 use sh_live_table(691); for sales by scheme use sh_sales()."
+  note[lahs & code == "b2aa"] <- "Annual. For quarterly sales and receipts to 2020-21 use sh_rtb_quarterly(); for sales by scheme use sh_sales()."
   note[out$source %in% c("revenue", "capital")] <- "A single line of the return. For headline measures joined across years use sh_housing_finance()."
   note
 }
