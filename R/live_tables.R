@@ -17,9 +17,6 @@
 #'   `la_name` `"England"`. See the section on national totals.
 #' * **115**: homes owned by housing associations (private registered
 #'   providers) in each area, from 1997.
-#' * **116**: homes owned by each local authority, from 1979.
-#' * **600**: households on each local authority's housing register
-#'   (waiting list), from 1987.
 #' * **702**: average weekly rent of council homes, 1990s to 2022-23.
 #'   Discontinued.
 #' * **704**: average weekly rent of housing association homes, 1996-97
@@ -116,8 +113,9 @@
 #'   `la_code`, `la_name`, `year`, `year_start`, `year_end`, `quarter` (quarterly
 #'   tables only), `period_start`, `period_end`, `frequency`, `status`,
 #'   `measure`, `code`, `landlord`, `unit`, `value`, `raw` and `flag`.
-#' @seealso [sh_stock()], [sh_rents()] and [sh_waiting_lists()], which
-#'   are shortcuts to these tables; [sh_lahs()]; [sh_sales()]
+#' @seealso [sh_stock()] and [sh_rents()], which are shortcuts to these
+#'   tables; [sh_lahs()] for council stock and waiting lists by
+#'   authority; [sh_sales()]
 #' @examples
 #' # Which tables are supported, and when is LAHS the longer series?
 #' sh_live_table()[, c("table", "title", "coverage")]
@@ -129,55 +127,18 @@
 #' council[format(council$period_end, "%Y") %in% c("1980", "2014"), c("period_end", "value")]
 #' #> 5,119,000 at 31 December 1980; 1,668,772 at 31 March 2014
 #'
-#' # The same from the authorities' own returns: lower before 1991
-#' stock <- sh_live_table(116)
-#' sh_totals(stock)[, c("period_end", "value")]
-#'
-#' # 2. Households on waiting lists. An MHCLG research report on allocations
-#' # gives 1.16 million at 31 March 2019.
-#' lists <- sh_live_table(600)
-#' aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
-#'
-#' # 3. Housing association homes in each area since 1997
+#' # 2. Housing association homes in each area since 1997
 #' ha <- sh_live_table(115)
 #' sh_plot(ha, la = c("Hackney", "Islington"))
 #'
-#' # 4. Right to Buy sales by quarter, either side of the higher discounts
+#' # 3. Right to Buy sales by quarter, either side of the higher discounts
 #' # brought in in April 2012
 #' q <- sh_live_table(691, years = 2011:2013)
 #' aggregate(value ~ year + quarter, q, sum)
 #' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 #'
-#' # Council stock on the boundaries of 2015
-#' sh_live_table(116, geography = 2015)
-#' @seealso [sh_stock()], [sh_rents()] and [sh_waiting_lists()], which
-#'   are shortcuts to these tables; [sh_lahs()]; [sh_sales()]
-#' @examples
-#' # Which tables are supported, and when is LAHS the longer series?
-#' sh_live_table()[, c("table", "title", "coverage")]
-#' sh_live_table()$lahs[3]
-#' @examplesIf interactive()
-#' # 1. Households on waiting lists. An MHCLG research report on allocations
-#' # gives 1.16 million at 31 March 2019.
-#' lists <- sh_live_table(600)
-#' aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
-#'
-#' # 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
-#' stock <- sh_live_table(116, years = 2010)
-#' sum(stock$value)                                                  # 1,725,999
-#'
-#' # 3. Housing association homes in each area since 1997
-#' ha <- sh_live_table(115)
-#' sh_plot(ha, la = c("Hackney", "Islington"))
-#'
-#' # 4. Right to Buy sales by quarter, either side of the higher discounts
-#' # brought in in April 2012
-#' q <- sh_live_table(691, years = 2011:2013)
-#' aggregate(value ~ year + quarter, q, sum)
-#' #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
-#'
-#' # Council stock on the boundaries of 2015
-#' sh_live_table(116, geography = 2015)
+#' # Housing association stock on the boundaries of 2015
+#' sh_live_table(115, geography = 2015)
 #' @export
 sh_live_table <- function(table = NULL, years = NULL,
                           geography = "as_published",
@@ -189,13 +150,20 @@ sh_live_table <- function(table = NULL, years = NULL,
   years <- check_years(years)
   check_flag(refresh, "refresh")
   if (length(table) != 1L || is.na(table)) {
-    cli::cli_abort(c("{.arg table} must be one table number, for example {.code 116}.",
+    cli::cli_abort(c("{.arg table} must be one table number, for example {.code 115}.",
                      "i" = "{.code sh_live_table()} lists the tables."),
                    class = "socialhousingR_bad_argument")
   }
   reg <- sh_extdata("live_tables.csv")
   id <- gsub("[^0-9]", "", as.character(table)[1])
   spec <- reg[reg$table == id, , drop = FALSE]
+  if (id %in% c("116", "600")) {
+    use <- if (id == "116") c("sh_stock(\"local_authority\")", "sh_lahs(\"council_stock\")") else c("sh_waiting_lists()", "sh_lahs(\"waiting_list\")")
+    cli::cli_abort(c(
+      "Live table {id} is no longer read: LAHS holds the same figures for every authority.",
+      "i" = "Use {.code {use[1]}} or {.code {use[2]}}."
+    ), class = "socialhousingR_unknown_table")
+  }
   if (nrow(spec) != 1L) {
     cli::cli_abort(c(
       "Live table {.val {table}} is not supported.",

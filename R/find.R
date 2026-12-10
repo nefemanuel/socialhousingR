@@ -158,9 +158,8 @@ find_see_also <- function(out) {
   note[out$source == "rsh"] <- "From 31 March 2017. For housing association stock back to 1997 use sh_live_table(115)."
   note[lahs & grepl("^[ij][0-9]", code)] <- unreported
   note[lahs & grepl("^(newbuild|non_new|starts)_", ifelse(is.na(out$name), "", out$name)) & !nzchar(code)] <- unreported
-  total <- "By authority this is the longest series. For an England total use the live table, which includes estimates for missing returns:"
-  note[lahs & code == "a1a"] <- paste(total, "sh_live_table(116).")
-  note[lahs & code == "cc1a"] <- paste(total, "sh_live_table(600).")
+  note[lahs & code == "a1a"] <- "The count by authority. For England's stock by tenure use sh_live_table(104)."
+  note[lahs & code == "cc1a"] <- "The count by authority. A sum of authorities leaves out estimates for missing returns."
   note[lahs & code == "b2aa"] <- "Annual. For quarterly figures to 2020-21 use sh_live_table(691); for sales by scheme use sh_sales()."
   note[out$source %in% c("revenue", "capital")] <- "A single line of the return. For headline measures joined across years use sh_housing_finance()."
   note

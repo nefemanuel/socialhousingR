@@ -57,7 +57,7 @@ set_provenance <- function(x, source, url, retrieved) {
 }
 
 # A short name for where a table came from, with the publisher's codes of
-# the measures in it: "LAHS (a1a, cc1a)", "Live Table 600".
+# the measures in it: "LAHS (a1a, cc1a)", "Live Table 115".
 source_line <- function(data, measures = NULL) {
   src <- attr(data, "sh_source")$source
   if (is.null(src)) return(NULL)

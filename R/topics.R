@@ -2,12 +2,15 @@
 #'
 #' Homes owned by local authorities (from 1979) and by housing
 #' associations (from 1997) in each local authority area, as counts at
-#' 1 April. A shortcut for live tables 116 and 115; see [sh_live_table()]
+#' 1 April. Council homes come from the Local Authority Housing
+#' Statistics, the same figures as `sh_lahs("council_stock")`, and
+#' housing association homes from live table 115. See [sh_live_table()]
 #' for how dates and boundaries are handled.
 #'
 #' @param landlord `"local_authority"`, `"housing_association"`, or both
 #'   (the default).
-#' @param years,geography,drop,refresh Passed to [sh_live_table()].
+#' @param years,geography,drop,refresh Passed to [sh_lahs()] and
+#'   [sh_live_table()].
 #' @return A tibble in the layout of [sh_live_table()], with the
 #'   `landlord` column saying whose homes each row counts.
 #' @examplesIf interactive()
@@ -30,8 +33,18 @@
 sh_stock <- function(landlord = c("local_authority", "housing_association"),
                      years = NULL, geography = "as_published",
                      drop = c("missing", "none"), refresh = FALSE) {
-  topic_tables(c(local_authority = 116, housing_association = 115), landlord,
-               years, geography, arg_match(drop), refresh)
+  landlord <- arg_match(landlord, c("local_authority", "housing_association"), multiple = TRUE)
+  drop <- arg_match(drop)
+  parts <- lapply(landlord, function(l) {
+    if (l == "local_authority") {
+      lahs_topic("council_stock", "dwellings", years, geography, drop, refresh)
+    } else {
+      sh_live_table(115, years = years, geography = geography, drop = drop, refresh = refresh)
+    }
+  })
+  out <- do.call(rbind, parts)
+  attr(out, "sh_source") <- if (length(parts) == 1L) attr(parts[[1]], "sh_source") else lapply(parts, attr, "sh_source")
+  out
 }
 
 #' Average weekly social rents by area
@@ -80,12 +93,13 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #' Households on housing waiting lists by area
 #'
 #' Households on each local authority's housing register at 1 April,
-#' from 1987. A shortcut for live table 600. Councils set their own
+#' from 1987. A shortcut for `sh_lahs("waiting_list")` in the long
+#' layout that [sh_stock()] and [sh_rents()] use. Councils set their own
 #' rules for who may join, and many tightened them after 2012, so
 #' changes over time partly reflect rules and not only need; see
 #' `sh_define(waiting_list)`.
 #'
-#' @param years,geography,drop,refresh Passed to [sh_live_table()].
+#' @param years,geography,drop,refresh Passed to [sh_lahs()].
 #' @return A tibble in the layout of [sh_live_table()].
 #' @examplesIf interactive()
 #' # 1. The fall after the Localism Act 2011. England's lists were 1.85 million
@@ -94,7 +108,7 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #' lists <- sh_waiting_lists()
 #' england <- aggregate(value ~ period_end, lists, sum)
 #' england[format(england$period_end, "%Y") %in% c("2012", "2016", "2019"), ]
-#' #> 1,851,884; 1,184,750; 1,160,260
+#' #> 1,851,884; 1,184,750; 1,160,261
 #'
 #' # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
 #' london <- sh_areas(lists, region = "London")
@@ -105,8 +119,30 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 #' @export
 sh_waiting_lists <- function(years = NULL, geography = "as_published",
                              drop = c("missing", "none"), refresh = FALSE) {
-  sh_live_table(600, years = years, geography = geography,
-                drop = arg_match(drop), refresh = refresh)
+  lahs_topic("waiting_list", "households", years, geography, arg_match(drop), refresh)
+}
+
+# One LAHS count in the long layout of the live tables, dated as the
+# count at 1 April that closes the financial year.
+lahs_topic <- function(measure, unit, years, geography, drop, refresh) {
+  x <- sh_lahs(measure, years = years, geography = geography, format = "long",
+               drop = if (drop == "missing") "missing" else "none", refresh = refresh)
+  src <- attr(x, "sh_source")
+  if (measure == "waiting_list") {
+    if (is.null(years)) x <- x[x$year_start >= 1986L, , drop = FALSE]
+    x$landlord <- "area"
+  }
+  day <- as.Date(sprintf("%d-04-01", x$year_start + 1L))
+  x$period_start <- day
+  x$period_end <- day
+  x$unit <- unit
+  if (drop == "missing") x <- x[!is.na(x$value), , drop = FALSE]
+  cols <- c("nation", "la_code", "la_name", "year", "year_start", "year_end",
+            "period_start", "period_end", "frequency", "status", "measure", "code",
+            "landlord", "unit", "value", "raw", "flag")
+  x <- x[, intersect(cols, names(x)), drop = FALSE]
+  attr(x, "sh_source") <- src
+  x
 }
 
 topic_tables <- function(tables, landlord, years, geography, drop, refresh) {
