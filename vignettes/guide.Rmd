@@ -23,7 +23,7 @@ here covers as much for as long. `sh_find()` lists it first.
 | You want | Start with | Use something else when |
 |---|---|---|
 | Council stock, empty homes, waiting lists, lettings, evictions, sales, by authority | `sh_lahs()` | You need England's stock by tenure: `sh_live_table(104)`. The publisher's national totals include estimates for missing returns; adding up authorities does not. `sh_stock()` and `sh_waiting_lists()` give the same LAHS counts in the long layout. |
-| Right to Buy sales | `sh_lahs("rtb_sales")`, annual from 1980-81 | You need quarters (`sh_live_table(691)`, to 2020-21) or sales by scheme (`sh_sales()`). |
+| Right to Buy sales | `sh_lahs("rtb_sales")`, annual from 1980-81 | You need quarters (`sh_rtb_quarterly()`, sales and receipts to 2020-21) or sales by scheme (`sh_sales()`). |
 | Spending, income and capital | `sh_housing_finance()` | You need a single line of the return: `sh_revenue()`, `sh_capital()`. LAHS has rent roll and arrears but little else on money. |
 | Average rents | `sh_rents()` | LAHS open data does not hold average weekly rents. |
 | Housing association stock, rents, sales and empty homes | `sh_rsh()`, by area from 31 March 2017 | You need stock before 2017: `sh_stock("housing_association")` goes back to 1997. LAHS does not cover housing associations. |
