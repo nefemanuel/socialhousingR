@@ -2,20 +2,12 @@
 % Please edit documentation in R/cache.R
 \name{sh_cache_dir}
 \alias{sh_cache_dir}
-\alias{sh_cache_info}
-\alias{sh_cache_clear}
-\title{Inspect or clear the download cache}
+\title{Where downloaded files are kept}
 \usage{
 sh_cache_dir()
-
-sh_cache_info()
-
-sh_cache_clear()
 }
 \value{
-\code{sh_cache_dir()} returns the cache path. \code{sh_cache_info()}
-returns a tibble of cached files. \code{sh_cache_clear()} deletes them and
-returns the number of files removed, invisibly.
+The path of the cache directory.
 }
 \description{
 Downloaded files are kept in a per-user cache directory given by
@@ -24,5 +16,8 @@ to use a different location.
 }
 \examples{
 sh_cache_dir()
-sh_cache_info()
+}
+\seealso{
+\code{\link[=sh_cache_info]{sh_cache_info()}} to list what is there, \code{\link[=sh_cache_clear]{sh_cache_clear()}}
+to delete it.
 }

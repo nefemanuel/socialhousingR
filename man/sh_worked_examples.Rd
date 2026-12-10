@@ -2,7 +2,6 @@
 % Please edit documentation in R/worked_examples.R
 \name{sh_worked_examples}
 \alias{sh_worked_examples}
-\alias{worked_examples}
 \title{Worked examples: reproducing published figures}
 \description{
 Eleven short scenarios that take a figure from an official release, a
