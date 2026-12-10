@@ -1,5 +1,7 @@
 # socialhousingR 0.0.0.9000
 
+* `sh_rtb_quarterly()` puts quarterly Right to Buy sales (live table 691) and receipts (live table 692) side by side, with the receipt per sale.
+
 * Maps are drawn from blue (lowest) through white to red (highest) by default. `colours = "viridis"` gives the earlier colour-blind-safe scale.
 
 * `library(socialhousingR)` now says which version is loaded and the date it was released.
