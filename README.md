@@ -146,11 +146,11 @@ sh_plot(regions)
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
 
-**A map of housing association social rents, in your own colours.** `sh_rsh()` covers housing associations only. `ha_social_rent_net` is the net rent on general needs homes let at social rent; Affordable Rent is `ha_affordable_rent_gross`.
+**A map of housing association social rents.** Maps run from blue for the lowest value through white to red for the highest unless you give your own, for example `colours = c("navy", "gold")`, or `colours = "viridis"` for a colour-blind-safe scale. `sh_rsh()` covers housing associations only. `ha_social_rent_net` is the net rent on general needs homes let at social rent; Affordable Rent is `ha_affordable_rent_gross`.
 
 ```r
 ha_rent <- sh_rsh("ha_social_rent_net")     # council rents are in sh_rents()
-sh_map(ha_rent, colours = c("blue", "white", "red"))
+sh_map(ha_rent)
 ```
 
 **Two sources on one chart.** Everything the package returns is an ordinary table, so it goes straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.

@@ -1,5 +1,7 @@
 # socialhousingR 0.0.0.9000
 
+* Maps are drawn from blue (lowest) through white to red (highest) by default. `colours = "viridis"` gives the earlier colour-blind-safe scale.
+
 * `library(socialhousingR)` now says which version is loaded and the date it was released.
 
 * **Live tables 116 and 600 are no longer read.** LAHS holds the same council stock and waiting list counts for every authority and year, so `sh_stock("local_authority")` and `sh_waiting_lists()` now read LAHS and return it in the same long layout as before. `sh_live_table(116)` and `sh_live_table(600)` stop with a message naming the replacement. The newest year now arrives when the LAHS open data is updated.
