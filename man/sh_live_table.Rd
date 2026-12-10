@@ -79,9 +79,6 @@ The numbers are the government's own table numbers.
 \code{la_name} \code{"England"}. See the section on national totals.
 \item \strong{115}: homes owned by housing associations (private registered
 providers) in each area, from 1997.
-\item \strong{116}: homes owned by each local authority, from 1979.
-\item \strong{600}: households on each local authority's housing register
-(waiting list), from 1987.
 \item \strong{702}: average weekly rent of council homes, 1990s to 2022-23.
 Discontinued.
 \item \strong{704}: average weekly rent of housing association homes, 1996-97
@@ -160,59 +157,22 @@ council <- national[national$measure == "local_authority", ]
 council[format(council$period_end, "\%Y") \%in\% c("1980", "2014"), c("period_end", "value")]
 #> 5,119,000 at 31 December 1980; 1,668,772 at 31 March 2014
 
-# The same from the authorities' own returns: lower before 1991
-stock <- sh_live_table(116)
-sh_totals(stock)[, c("period_end", "value")]
-
-# 2. Households on waiting lists. An MHCLG research report on allocations
-# gives 1.16 million at 31 March 2019.
-lists <- sh_live_table(600)
-aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
-
-# 3. Housing association homes in each area since 1997
+# 2. Housing association homes in each area since 1997
 ha <- sh_live_table(115)
 sh_plot(ha, la = c("Hackney", "Islington"))
 
-# 4. Right to Buy sales by quarter, either side of the higher discounts
+# 3. Right to Buy sales by quarter, either side of the higher discounts
 # brought in in April 2012
 q <- sh_live_table(691, years = 2011:2013)
 aggregate(value ~ year + quarter, q, sum)
 #> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
 
-# Council stock on the boundaries of 2015
-sh_live_table(116, geography = 2015)
-\dontshow{\}) # examplesIf}
-# Which tables are supported, and when is LAHS the longer series?
-sh_live_table()[, c("table", "title", "coverage")]
-sh_live_table()$lahs[3]
-\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# 1. Households on waiting lists. An MHCLG research report on allocations
-# gives 1.16 million at 31 March 2019.
-lists <- sh_live_table(600)
-aggregate(value ~ period_end, lists[lists$year_start == 2018, ], sum)   # 1,160,260
-
-# 2. Council stock at 1 April 2011: 1.73 million (MHCLG)
-stock <- sh_live_table(116, years = 2010)
-sum(stock$value)                                                  # 1,725,999
-
-# 3. Housing association homes in each area since 1997
-ha <- sh_live_table(115)
-sh_plot(ha, la = c("Hackney", "Islington"))
-
-# 4. Right to Buy sales by quarter, either side of the higher discounts
-# brought in in April 2012
-q <- sh_live_table(691, years = 2011:2013)
-aggregate(value ~ year + quarter, q, sum)
-#> 443 sales in April to June 2012; 2,178 in the same quarter of 2013.
-
-# Council stock on the boundaries of 2015
-sh_live_table(116, geography = 2015)
+# Housing association stock on the boundaries of 2015
+sh_live_table(115, geography = 2015)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=sh_stock]{sh_stock()}}, \code{\link[=sh_rents]{sh_rents()}} and \code{\link[=sh_waiting_lists]{sh_waiting_lists()}}, which
-are shortcuts to these tables; \code{\link[=sh_lahs]{sh_lahs()}}; \code{\link[=sh_sales]{sh_sales()}}
-
-\code{\link[=sh_stock]{sh_stock()}}, \code{\link[=sh_rents]{sh_rents()}} and \code{\link[=sh_waiting_lists]{sh_waiting_lists()}}, which
-are shortcuts to these tables; \code{\link[=sh_lahs]{sh_lahs()}}; \code{\link[=sh_sales]{sh_sales()}}
+\code{\link[=sh_stock]{sh_stock()}} and \code{\link[=sh_rents]{sh_rents()}}, which are shortcuts to these
+tables; \code{\link[=sh_lahs]{sh_lahs()}} for council stock and waiting lists by
+authority; \code{\link[=sh_sales]{sh_sales()}}
 }

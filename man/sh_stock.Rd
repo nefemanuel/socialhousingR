@@ -16,7 +16,8 @@ sh_stock(
 \item{landlord}{\code{"local_authority"}, \code{"housing_association"}, or both
 (the default).}
 
-\item{years, geography, drop, refresh}{Passed to \code{\link[=sh_live_table]{sh_live_table()}}.}
+\item{years, geography, drop, refresh}{Passed to \code{\link[=sh_lahs]{sh_lahs()}} and
+\code{\link[=sh_live_table]{sh_live_table()}}.}
 }
 \value{
 A tibble in the layout of \code{\link[=sh_live_table]{sh_live_table()}}, with the
@@ -25,7 +26,9 @@ A tibble in the layout of \code{\link[=sh_live_table]{sh_live_table()}}, with th
 \description{
 Homes owned by local authorities (from 1979) and by housing
 associations (from 1997) in each local authority area, as counts at
-1 April. A shortcut for live tables 116 and 115; see \code{\link[=sh_live_table]{sh_live_table()}}
+1 April. Council homes come from the Local Authority Housing
+Statistics, the same figures as \code{sh_lahs("council_stock")}, and
+housing association homes from live table 115. See \code{\link[=sh_live_table]{sh_live_table()}}
 for how dates and boundaries are handled.
 }
 \examples{

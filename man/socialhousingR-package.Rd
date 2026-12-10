@@ -35,10 +35,5 @@ Useful links:
 \author{
 \strong{Maintainer}: Neftalem Emanuel \email{160043908+nefemanuel@users.noreply.github.com} [copyright holder]
 
-Other contributors:
-\itemize{
-  \item Economic and Social Research Council (Grant ES/P000649/1) [funder]
-}
-
 }
 \keyword{internal}

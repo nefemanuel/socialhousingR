@@ -12,14 +12,15 @@ sh_waiting_lists(
 )
 }
 \arguments{
-\item{years, geography, drop, refresh}{Passed to \code{\link[=sh_live_table]{sh_live_table()}}.}
+\item{years, geography, drop, refresh}{Passed to \code{\link[=sh_lahs]{sh_lahs()}}.}
 }
 \value{
 A tibble in the layout of \code{\link[=sh_live_table]{sh_live_table()}}.
 }
 \description{
 Households on each local authority's housing register at 1 April,
-from 1987. A shortcut for live table 600. Councils set their own
+from 1987. A shortcut for \code{sh_lahs("waiting_list")} in the long
+layout that \code{\link[=sh_stock]{sh_stock()}} and \code{\link[=sh_rents]{sh_rents()}} use. Councils set their own
 rules for who may join, and many tightened them after 2012, so
 changes over time partly reflect rules and not only need; see
 \code{sh_define(waiting_list)}.
@@ -32,7 +33,7 @@ changes over time partly reflect rules and not only need; see
 lists <- sh_waiting_lists()
 england <- aggregate(value ~ period_end, lists, sum)
 england[format(england$period_end, "\%Y") \%in\% c("2012", "2016", "2019"), ]
-#> 1,851,884; 1,184,750; 1,160,260
+#> 1,851,884; 1,184,750; 1,160,261
 
 # 2. London: 380,301 in 2012 and 255,729 in 2014 (The Guardian)
 london <- sh_areas(lists, region = "London")
