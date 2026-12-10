@@ -198,6 +198,12 @@ test_that("a map takes its own colours", {
   m <- suppressMessages(sh_map(x, colours = c("blue", "red")))
   expect_s3_class(m, "ggplot")
   expect_error(sh_map(x, colours = "blue"), class = "socialhousingR_bad_argument")
+  d <- suppressMessages(sh_map(x))
+  expect_equal(d$scales$get_scales("fill")$palette(c(0, 0.5, 1)), c("#2166AC", "#F7F7F7", "#B2182B"))
+  v <- suppressMessages(sh_map(x, colours = "viridis"))
+  expect_false(identical(v$scales$get_scales("fill")$palette(0), "#2166AC"))
+  agg <- suppressMessages(suppressWarnings(sh_lahs(c("vacant_council", "vacancy_rate"), file = sh_example("lahs"))))
+  expect_equal(names(agg)[4:6], c("year", "year_start", "year_end"))
   expect_error(sh_map(x, colours = c("blue", "notacolour")), class = "socialhousingR_bad_argument")
 })
 
