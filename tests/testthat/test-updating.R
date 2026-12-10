@@ -218,3 +218,18 @@ test_that("housing association rent measures name the rent, and old names still 
   expect_equal(loose$ha_social_rent_net, new$ha_social_rent_net)
   expect_true("ha_affordable_rent_gross" %in% names(suppressMessages(sh_rsh("affordable rent"))))
 })
+
+test_that("an empty pair of quotes lists what a source holds", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  m <- suppressMessages(sh_lahs(""))
+  expect_true(all(c("name", "code", "label", "start_year") %in% names(m)))
+  expect_gt(nrow(m), 500)
+  expect_true("council_stock" %in% m$name)
+  expect_message(sh_lahs(""), "measures in LAHS")
+  expect_equal(suppressMessages(sh_rsh("")), suppressMessages(sh_rsh()))
+  expect_equal(suppressMessages(sh_core("")), suppressMessages(sh_core()))
+  expect_equal(sh_live_table(""), sh_live_table())
+  expect_equal(sh_housing_finance(""), sh_housing_finance())
+  expect_equal(sh_define(""), sh_define())
+  expect_s3_class(suppressMessages(sh_define("waiting list")), "data.frame")
+})
