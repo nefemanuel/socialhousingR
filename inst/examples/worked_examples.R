@@ -29,7 +29,7 @@ head(change(sh_areas(lists, region = "London"), "waiting_list", 2019, 2024), 10)
 # 110 households waiting for every social home delivered", and at that pace
 # "119 years to clear housing waiting lists".
 # Source: Shelter press release, analysis of MHCLG affordable housing supply
-# open data and live table 600.
+# open data and live table 600 (the same counts as LAHS).
 social <- sh_supply(tenure = "social rent", by = "none")
 built <- aggregate(value ~ year, social, sum)
 waiting <- sum(lists$waiting_list[lists$year_start == 2024], na.rm = TRUE)
