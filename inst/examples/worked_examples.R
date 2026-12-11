@@ -132,7 +132,7 @@ aggregate(council_stock ~ year, stock[stock$year_start %in% c(1979, 2013), ], su
 #> 1979-80 (1 April 1980): 4,763,597.  2013-14 (1 April 2014): 1,668,772.
 # The 2014 figure matches. The 1980 one does not: the authorities add up to 4.8
 # million. The 5.1 million is the national series, live table 104:
-national <- sh_live_table(104)
+national <- sh_hbt()
 council <- national[national$measure == "local_authority", ]
 council[format(council$period_end, "%Y") %in% c("1980", "1990", "1991", "2014"), c("period_end", "value")]
 #> 5,119,000 at 31 December 1980; 3,899,000 at 31 March 1991; 1,668,772 in 2014.
