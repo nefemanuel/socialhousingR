@@ -29,9 +29,10 @@ head(change(sh_areas(lists, region = "London"), "waiting_list", 2019, 2024), 10)
 # 110 households waiting for every social home delivered", and at that pace
 # "119 years to clear housing waiting lists".
 # Source: Shelter press release, analysis of MHCLG affordable housing supply
-# open data and live table 600 (the same counts as LAHS).
+# open data and live table 600 (LAHS has the same counts for all but a
+# few authorities: 1,340,527 against Shelter's 1,340,435).
 social <- sh_supply(tenure = "social rent", by = "none")
-built <- aggregate(value ~ year, social, sum)
+built <- aggregate(value ~ year + year_start, social, sum)
 waiting <- sum(lists$waiting_list[lists$year_start == 2024], na.rm = TRUE)
 built[built$year_start %in% 2023:2024, ]
 #> 2023-24: 10,325.  2024-25: 12,267.  (Shelter: 10,320 and 12,198; the file has been revised.)
@@ -77,11 +78,14 @@ aggregate(value ~ landlord, sh_sales(type = "sale", years = 2024), sum)
 # 5. Empty council homes over a period ---------------------------------------
 # No published claim here: this is what the returns say. Vacant council homes
 # in England rose from 25,226 at 31 March 2015 to 33,368 at 31 March 2025.
-empty <- sh_lahs(c("vacant_council_total", "vacancy_rate"), geography = "latest")
+empty <- sh_lahs(c("council_stock", "vacant_council_total", "vacancy_rate"), geography = "latest")
 aggregate(vacant_council_total ~ year, empty[empty$year_start %in% c(2014, 2019, 2024), ], sum)
 # Which councils have the highest share of their homes standing empty?
-latest <- empty[empty$year_start == 2024 & !is.na(empty$vacancy_rate), ]
-head(latest[order(-latest$vacancy_rate), c("la_name", "vacant_council_total", "vacancy_rate")], 10)
+# A council with a handful of homes left can show a rate near 100 per cent
+# (Pendle: 1 home, 100 per cent), so only those with 500 homes or more are
+# ranked. sh_checks(empty) lists the rates with a very small base.
+latest <- empty[empty$year_start == 2024 & !is.na(empty$vacancy_rate) & empty$council_stock >= 500, ]
+head(latest[order(-latest$vacancy_rate), c("la_name", "council_stock", "vacant_council_total", "vacancy_rate")], 10)
 sh_plot(empty, la = c("Hackney", "Islington"), measure = "vacancy_rate", years = 2010:2024)
 
 # 6. Housing association rents, 2017 to 2026 (Regulator of Social Housing) ----
