@@ -171,10 +171,10 @@ reproduces each one. The help page of each function carries its own:
 | Years to clear waiting lists at the current pace (Shelter) | 119 | 119 |
 | Net loss of social homes, 2012-13 to 2021-22 (Shelter) | 165,022 | 164,962 |
 | Social housing sales, 2024-25 (MHCLG) | 19,941 | 19,981 |
-| Peak year of Right to Buy sales (Tunstall 2020) | 167,000 in 1982/83 | 167,123 in 1982-83 |
-| Council homes bought, 1980/81 to 2017/18 (Tunstall 2020) | 1.9 million | 1,882,682 (Right to Buy alone: 1,843,801) |
-| Right to Buy purchases, 1980/81 to 2013/14 (Cole and others 2015) | 1.8 million | 1,793,166 |
-| Council stock in 2014 (Cole and others 2015) | 1.7 million | 1,668,772 |
+| Peak year of Right to Buy sales (Tunstall, 2020) | 167,000 in 1982/83 | 167,123 in 1982-83 |
+| Council homes bought, 1980/81 to 2017/18 (Tunstall, 2020) | 1.9 million | 1,882,682 (Right to Buy alone: 1,843,801) |
+| Right to Buy purchases, 1980/81 to 2013/14 (Cole et al., 2015) | 1.8 million | 1,793,166 |
+| Council stock in 2014 (Cole et al., 2015) | 1.7 million | 1,668,772 |
 | Waiting lists in London, 2012 and 2014 (The Guardian) | 380,301 and 255,729 | 380,301 and 255,729 |
 | Waiting lists at 31 March 2019 (MHCLG allocations research) | 1.16 million | 1,160,261 |
 | New social lettings, 2018/19 (MHCLG allocations research) | 314,000 | 313,964 |
