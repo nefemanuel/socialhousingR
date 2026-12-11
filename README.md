@@ -259,14 +259,20 @@ rtb %>%
 #> 1982-83   167,123
 ```
 
-**3. A total over a period, where the definition matters. 1.9 million council homes bought in England between 1980/81 and 2017/18 (Tunstall, 2020).** The figure matches every kind of council sale. Right to Buy alone gives 1.84 million.
+**3. A total over a period, where the definition matters. 1.9 million council homes and 0.1 million housing association homes bought in England between 1980/81 and 2017/18 (Tunstall, 2020).** The council figure matches every kind of council sale. Right to Buy alone gives 1.84 million. The housing association figure matches sales to sitting tenants. All housing association sales come to 0.24 million.
 
 ```r
-council_sales %>%
-  filter(year_start %in% 1980:2017) %>%
+sold <- sh_sales(type = "sale") %>%
+  filter(year_start %in% 1980:2017)
+
+sold %>%
+  group_by(landlord) %>%
   summarise(all_sales = sum(value),
+            to_sitting_tenants = sum(value[disposal_group == "Sales to sitting tenants"]),
             right_to_buy = sum(value[disposal_scheme == "Right to Buy"]))
-#> all_sales 1,882,682   right_to_buy 1,843,801
+#> landlord             all_sales  to_sitting_tenants  right_to_buy
+#> housing_association    240,548             124,585             0
+#> local_authority      1,882,682           1,851,758     1,843,801
 ```
 
 **4. A second source for the same policy, and the national stock series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole et al., 2015).**
