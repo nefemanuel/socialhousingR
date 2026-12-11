@@ -1,9 +1,9 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9002
+Version: 0.0.0.9003
 Date: 2026-12-11
 Authors@R:
-    person("Neftalem", "Emanuel", email = "160043908+nefemanuel@users.noreply.github.com",
+    person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ac.uk",
            role = c("aut", "cre", "cph"))
 Description: Downloads official statistics on social housing in England
     and returns tidy tables with one row per local authority per period.

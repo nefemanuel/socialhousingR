@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9003
+
+* The maintainer's address in `DESCRIPTION` is neftalem.emanuel@nuffield.ac.uk.
+* The help for `sh_rtb_quarterly()` says what an empty cell means. A council that gave no figure is `NA`, not zero, so a merged area holding it is `NA` on latest boundaries. For England's total use `geography = "as_published"`.
+
 # socialhousingR 0.0.0.9002
 
 ## Fixes from the practicality review of 11 December 2026
