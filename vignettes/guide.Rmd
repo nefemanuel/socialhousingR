@@ -245,6 +245,21 @@ sh_notes(stock)
 #>   waiting_list  cc1a  Households on housing register (or waiting list) (cc1a)
 ```
 
+After a join, the source line above the table and `sh_notes()` describe
+only the first table. A join keeps what the left-hand table carried and
+drops the rest, so the columns brought in from the second table have no
+note. Ask for the notes before joining, or from each table on its own:
+
+```r
+stock <- sh_lahs("council_stock", years = 2023, geography = "latest")
+built <- sh_supply(tenure = "social rent", by = "none", years = 2023,
+                   geography = "latest", complete = TRUE)
+both <- dplyr::left_join(stock, dplyr::select(built, la_code, social_rent = value),
+                         by = "la_code")
+sh_notes(both)    # council_stock only
+sh_notes(built)   # the note for the homes built
+```
+
 Every table says where it came from when it is printed, and so do
 `sh_compare()`, `sh_plot()` and `sh_map()` when they run:
 
@@ -333,7 +348,7 @@ provider, new build or acquisition, and funding.
 
 ```r
 sh_supply()                                    # completions by tenure
-sh_supply(tenure = "social rent", by = "provider")
+sh_supply(tenure = "social rent", by = "landlord")
 sh_supply(activity = "starts", by = "none")    # one total per area and year
 ```
 
