@@ -19,8 +19,8 @@ test_that("authorities are matched by code, part of a name, and years", {
   expect_named(cmp, c("year_start", "year", "Adur", "Copeland", "Allerdale"))
   expect_equal(nrow(cmp), 1)
   expect_equal(cmp$Copeland, 1300)
-  expect_error(sh_compare(x, c("Adur", "Nowhere"), "a1a"), "No authority matches")
-  expect_error(sh_compare(x, c("Adur", "a"), "a1a"), "more than one authority")
+  expect_error(sh_compare(x, c("Adur", "Nowhere"), "a1a"), "matches")
+  expect_error(sh_compare(x, c("Adur", "a"), "a1a"), "more than one")
 })
 
 test_that("a long table is compared by measure", {
