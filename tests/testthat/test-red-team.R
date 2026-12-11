@@ -269,3 +269,41 @@ test_that("one stray cell of text does not turn a column of numbers into text", 
   expect_false(parse_values(c(rep("Yes", 50), rep("No", 50)))$numeric)
   expect_false(parse_values(c("1", "2", "Yes"))$numeric)
 })
+
+# Follow-up check of 11 December 2026 ----------------------------------------
+
+test_that("the catalogue gives the first year each finance measure has a figure", {
+  cat <- sh_extdata("measures.csv")
+  cat <- cat[cat$source == "finance", ]
+  h <- finance_history()
+  first <- tapply(h$year_start[!is.na(h$value)], h$concept[!is.na(h$value)], min)
+  both <- intersect(names(first), cat$name)
+  expect_gt(length(both), 10)
+  expect_equal(as.integer(cat$start_year[match(both, cat$name)]), as.integer(first[both]))
+  expect_equal(as.integer(cat$start_year[cat$name == "hra_repairs"]), 2012L)
+  expect_equal(as.integer(cat$start_year[cat$name == "ta_gross"]), 2008L)
+})
+
+test_that("a stray cell of text is reported in the wide layout, whatever years are asked for", {
+  raw <- readLines(sh_example("lahs"))
+  d <- utils::read.csv(sh_example("lahs"), colClasses = "character", check.names = FALSE)
+  col <- names(d)[tolower(names(d)) == "a1a"]
+  years <- d[[names(d)[tolower(names(d)) == "year"]]]
+  pick <- which(grepl("^2023", years) & nzchar(d[[col]]) & !grepl("^\\[", d[[col]]))[1]
+  d[[col]][pick] <- "see note"
+  f <- withr::local_tempfile(fileext = ".csv")
+  utils::write.csv(d, f, row.names = FALSE, na = "")
+  expect_message(x <- sh_lahs("council_stock", file = f, years = 2023), "1 cell of text")
+  expect_true(is.numeric(x$council_stock))
+  expect_equal(sum(is.na(x$council_stock)), 1L + sum(is.na(suppressMessages(sh_lahs("council_stock", file = sh_example("lahs"), years = 2023))$council_stock)))
+  # A year without the stray cell: still numbers, and nothing to report.
+  other <- suppressMessages(sh_lahs("council_stock", file = f, years = 2022))
+  expect_true(is.numeric(other$council_stock))
+  long <- suppressMessages(sh_lahs("council_stock", file = f, years = 2023, format = "long", drop = "none"))
+  expect_equal(sum(long$flag %in% "[text]"), 1L)
+  expect_equal(long$raw[long$flag %in% "[text]"], "see note")
+})
+
+test_that("the release reported on loading is not the one before the red team", {
+  expect_true(utils::packageVersion("socialhousingR") >= "0.0.0.9001")
+})
