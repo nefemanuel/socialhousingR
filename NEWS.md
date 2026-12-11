@@ -1,5 +1,30 @@
 # socialhousingR 0.0.0.9000
 
+## Fixes from the red team of 11 December 2026
+
+Wrong numbers or lost files:
+
+* **Boundaries of a year follow two-step mergers.** With `geography` set to 2019, 2020, 2021 or 2022, Taunton Deane and West Somerset were left apart instead of going into Somerset West and Taunton. `la_lookup.csv` has a new `next_code` column and the package follows it a merger at a time.
+* **Averages and rates are never added up.** Every measure in the catalogue now says whether it can be added (`additive` in `measures.csv`), and this is looked up by code as well as by name. `sh_totals()` no longer sums `g1a` (relet days) or `h14a` (rent collection rate), and `geography = "latest"` or a year leaves such measures `NA` for merged authorities, flagged `[not additive]`, and names them in the console on every call. Total sale prices, which are sums, can now be totalled.
+* **`sh_cache_clear()` deletes only the package's own files.** Other files in the folder named by `options(socialhousingR.cache_dir = )` are left alone, the folder of annual finance workbooks is cleared, and the function asks first when R is used interactively. `sh_cache_info()` lists the same files.
+
+Misleading output:
+
+* Worked example 2 (Shelter's 119 years) runs as written.
+* The examples that rank councils by vacancy rate keep those with 500 homes or more.
+* `sh_housing_finance()` on merged boundaries returns `NA`, flagged `[incomplete]` in a new `flag` column, when a former authority has no figure, and warns. It handles a year in `geography` the same way.
+* `sh_totals()` on a wide table with several measures counts the authorities behind each one (`authorities_council_stock`, `authorities_waiting_list`). A table with one measure keeps `authorities`.
+* `sh_compare()` reads place names as `sh_areas()` does: "Hull" is Kingston upon Hull, and punctuation is ignored.
+* A download that is not a data file (a Wi-Fi sign-in page, an error page) is not kept. Layout errors now say to check the file or use `refresh = TRUE` before suggesting the publisher changed something.
+
+Smaller things:
+
+* `sh_stock()` and `sh_waiting_lists()` date LAHS counts at 1 April up to 2017-18 and at 31 March from 2018-19.
+* A measure asked for twice comes back once. `years = "2015-17"` is refused, and years that are not in the file are named.
+* A calculated measure asked for before it starts says when it starts. `sh_deflate()` and `sh_per_person()` warn about years and populations they cannot read.
+* One stray cell of text no longer turns a column of numbers into text; the cell is flagged `[text]`.
+* The monthly source check commits new links only when every file could be found and read.
+
 * `sh_rtb_quarterly()` puts quarterly Right to Buy sales (live table 691) and receipts (live table 692) side by side, with the receipt per sale.
 
 * Maps are drawn from blue (lowest) through white to red (highest) by default. `colours = "viridis"` gives the earlier colour-blind-safe scale.
