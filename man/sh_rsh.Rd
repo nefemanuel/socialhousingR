@@ -8,6 +8,7 @@ sh_rsh(
   measures = NULL,
   years = NULL,
   level = c("la", "region", "england", "landlord"),
+  geography = "as_published",
   file = NULL,
   refresh = FALSE
 )
@@ -23,6 +24,12 @@ position at 31 March 2026 is \code{2025} (2025-26).}
 \item{level}{\code{"la"} for local authority areas (the default),
 \code{"region"} or \code{"england"}. \code{"landlord"} gives one row for each
 housing association in each area; see the section below.}
+
+\item{geography}{\code{"as_published"} (the default) keeps the area codes the
+Regulator uses. \code{"latest"} gives each area the code it has in the
+other sources on their latest boundaries, so the tables join on
+\code{la_code}. The Regulator publishes every year on one set of areas, so
+boundaries of an earlier year are not available.}
 
 \item{file}{Path to a copy of the workbook. If \code{NULL} it is downloaded
 from GOV.UK and cached.}

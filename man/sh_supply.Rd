@@ -7,12 +7,14 @@
 sh_supply(
   activity = "completions",
   tenure = NULL,
-  provider = NULL,
+  landlord = NULL,
   by = "tenure",
   years = NULL,
   geography = "as_published",
+  complete = FALSE,
   file = NULL,
-  refresh = FALSE
+  refresh = FALSE,
+  provider = NULL
 )
 }
 \arguments{
@@ -23,11 +25,11 @@ Starts are published from 2015-16.}
 \code{c("social rent", "affordable rent")}. \code{NULL} keeps all. Typed
 loosely: case and punctuation are ignored.}
 
-\item{provider}{Keep only homes provided by \code{"housing_association"},
+\item{landlord}{Keep only homes provided by \code{"housing_association"},
 \code{"local_authority"}, \code{"non_registered"} or \code{"unknown"}. \code{NULL}
 keeps all.}
 
-\item{by}{What each row is split by, any of \code{"tenure"}, \code{"provider"},
+\item{by}{What each row is split by, any of \code{"tenure"}, \code{"landlord"},
 \code{"build"} (new build or acquisition), \code{"s106"} (delivered through a
 developer contribution) and \code{"funding"}. Homes are added up over
 everything not named. The default is \code{"tenure"}. Use \code{"none"} for
@@ -44,10 +46,21 @@ package holds. If the year asked for is newer than those, the latest
 are used and the console says which. See the section on boundaries
 in \code{\link[=sh_lahs]{sh_lahs()}}.}
 
+\item{complete}{\code{TRUE} adds a row of zero for every authority, year and
+category with no homes. The published file has a row only where
+something was built, so without this a council that completed no
+social rent homes in a year is absent, and joining to another table
+gives \code{NA} where the answer is none. With \code{geography = "latest"}
+every authority has every year. As published, an authority has zeros
+from the first year it appears in the file to the year it was
+abolished.}
+
 \item{file}{Path to a copy of the CSV. If \code{NULL} it is downloaded from
 GOV.UK and cached.}
 
 \item{refresh}{Download again even if a cached copy exists.}
+
+\item{provider}{The earlier name of \code{landlord}. Still accepted.}
 }
 \value{
 A tibble with the standard identifying columns, then
@@ -99,8 +112,8 @@ ten <- sh_supply(years = c(2011, 2014, 2017, 2020, 2023))
 xtabs(value ~ tenure + year, ten)
 
 # 4. One place: who provided the new affordable homes in Hackney?
-who <- sh_supply(by = "provider", years = 2022:2024)
-sh_areas(who, la = "Hackney")[, c("year", "provider", "value")]
+who <- sh_supply(by = "landlord", years = 2022:2024)
+sh_areas(who, la = "Hackney")[, c("year", "landlord", "value")]
 
 # Completions against starts, and a map of London
 both <- sh_supply(activity = c("completions", "starts"), years = 2024)

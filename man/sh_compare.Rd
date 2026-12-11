@@ -4,21 +4,23 @@
 \alias{sh_compare}
 \title{Compare authorities side by side}
 \usage{
-sh_compare(data, authorities, measure = NULL, years = NULL)
+sh_compare(data, la, measure = NULL, years = NULL, authorities = NULL)
 }
 \arguments{
 \item{data}{A table from \code{\link[=sh_lahs]{sh_lahs()}}, \code{\link[=sh_revenue]{sh_revenue()}}, \code{\link[=sh_capital]{sh_capital()}},
 \code{\link[=sh_housing_finance]{sh_housing_finance()}} or one of the workbook readers.}
 
-\item{authorities}{Names or 'ONS' codes of the authorities to compare.
-Names are matched ignoring case; part of a name is enough if it
-picks out one authority.}
+\item{la}{Names or 'ONS' codes of the authorities to compare, as in
+\code{\link[=sh_lahs]{sh_lahs()}} and \code{\link[=sh_areas]{sh_areas()}}. Names are matched ignoring case; part
+of a name is enough if it picks out one authority.}
 
 \item{measure}{The measure to compare: a column name for wide tables,
 or a value of the \code{measure} column for long tables. Can be
 left out when the table holds only one measure.}
 
 \item{years}{Optional financial years, by starting year.}
+
+\item{authorities}{The earlier name of \code{la}. Still accepted.}
 }
 \value{
 A tibble with \code{year}, \code{year_start} and one column per

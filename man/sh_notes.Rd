@@ -21,6 +21,14 @@ Every measure this package returns has a plain name. \code{sh_notes()} gives
 the publisher's own description of each one, with the publisher's code
 in brackets, so that a figure can be traced back to its source.
 }
+\section{After a join}{
+
+The source line above a table and the notes travel with the table. A
+join keeps what the left-hand table carried and drops the rest, so
+after \code{dplyr::left_join(a, b)} the source line and \code{sh_notes()}
+describe \code{a} only. Ask for the notes of \code{b} before joining.
+}
+
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # What are these columns, and where do they come from?
