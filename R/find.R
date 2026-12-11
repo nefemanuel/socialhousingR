@@ -156,10 +156,10 @@ find_see_also <- function(out) {
   lahs <- out$source == "lahs"
   unreported <- "Counts only homes not reported to Homes England or the Greater London Authority. For all affordable housing supply use sh_supply()."
   note[out$source == "core"] <- "England only. For lettings by authority (councils) search sh_find(\"lettings\", source = \"lahs\")."
-  note[out$source == "rsh"] <- "From 31 March 2017. For housing association stock back to 1997 use sh_live_table(115)."
+  note[out$source == "rsh"] <- "From 31 March 2017. For housing association stock back to 1997 use sh_ha_homes()."
   note[lahs & grepl("^[ij][0-9]", code)] <- unreported
   note[lahs & grepl("^(newbuild|non_new|starts)_", ifelse(is.na(out$name), "", out$name)) & !nzchar(code)] <- unreported
-  note[lahs & code == "a1a"] <- "The count by authority. For England's stock by tenure use sh_live_table(104)."
+  note[lahs & code == "a1a"] <- "The count by authority. For England's stock by tenure use sh_hbt()."
   note[lahs & code == "cc1a"] <- "The count by authority. A sum of authorities leaves out estimates for missing returns."
   note[lahs & code == "b2aa"] <- "Annual. For quarterly sales and receipts to 2020-21 use sh_rtb_quarterly(); for sales by scheme use sh_sales()."
   note[out$source %in% c("revenue", "capital")] <- "A single line of the return. For headline measures joined across years use sh_housing_finance()."

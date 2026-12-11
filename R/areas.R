@@ -385,7 +385,7 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' of 1978, 6.3 per cent below in 1980, 1.2 per cent below in 1990, and
 #' in line with it from 31 March 1991, the first year the national table
 #' shows other public sector homes separately. For England's council
-#' stock before 1991 use `sh_live_table(104)`.
+#' stock before 1991 use `sh_hbt()`.
 #'
 #' Unitary authorities outside the metropolitan counties and London are
 #' in no county, and most authorities are in no combined authority, so
@@ -563,7 +563,7 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   if (any(res$year_start < 1990, na.rm = TRUE) && by %in% c("england", "region")) {
     cli::cli_inform(c(
       "i" = "Before 1991 the sum of authorities is below the national series for council stock, by up to 10 per cent.",
-      " " = "{.code sh_live_table(104)} is the national series. {.code ?sh_totals} explains."
+      " " = "{.code sh_hbt()} is the national series. {.code ?sh_totals} explains."
     ), .frequency = "once", .frequency_id = "socialhousingR_early_totals")
   }
   res

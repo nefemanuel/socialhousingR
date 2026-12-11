@@ -212,3 +212,48 @@ rtb_quarterly_join <- function(sales, receipts) {
   if (inherits(out, "sh_tbl")) class(out) <- setdiff(class(out), "sh_tbl")
   tibble::as_tibble(out)
 }
+
+#' Homes by tenure in England
+#'
+#' England's dwelling stock by tenure from 1801: owner occupied, privately
+#' rented, housing association, local authority and other public sector.
+#' This is the national series (live table 104), and the one to use for
+#' England's council stock before 1991, when the sum of authorities falls
+#' short of it. `sh_hbt` stands for homes by tenure.
+#'
+#' @param years Financial years to keep, by their starting year.
+#' @param refresh `TRUE` downloads the table again.
+#' @return A tibble in the layout of [sh_live_table()], one row for each
+#'   tenure and date, with the tenure in `measure`.
+#' @examplesIf interactive()
+#' # Council homes in England: 5.1 million in 1980, 1.7 million in 2014
+#' # (Cole and others 2015)
+#' tenure <- sh_hbt()
+#' council <- tenure[tenure$measure == "local_authority", ]
+#' council[format(council$period_end, "%Y") %in% c("1980", "2014"), c("period_end", "value")]
+#' @seealso [sh_stock()] for council and housing association homes in each
+#'   local authority; [sh_ha_homes()].
+#' @export
+sh_hbt <- function(years = NULL, refresh = FALSE) {
+  sh_live_table(104, years = years, refresh = refresh)
+}
+
+#' Housing association homes by area
+#'
+#' Homes owned by housing associations (private registered providers) in
+#' each local authority area from 1997 (live table 115). LAHS does not
+#' hold housing association stock, and the Regulator's figures in
+#' [sh_rsh()] start in 2017, so this is the long series.
+#'
+#' @param years,geography,drop,refresh Passed to [sh_live_table()].
+#' @return A tibble in the layout of [sh_live_table()].
+#' @examplesIf interactive()
+#' ha <- sh_ha_homes()
+#' sh_plot(ha, la = c("Hackney", "Islington"))
+#' @seealso [sh_stock()], which puts these beside council homes;
+#'   [sh_rsh()] for stock by type and by landlord from 2017.
+#' @export
+sh_ha_homes <- function(years = NULL, geography = "as_published",
+                        drop = c("none", "missing"), refresh = FALSE) {
+  sh_live_table(115, years = years, geography = geography, drop = arg_match(drop), refresh = refresh)
+}
