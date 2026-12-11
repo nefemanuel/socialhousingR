@@ -31,10 +31,13 @@ m_cap <- data.frame(source = "capital", name = alias("capital", cap$code), code 
                     start_year = cap$start_year, end_year = cap$end_year,
                     how = sprintf('sh_capital("%s")', ifelse(is.na(alias("capital", cap$code)), cap$code, alias("capital", cap$code))))
 
-fin <- socialhousingR::sh_finance_measures()
+fin <- socialhousingR::sh_housing_finance()
+series <- socialhousingR::sh_housing_finance("all", authorities = "all")
+finance_first_year <- tapply(series$year_start[!is.na(series$value)], series$measure[!is.na(series$value)], min)
 m_fin <- data.frame(source = "finance", name = fin$measure, code = NA_character_,
                     label = fin$label, landlord = fin$landlord,
-                    start_year = ifelse(fin$account == "capital", 2000L, 2007L), end_year = NA_integer_,
+                    # The first year each measure has a figure, read from the series itself.
+                    start_year = finance_first_year[fin$measure], end_year = NA_integer_,
                     how = sprintf('sh_housing_finance("%s")', fin$measure))
 
 lt <- socialhousingR::sh_live_table()
