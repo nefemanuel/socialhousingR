@@ -215,7 +215,10 @@ by the chosen year are added together, and rates such as `vacancy_rate`
 are worked out after the adding. An authority created after the chosen
 year cannot be split back, so its rows stay as published and are named
 in a message. `"latest"` is the choice that gives matching areas in
-every year. Rents are averages and are never added together.
+every year. Averages and rates in the published file, such as
+`relet_days` and `rent_collection_rate`, are never added together: for
+a merged authority they are `NA`, flagged `[not additive]` in the long
+format, and the console names them. Rents are refused in the same way.
 
 ## Names, codes and notes
 
@@ -587,7 +590,9 @@ To repeat the checks, put the real files in `tests/testthat/fixtures/`
   fetches the workbooks themselves.
 - Population estimates are not shipped; `sh_per_person()` needs you to
   supply them.
-- With `geography = "latest"`, a total for a merged authority is `NA`
-  when any of the former authorities has no figure for the period.
+- With `geography = "latest"` or a year, a total for a merged authority
+  is `NA` when any of the former authorities has no figure for the
+  period. This holds for the finance series too, where the `flag`
+  column marks such a total `[incomplete]`.
 - About one sale in ten in the sales data is not assigned to a local
   authority by the publisher.
