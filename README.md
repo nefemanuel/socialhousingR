@@ -43,16 +43,16 @@ The package reads the official published tables. Each has its own function, and 
 
 | Published source | Covers | How to ask for it |
 |---|---|---|
-| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 on, including council homes and waiting lists by district | `sh_lahs("")` |
-| Live table 104 | Homes by tenure, England, 1801 on | `sh_hbt()` |
-| Live table 115 | Housing association homes by district, 1997 on | `sh_ha_homes()` |
+| Local Authority Housing Statistics (LAHS) | Every council's annual return, 1978-79 onwards, including council homes and waiting lists by district | `sh_lahs("")` |
+| Live table 104 | Homes by tenure, England, 1801 onwards | `sh_hbt()` |
+| Live table 115 | Housing association homes by district, 1997 onwards | `sh_ha_homes()` |
 | Live tables 702 and 704 | Average weekly rents by district, council and housing association, to 2022-23 | `sh_rents()` joins the two |
 | Live tables 691 and 692 | Quarterly Right to Buy sales and receipts, to 2020-21 | `sh_rtb_quarterly()` joins the two |
-| Social housing sales and demolitions | Sales by scheme, 1980-81 on | `sh_sales()` |
-| Affordable housing supply | New affordable homes, 1991-92 on | `sh_supply()` |
-| Regulator of Social Housing returns | Housing association stock and rents, 2017 on | `sh_rsh("")` |
-| CORE lettings | New social lettings, England, 1995-96 on | `sh_core("")` |
-| Revenue and capital outturn | Council housing finance, 2000-01 on | `sh_housing_finance()` |
+| Social housing sales and demolitions | Sales by scheme, 1980-81 onwards | `sh_sales()` |
+| Affordable housing supply | New affordable homes, 1991-92 onwards | `sh_supply()` |
+| Regulator of Social Housing returns | Housing association stock and rents, 2017 onwards | `sh_rsh("")` |
+| CORE lettings | New social lettings, England, 1995-96 onwards | `sh_core("")` |
+| Revenue and capital outturn | Council housing finance, 2000-01 onwards | `sh_housing_finance()` |
 
 An empty pair of quotes lists what a source holds: `sh_lahs("")` gives every LAHS measure, `sh_rsh("")` the Regulator's, and `sh_core("")` the CORE tables. `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 115`, and `sh_cite()` gives the wording to cite.
 
@@ -235,7 +235,7 @@ The package reproduces figures published by MHCLG, Shelter, the National
 Audit Office and academic work. Five of them, each a different kind of
 calculation and each matched to its published figure, with the code:
 
-**1. A count at a date. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG 2025).**
+**1. A count at a date. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG, 2025).**
 
 ```r
 library(dplyr)
@@ -246,7 +246,7 @@ sh_lahs("waiting_list", years = 2024) %>%
 #> 2024-25   1,340,527
 ```
 
-**2. The peak of a series. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall 2020).**
+**2. The peak of a series. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall, 2020).**
 
 ```r
 council_sales <- sh_sales(landlord = "local_authority", type = "sale")
@@ -259,7 +259,7 @@ rtb %>%
 #> 1982-83   167,123
 ```
 
-**3. A total over a period, where the definition matters. 1.9 million council homes bought in England between 1980/81 and 2017/18 (Tunstall 2020).** The figure matches every kind of council sale. Right to Buy alone gives 1.84 million.
+**3. A total over a period, where the definition matters. 1.9 million council homes bought in England between 1980/81 and 2017/18 (Tunstall, 2020).** The figure matches every kind of council sale. Right to Buy alone gives 1.84 million.
 
 ```r
 council_sales %>%
@@ -269,7 +269,7 @@ council_sales %>%
 #> all_sales 1,882,682   right_to_buy 1,843,801
 ```
 
-**4. A second source for the same policy, and the national stock series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole and others 2015).**
+**4. A second source for the same policy, and the national stock series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole et al., 2015).**
 
 ```r
 rtb %>%
@@ -285,7 +285,7 @@ sh_hbt() %>%                                  # homes by tenure, England
 #> 2014-03-31   1,668,772
 ```
 
-**5. Money. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office 2025).**
+**5. Money. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office, 2025).**
 
 ```r
 sh_housing_finance("ta_gross", authorities = "all", years = 2023) %>%
