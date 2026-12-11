@@ -142,7 +142,8 @@
 #' # so only those with 500 homes or more are ranked.
 #' empty <- sh_lahs(c("council_stock", "vacant_council", "vacancy_rate"), years = 2023)
 #' empty <- empty[which(empty$council_stock >= 500), ]
-#' head(empty[order(-empty$vacancy_rate), c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
+#' empty <- empty[order(-empty$vacancy_rate), ]
+#' head(empty[, c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
 #'
 #' # What do the columns mean, and which LAHS questions are they?
 #' sh_notes(x)
@@ -194,7 +195,19 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
   # Take only the requested columns and rows: the file has 600 variables.
   vars <- lahs_select(lay$variables, resolve_names(measures, "lahs"), section)
   asked <- measure_names(names, vars, measures, "lahs")
-  parsed <- lapply(dat[vars], function(x) parse_values(x[keep]))
+  # Whether a column holds numbers is decided on the whole column, so it
+  # does not change with the years asked for.
+  parsed <- lapply(dat[vars], function(x) {
+    p <- parse_values(x)
+    list(value = p$value[keep], raw = p$raw[keep], flag = p$flag[keep], numeric = p$numeric)
+  })
+  stray <- vapply(parsed, function(p) sum(p$flag %in% "[text]"), integer(1))
+  if (any(stray > 0L)) {
+    cli::cli_inform(c(
+      "!" = "{sum(stray)} cell{?s} of text in {sum(stray > 0L)} column{?s} of numbers {?was/were} set to {.code NA}: {.val {asked[stray > 0L]}}.",
+      "i" = "The long format keeps the text in {.field raw} and flags it {.val [text]}."
+    ))
+  }
   id_col <- function(nm) dat[[nm]][keep]
 
   ids <- data.frame(
