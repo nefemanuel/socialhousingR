@@ -48,7 +48,7 @@ of authorities is 9.6 per cent below the national figure at the end
 of 1978, 6.3 per cent below in 1980, 1.2 per cent below in 1990, and
 in line with it from 31 March 1991, the first year the national table
 shows other public sector homes separately. For England's council
-stock before 1991 use \code{sh_live_table(104)}.
+stock before 1991 use \code{sh_hbt()}.
 
 Unitary authorities outside the metropolitan counties and London are
 in no county, and most authorities are in no combined authority, so
