@@ -1,5 +1,8 @@
 # socialhousingR 0.0.0.9000
 
+* Two shortcuts with plain names: `sh_hbt()` for homes by tenure in England (live table 104) and `sh_ha_homes()` for housing association homes by area (live table 115). `sh_live_table(104)` and `sh_live_table(115)` still work.
+* The README shows five published figures reproduced with code, four of them from academic work.
+
 ## Fixes from the red team of 11 December 2026
 
 Wrong numbers or lost files:
