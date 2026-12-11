@@ -57,7 +57,7 @@
 #' sum(sales$value[sales$year_start %in% 1980:2017])      # 1,882,682, all council sales
 #' sum(rtb$value[rtb$year_start %in% 1980:2017])          # 1,843,801, Right to Buy alone
 #'
-#' # 2. Cole and others (2015): 1.8 million bought under Right to Buy in England
+#' # 2. Cole et al. (2015): 1.8 million bought under Right to Buy in England
 #' # between 1980/81 and 2013/14
 #' sum(rtb$value[rtb$year_start %in% 1980:2013])          # 1,793,166
 #'

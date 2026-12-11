@@ -16,7 +16,7 @@
 #' @return A tibble in the layout of [sh_live_table()], with the
 #'   `landlord` column saying whose homes each row counts.
 #' @examplesIf interactive()
-#' # 1. Cole and others (2015) describe council stock in England falling to 1.7
+#' # 1. Cole et al. (2015) describe council stock in England falling to 1.7
 #' # million in 2014. Their starting figure of 5.1 million in 1980 is a national
 #' # estimate; the returns in this table add up to 4.8 million.
 #' stock <- sh_stock()
@@ -227,7 +227,7 @@ rtb_quarterly_join <- function(sales, receipts) {
 #'   tenure and date, with the tenure in `measure`.
 #' @examplesIf interactive()
 #' # Council homes in England: 5.1 million in 1980, 1.7 million in 2014
-#' # (Cole and others 2015)
+#' # (Cole et al., 2015)
 #' tenure <- sh_hbt()
 #' council <- tenure[tenure$measure == "local_authority", ]
 #' council[format(council$period_end, "%Y") %in% c("1980", "2014"), c("period_end", "value")]

@@ -120,7 +120,7 @@
 #' # Which tables are supported, and when is LAHS the longer series?
 #' sh_live_table()[, c("table", "title", "coverage")]
 #' @examplesIf interactive()
-#' # 1. England's council stock, the national series. Cole and others (2015)
+#' # 1. England's council stock, the national series. Cole et al. (2015)
 #' # give 5.1 million in 1980 and 1.7 million in 2014.
 #' national <- sh_live_table(104)
 #' council <- national[national$measure == "local_authority", ]
