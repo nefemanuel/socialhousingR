@@ -273,3 +273,11 @@ test_that("quarterly Right to Buy sales and receipts sit side by side", {
   none <- socialhousingR:::rtb_quarterly_join(s, NULL)
   expect_true(all(is.na(none$rtb_receipts)))
 })
+
+test_that("homes by tenure and housing association homes have plain-named shortcuts", {
+  expect_equal(formals(sh_hbt)$years, NULL)
+  expect_true(all(c("sh_hbt", "sh_ha_homes") %in% getNamespaceExports("socialhousingR")))
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  expect_error(sh_hbt(), class = "socialhousingR_no_data")        # no bundled sample: goes to table 104
+  expect_error(sh_ha_homes(), class = "socialhousingR_no_data")   # and to table 115
+})

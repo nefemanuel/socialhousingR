@@ -20,7 +20,7 @@ test_that("a search word has to start a word", {
 
 test_that("see_also says when another source is the better choice", {
   stock <- sh_find("council stock")
-  expect_match(stock$see_also[stock$name == "council_stock" & stock$source == "lahs"], "sh_live_table(104)", fixed = TRUE)
+  expect_match(stock$see_also[stock$name == "council_stock" & stock$source == "lahs"], "sh_hbt()", fixed = TRUE)
   starts <- sh_find("social rent starts")
   expect_true(all(grepl("sh_supply", starts$see_also[starts$source == "lahs"])))
   expect_match(sh_find("starts all owners")$see_also[1], "sh_supply")
