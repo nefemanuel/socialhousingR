@@ -1,7 +1,10 @@
-# socialhousingR 0.0.0.9000
+# socialhousingR 0.0.0.9001
 
+* The version is now 0.0.0.9001, dated 11 December 2026, so `library(socialhousingR)` tells the code before and after the red team apart.
+* A cell of text in a LAHS column of numbers is reported in the console in both layouts, and whether a column is numbers is decided on the whole column, not on the years asked for.
+* The catalogue gives the right first year for the finance measures: 2012-13 for the Housing Revenue Account lines, 2008-09 for homelessness, temporary accommodation and bed and breakfast.
 * Two shortcuts with plain names: `sh_hbt()` for homes by tenure in England (live table 104) and `sh_ha_homes()` for housing association homes by area (live table 115). `sh_live_table(104)` and `sh_live_table(115)` still work.
-* The README shows five published figures reproduced with code, four of them from academic work.
+* The README shows five published figures reproduced with code, three of them from academic work, with sources listed in alphabetical order.
 
 ## Fixes from the red team of 11 December 2026
 
@@ -27,6 +30,8 @@ Smaller things:
 * A calculated measure asked for before it starts says when it starts. `sh_deflate()` and `sh_per_person()` warn about years and populations they cannot read.
 * One stray cell of text no longer turns a column of numbers into text; the cell is flagged `[text]`.
 * The monthly source check commits new links only when every file could be found and read.
+
+# socialhousingR 0.0.0.9000
 
 * `sh_rtb_quarterly()` puts quarterly Right to Buy sales (live table 691) and receipts (live table 692) side by side, with the receipt per sale.
 

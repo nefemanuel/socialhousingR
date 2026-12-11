@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9000). Function
+> **Experimental.** This is a development version (0.0.0.9001). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -233,13 +233,12 @@ Also in the package:
 
 The package reproduces figures published by MHCLG, Shelter, the National
 Audit Office and academic work. Five of them, each a different kind of
-calculation, with the code:
+calculation and each matched to its published figure, with the code:
 
-**1. A count at a date. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG).**
+**1. A count at a date. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG 2025).**
 
 ```r
 library(dplyr)
-library(tidyr)
 
 sh_lahs("waiting_list", years = 2024) %>%
   sh_totals() %>%
@@ -250,8 +249,8 @@ sh_lahs("waiting_list", years = 2024) %>%
 **2. The peak of a series. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall 2020).**
 
 ```r
-rtb <- sh_sales(landlord = "local_authority", type = "sale") %>%
-  filter(disposal_scheme == "Right to Buy")
+council_sales <- sh_sales(landlord = "local_authority", type = "sale")
+rtb <- council_sales %>% filter(disposal_scheme == "Right to Buy")
 
 rtb %>%
   group_by(year) %>%
@@ -260,7 +259,17 @@ rtb %>%
 #> 1982-83   167,123
 ```
 
-**3. A total over a period, and a national series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole and others 2015).**
+**3. A total over a period, where the definition matters. 1.9 million council homes bought in England between 1980/81 and 2017/18 (Tunstall 2020).** The figure matches every kind of council sale. Right to Buy alone gives 1.84 million.
+
+```r
+council_sales %>%
+  filter(year_start %in% 1980:2017) %>%
+  summarise(all_sales = sum(value),
+            right_to_buy = sum(value[disposal_scheme == "Right to Buy"]))
+#> all_sales 1,882,682   right_to_buy 1,843,801
+```
+
+**4. A second source for the same policy, and the national stock series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole and others 2015).**
 
 ```r
 rtb %>%
@@ -276,45 +285,20 @@ sh_hbt() %>%                                  # homes by tenure, England
 #> 2014-03-31   1,668,772
 ```
 
-**4. A measure for every council, on one set of boundaries. The share of each council's 1980 stock sold under Right to Buy by 1991-92, the kind of exposure measure used by Disney, Gathergood, Machin and Sandi (2023).** There is no published figure to match here; the paper used CIPFA data and this builds the same idea from the open returns.
+**5. Money. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office 2025).**
 
 ```r
-stock <- sh_lahs(c("council_stock", "rtb_sales"), geography = "latest")
-
-# Leave out councils whose stock later jumped: their 1980 base is too small
-jumped <- sh_checks(stock) %>%
-  filter(grepl("jumped", problem)) %>%
-  pull(la_name)
-
-exposure <- stock %>%
-  filter(year_start %in% 1980:1991, !la_name %in% jumped) %>%
-  group_by(la_code, la_name) %>%
-  summarise(stock_1980 = council_stock[year_start == 1980],
-            sold = sum(rtb_sales), .groups = "drop") %>%
-  filter(stock_1980 > 1000) %>%
-  mutate(percent_sold = round(100 * sold / stock_1980, 1))
-
-median(exposure$percent_sold)
-#> 25.5 per cent across 288 councils, from 2.8 to 49.4 (Crawley)
+sh_housing_finance("ta_gross", authorities = "all", years = 2023) %>%
+  summarise(thousand_pounds = sum(value))
+#> 2,127,183
 ```
 
-**5. Before and after a change in the law, by region. The Localism Act 2011 let councils decide who qualifies for their list (Bevan 2014). England's lists fell from 1.85 million in 2012 to 1.18 million in 2016 (MHCLG).**
+Sources, in alphabetical order:
 
-```r
-sh_lahs("waiting_list", years = c(2011, 2015)) %>%
-  sh_totals(by = "region") %>%
-  select(region = la_name, year, waiting_list) %>%
-  pivot_wider(names_from = year, values_from = waiting_list) %>%
-  mutate(change = round(100 * (`2015-16` / `2011-12` - 1))) %>%
-  arrange(change)
-#> West Midlands   188,364    93,792   -50
-#> London          380,301   227,549   -40
-#> ...
-#> North West      238,822   189,501   -21
-#> England: 1,851,884 and 1,184,750
-```
-
-Sources: Tunstall, B. (2020) *The Fall and Rise of Social Housing*, Policy Press. Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) *The Impact of the Existing Right to Buy*, CRESR, Sheffield Hallam University. Disney, R., Gathergood, J., Machin, S. and Sandi, M. (2023) "Does Homeownership Reduce Crime?", *The Economic Journal* 133(655). Bevan, C. (2014) "The Localism Act 2011: The Hollow Housing Law Revolution", *Modern Law Review* 77(6).
+- Cole, I., Green, S., McCarthy, L. and Pattison, B. (2015) *The Impact of the Existing Right to Buy and the Implications for the Proposed Extension of Right to Buy to Housing Associations*. CRESR, Sheffield Hallam University.
+- MHCLG (2025) *Social housing lettings in England, tenants: April 2024 to March 2025*.
+- National Audit Office (2025) *Local government financial sustainability*.
+- Tunstall, B. (2020) *The Fall and Rise of Social Housing: 100 Years on 20 Estates*. Bristol: Policy Press, chapter 14.
 
 `?sh_worked_examples` has all eleven, each with its source and code.
 

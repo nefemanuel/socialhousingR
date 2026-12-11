@@ -1,7 +1,7 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9000
-Date: 2026-12-10
+Version: 0.0.0.9001
+Date: 2026-12-11
 Authors@R:
     person("Neftalem", "Emanuel", email = "160043908+nefemanuel@users.noreply.github.com",
            role = c("aut", "cre", "cph"))
