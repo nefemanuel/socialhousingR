@@ -35,7 +35,9 @@ they are left out and the console says which.
 \details{
 A total is the sum of the authorities that have a figure. The
 \code{authorities} column says how many that was, so a total built from
-fewer authorities than usual is easy to spot.
+fewer authorities than usual is easy to spot. A wide table with more
+than one measure gets a count for each, named \code{authorities_} and the
+measure, because measures start in different years.
 
 Two cautions. The publisher's own England and regional totals include
 estimates for missing returns, so they can be a little higher than

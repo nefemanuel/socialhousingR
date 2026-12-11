@@ -57,11 +57,15 @@ the files you pass.}
 \value{
 A tibble with one row per authority, year and measure:
 the standard identifying columns, then \code{measure}, \code{label},
-\code{landlord}, \code{scope}, \code{value}, and three columns saying where the
-figure came from: \code{source} (\code{"multi-year"} or \code{"annual workbook"}),
+\code{landlord}, \code{scope}, \code{value}, \code{flag}, and three columns saying where
+the figure came from: \code{source} (\code{"multi-year"} or \code{"annual workbook"}),
 \code{source_item} (the line or column it was read from) and \code{source_file}
 (the published file). For annual workbooks, \code{\link[=sh_finance_workbooks]{sh_finance_workbooks()}}
-gives the link and GOV.UK page of each \code{source_file}.
+gives the link and GOV.UK page of each \code{source_file}. \code{flag} is
+empty for figures as published. On merged boundaries it is
+\code{"[aggregated]"} for a total of several former authorities and
+\code{"[incomplete]"}, with \code{value} \code{NA}, when one of them has no figure
+that year.
 }
 \description{
 Returns a small set of headline housing finance measures under stable

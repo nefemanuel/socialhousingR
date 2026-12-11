@@ -4,14 +4,20 @@
 \alias{sh_cache_clear}
 \title{Delete the downloaded files}
 \usage{
-sh_cache_clear()
+sh_cache_clear(ask = interactive())
+}
+\arguments{
+\item{ask}{\code{TRUE} asks before deleting, saying how many files and how
+much space. The default asks when R is being used interactively.}
 }
 \value{
 The number of files removed, invisibly.
 }
 \description{
-Empties the download cache. Each data set is fetched again the next
-time it is asked for.
+Deletes the files this package downloaded, and nothing else. Each data
+set is fetched again the next time it is asked for. If
+\code{options(socialhousingR.cache_dir = )} points at a folder that also
+holds your own files, those are left alone.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

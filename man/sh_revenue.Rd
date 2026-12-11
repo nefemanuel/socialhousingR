@@ -53,7 +53,9 @@ missing-value markers.}
 \item{drop}{For \code{format = "long"} only. \code{"not_applicable"} (default)
 leaves out rows the publisher marked \verb{[z]}, which is about four
 fifths of the LAHS file. \code{"none"} keeps every row. \code{"missing"} leaves
-out every row with no value.}
+out every row with no value. With every variable and \code{"none"} the
+table has nearly ten million rows and needs about 2 GB of memory, so
+choose measures or years first.}
 
 \item{totals}{Keep the publisher's England and class total rows.
 Requires \code{geography = "as_published"}.}

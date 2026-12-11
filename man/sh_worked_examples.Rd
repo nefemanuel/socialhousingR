@@ -36,7 +36,7 @@ are expected and are noted.\tabular{lll}{
    Council homes bought in England, 1980/81 to 2017/18 (Tunstall 2020) \tab 1.9 million \tab 1,882,682 for all council sales; 1,843,801 for Right to Buy alone \cr
    Right to Buy purchases in England, 1980/81 to 2013/14 (Cole and others 2015) \tab 1.8 million \tab 1,793,166 \cr
    Council stock in 2014 (Cole and others 2015) \tab 1.7 million \tab 1,668,772 \cr
-   Council stock in 1980 (Cole and others 2015) \tab 5.1 million \tab 5,119,000 in the national series (\code{sh_live_table(104)}); 4,798,354 from the sum of authorities \cr
+   Council stock in 1980 (Cole and others 2015) \tab 5.1 million \tab 5,119,000 in the national series (\code{sh_live_table(104)}); 4,763,597 from the sum of authorities (1979-80, the count at 1 April 1980) \cr
    Right to Buy sales in 1988-89 and 1989-90 (MHCLG) \tab over 130,000 each year \tab 135,701 and 133,804 \cr
    Waiting lists in England, 1 April 2012 and 2016 (MHCLG) \tab 1.85 million and 1.18 million \tab 1,851,884 and 1,184,750 \cr
    Waiting lists in London, 2012 and 2014 (The Guardian) \tab 380,301 and 255,729 \tab 380,301 and 255,729 \cr

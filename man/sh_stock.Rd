@@ -25,8 +25,10 @@ A tibble in the layout of \code{\link[=sh_live_table]{sh_live_table()}}, with th
 }
 \description{
 Homes owned by local authorities (from 1979) and by housing
-associations (from 1997) in each local authority area, as counts at
-1 April. Council homes come from the Local Authority Housing
+associations (from 1997) in each local authority area. Council homes
+are counted at 1 April up to 2017-18 and at 31 March from 2018-19, as
+the return counted them, and \code{period_end} gives the day. Council homes
+come from the Local Authority Housing
 Statistics, the same figures as \code{sh_lahs("council_stock")}, and
 housing association homes from live table 115. See \code{\link[=sh_live_table]{sh_live_table()}}
 for how dates and boundaries are handled.

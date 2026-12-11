@@ -50,7 +50,9 @@ missing-value markers.}
 \item{drop}{For \code{format = "long"} only. \code{"not_applicable"} (default)
 leaves out rows the publisher marked \verb{[z]}, which is about four
 fifths of the LAHS file. \code{"none"} keeps every row. \code{"missing"} leaves
-out every row with no value.}
+out every row with no value. With every variable and \code{"none"} the
+table has nearly ten million rows and needs about 2 GB of memory, so
+choose measures or years first.}
 
 \item{names}{How measures are named in the result. \code{"auto"} (default)
 keeps what you typed, and uses plain names when you ask for
@@ -100,8 +102,6 @@ returned as character columns.
 }
 
 \section{Boundaries}{
-
-
 
 Local authorities have been merged several times: in 2009, 2019, 2020,
 2021 and 2023. \code{geography} says which boundaries a table uses.
@@ -174,8 +174,11 @@ summary(exposure$percent_sold)               # median about 26\%
 head(exposure[order(-exposure$percent_sold), ])
 
 # 4. A rate the package works out: the share of council homes standing empty
-empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023)
-head(empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")])
+# A council with a handful of homes can show a rate near 100 per cent,
+# so only those with 500 homes or more are ranked.
+empty <- sh_lahs(c("council_stock", "vacant_council", "vacancy_rate"), years = 2023)
+empty <- empty[which(empty$council_stock >= 500), ]
+head(empty[order(-empty$vacancy_rate), c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
 
 # What do the columns mean, and which LAHS questions are they?
 sh_notes(x)

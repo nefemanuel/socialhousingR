@@ -18,8 +18,9 @@ sh_waiting_lists(
 A tibble in the layout of \code{\link[=sh_live_table]{sh_live_table()}}.
 }
 \description{
-Households on each local authority's housing register at 1 April,
-from 1987. A shortcut for \code{sh_lahs("waiting_list")} in the long
+Households on each local authority's housing register from 1987,
+counted at 1 April up to 2017-18 and at 31 March from 2018-19
+(\code{period_end} gives the day). A shortcut for \code{sh_lahs("waiting_list")} in the long
 layout that \code{\link[=sh_stock]{sh_stock()}} and \code{\link[=sh_rents]{sh_rents()}} use. Councils set their own
 rules for who may join, and many tightened them after 2012, so
 changes over time partly reflect rules and not only need; see

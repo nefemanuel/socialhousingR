@@ -11,8 +11,9 @@ A tibble with the \code{file} name, its \code{size_mb} and when it was
 \code{modified}.
 }
 \description{
-One row for each file in the download cache, with its size and when
-it was fetched.
+One row for each file the package has put in the download cache, with
+its size and when it was fetched. Other files in the same folder are
+not listed.
 }
 \examples{
 sh_cache_info()
