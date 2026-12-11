@@ -33,7 +33,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Neftalem Emanuel \email{160043908+nefemanuel@users.noreply.github.com} [copyright holder]
+\strong{Maintainer}: Neftalem Emanuel \email{neftalem.emanuel@nuffield.ac.uk} [copyright holder]
 
 }
 \keyword{internal}

@@ -22,6 +22,14 @@ received for them, side by side for every local authority. Sales
 same sales by year from 1980-81, \code{sh_lahs("rtb_sales")}, so use this
 only when the quarter matters.
 }
+\section{Empty cells}{
+
+The tables mark a cell \code{..} where a council gave no figure. That is not
+a zero: the sales are not known. With \code{geography = "latest"} a merged
+area is \code{NA} in any quarter where one of its former councils has an
+empty cell, so for England's total use \code{geography = "as_published"}.
+}
+
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # The higher discounts brought in in April 2012: sales by quarter
