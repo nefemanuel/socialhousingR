@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9004
+
+* New `sh_load()` puts some or all of the tables in your workspace to look through: `sh_load()` lists them, `sh_load(c("lahs", "sales"))` loads two and `sh_load("all")` loads every one. A table that cannot be read is skipped and named.
+
 # socialhousingR 0.0.0.9003
 
 * The maintainer's address in `DESCRIPTION` is neftalem.emanuel@nuffield.ac.uk.

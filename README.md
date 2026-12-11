@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9003). Function
+> **Experimental.** This is a development version (0.0.0.9004). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -100,6 +100,15 @@ sh_map(stock, measure = "council_stock", year = 2023, region = "South East")
 ```r
 sh_notes(stock)    # the publisher's wording and code for each column
 sh_cite(stock)     # how to cite it
+```
+
+**6. Or load whole tables and look through them.** `sh_load()` puts some or all of the tables in your workspace, where they show in the Environment pane in RStudio and open with a click.
+
+```r
+sh_load()                       # lists the tables it can load
+sh_load(c("lahs", "sales"))     # loads those two as `lahs` and `sales`
+sh_load("all")                  # loads every table
+View(sales)
 ```
 
 Typing a function with nothing in the brackets lists what it offers:
