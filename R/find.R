@@ -46,6 +46,7 @@ sh_find <- function(text, source = NULL) {
                    class = "socialhousingR_bad_argument")
   }
   cat <- sh_extdata("measures.csv")
+  cat$additive <- NULL   # read by is_additive(), not part of a search result
   # Totals and rates the package works out are found the same way.
   agg <- sh_aggregates()
   cat <- rbind(cat, data.frame(

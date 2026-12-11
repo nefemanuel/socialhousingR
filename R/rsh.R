@@ -159,7 +159,7 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
         !grepl("DHS", names(d)[10]) || !grepl("vac", names(d)[33], ignore.case = TRUE)) {
       cli::cli_abort(c(
         "Sheet {.val {ysheets[i]}} of the Regulator's workbook is not laid out as expected.",
-        "i" = "The layout may have changed in a new release. Please report it."
+        layout_hint()
       ), class = "socialhousingR_layout_error")
     }
     heads <- names(d)
@@ -190,7 +190,7 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
   )
   out <- cbind(out, vals[measures])[keep, , drop = FALSE]
   if (!is.null(years)) {
-    check_years_found(years, out$year_start, "the Regulator's data")
+    check_years_found(years, out$year_start, "Regulator of Social Housing")
     out <- out[out$year_start %in% years, , drop = FALSE]
   }
   out <- out[order(out$la_name, out$year_start), , drop = FALSE]

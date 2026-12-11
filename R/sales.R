@@ -102,7 +102,7 @@ sh_sales <- function(landlord = c("local_authority", "housing_association"),
   miss <- setdiff(need, names(dat))
   if (length(miss)) {
     cli::cli_abort(c("The sales file does not have the expected columns.",
-                     "x" = "Missing: {.val {miss}}."),
+                     "x" = "Missing: {.val {miss}}.", layout_hint()),
                    class = "socialhousingR_layout_error")
   }
 

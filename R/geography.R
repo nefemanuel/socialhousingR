@@ -62,17 +62,28 @@ regroup_call <- function(geo) {
 }
 
 # For every area code, the code and name it had on the boundaries of
-# `year`. `later` marks authorities created after that year, which cannot
-# be split back.
+# `year`. An authority that ended before that year is followed forward
+# through `next_code`, one merger at a time, until it reaches the
+# authority in place that year: Taunton Deane (to 2018-19) goes to
+# Somerset West and Taunton for 2019 to 2022 and to Somerset from 2023.
+# `later` marks authorities created after that year, which cannot be
+# split back.
 boundary_map <- function(year) {
   lk <- sh_extdata("la_lookup.csv")
   f <- as.integer(lk$first_year)
   l <- as.integer(lk$last_year)
   valid <- f <= year & l >= year
   to <- ifelse(valid, lk$la_code, NA_character_)
-  earlier <- !valid & l < year
-  succ <- tapply(lk$la_code[valid], lk$current_code[valid], function(x) if (length(x) == 1L) x else NA_character_)
-  to[earlier] <- unname(succ[lk$current_code[earlier]])
+  at <- seq_len(nrow(lk))
+  walking <- !valid & l < year
+  for (step in seq_len(10L)) {
+    if (!any(walking)) break
+    at[walking] <- match(lk$next_code[at[walking]], lk$la_code)
+    lost <- walking & is.na(at)
+    arrived <- walking & !lost & valid[at]
+    to[arrived] <- lk$la_code[at[arrived]]
+    walking <- walking & !lost & !arrived & l[at] < year
+  }
   data.frame(la_code = lk$la_code, to_code = to,
              to_name = lk$la_name[match(to, lk$la_code)],
              later = !valid & f > year, stringsAsFactors = FALSE)
@@ -114,19 +125,50 @@ regroup_areas <- function(out, year) {
     n <- as.integer(table(f))
     res <- d[match(levels(f), key), , drop = FALSE]
     merged <- n > 1L
+    # Counts and money are added. Averages and rates cannot be: where
+    # authorities were merged they are left empty and flagged.
+    notes <- keep_attr$sh_notes
+    code_of <- function(nm) {
+      if (is.null(notes) || !all(c("name", "code") %in% names(notes))) return(rep(NA_character_, length(nm)))
+      notes$code[match(nm, notes$name)]
+    }
+    addable <- function(nm, unit = NULL, code = NULL) {
+      ok <- is_additive(nm, unit)
+      has <- !is.null(code) & !is.na(code) & nzchar(code)
+      if (any(has)) ok[has] <- ok[has] & is_additive(code[has])
+      ok
+    }
+    row_ok <- rep(TRUE, nrow(res))
+    if (long) {
+      m1 <- if ("measure" %in% names(res)) as.character(res$measure) else rep("value", nrow(res))
+      u1 <- if ("unit" %in% names(res)) as.character(res$unit) else NULL
+      c1 <- if ("code" %in% names(res)) as.character(res$code) else NULL
+      row_ok <- addable(m1, u1, c1)
+    }
+    left <- character()
     for (col in setdiff(names(d), c(key_cols, "la_name"))) {
       x <- d[[col]]
       if (is.numeric(x) && !col %in% c("year_start", "year_end")) {
         total <- as.numeric(rowsum(ifelse(is.na(x), 0, x), f, reorder = TRUE))
         gaps <- as.numeric(rowsum(as.integer(is.na(x)), f, reorder = TRUE))
-        res[[col]] <- ifelse(gaps > 0, NA_real_, total)
+        col_ok <- if (long) row_ok else rep(addable(col, code = code_of(col)), nrow(res))
+        blank <- merged & !col_ok
+        if (any(blank)) left <- c(left, if (long) m1[blank] else col)
+        res[[col]] <- ifelse(blank, NA_real_, ifelse(gaps > 0, NA_real_, total))
       } else if (col == "status") {
         res[[col]] <- as.character(tapply(as.character(x), f, function(v) paste(unique(v[!is.na(v)]), collapse = "; ")))
       } else if (col == "flag") {
-        res[[col]][merged] <- "[merged]"
+        res[[col]][merged] <- ifelse(row_ok[merged], "[merged]", "[not additive]")
       } else {
         res[[col]][merged] <- NA
       }
+    }
+    left <- unique(left)
+    if (length(left)) {
+      cli::cli_inform(c(
+        "!" = "Not added, because {?it is an average or rate/they are averages or rates}: {.val {left}}.",
+        "i" = "Merged authorities have {.code NA} there. Work the figure out again from its parts."
+      ))
     }
   }
   res <- res[order(res$la_name, res$year_start), , drop = FALSE]

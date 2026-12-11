@@ -183,7 +183,7 @@ outturn_table <- function(spec, variables, years, form, items, authorities,
     cli::cli_abort(c(
       "The {spec$label} file does not have the expected columns.",
       "i" = "Missing: {.val {unname(ids[is.na(pos)])}}.",
-      "i" = "The publisher may have changed the layout. Please report this."
+      layout_hint()
     ), class = "socialhousingR_layout_error")
   }
   id_cols <- rlang::set_names(lapply(pos, function(i) dat[[i]]), names(ids))

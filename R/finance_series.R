@@ -67,11 +67,15 @@
 #'   the files you pass.
 #' @return A tibble with one row per authority, year and measure:
 #'   the standard identifying columns, then `measure`, `label`,
-#'   `landlord`, `scope`, `value`, and three columns saying where the
-#'   figure came from: `source` (`"multi-year"` or `"annual workbook"`),
+#'   `landlord`, `scope`, `value`, `flag`, and three columns saying where
+#'   the figure came from: `source` (`"multi-year"` or `"annual workbook"`),
 #'   `source_item` (the line or column it was read from) and `source_file`
 #'   (the published file). For annual workbooks, [sh_finance_workbooks()]
-#'   gives the link and GOV.UK page of each `source_file`.
+#'   gives the link and GOV.UK page of each `source_file`. `flag` is
+#'   empty for figures as published. On merged boundaries it is
+#'   `"[aggregated]"` for a total of several former authorities and
+#'   `"[incomplete]"`, with `value` `NA`, when one of them has no figure
+#'   that year.
 #' @examples
 #' # What money measures are there?
 #' sh_housing_finance()[, c("measure", "label")]
@@ -100,8 +104,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   if (identical(tolower(measures), "all")) measures <- NULL
   authorities <- arg_match(authorities)
   geo <- check_geography(geography)
-  if (geo$regroup) return(regroup_call(geo))
-  geography <- geo$mode
+  geography <- if (geo$regroup) "year" else geo$mode
   measures <- check_names(measures, "measures")
   years <- check_years(years)
   check_flag(refresh, "refresh")
@@ -247,21 +250,17 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     out <- out[!dup, , drop = FALSE]
   }
 
-  if (geography == "current") {
-    lk <- sh_extdata("la_lookup.csv")
-    m <- match(out$la_code, lk$la_code)
-    cur_code <- ifelse(is.na(m), out$la_code, lk$current_code[m])
-    cur_name <- ifelse(is.na(m), out$la_name, lk$current_name[m])
-    g <- paste(cur_code, out$year_start, out$concept, sep = "\r")
-    first <- !duplicated(g)
-    out <- data.frame(
-      la_code = cur_code[first], la_name = cur_name[first], year_start = out$year_start[first],
-      concept = out$concept[first],
-      value = as.numeric(rowsum(out$value, factor(g, levels = g[first]))),
-      source = out$source[first],
-      source_item = out$source_item[first],
-      source_file = out$source_file[first], stringsAsFactors = FALSE
-    )
+  out$flag <- NA_character_
+  if (geography %in% c("current", "year")) {
+    out <- finance_regroup(out, if (geography == "year") geo$year_start else NULL)
+    n_inc <- sum(out$flag %in% "[incomplete]")
+    if (n_inc) {
+      cli::cli_warn(c(
+        "{n_inc} total{?s} for merged authorities could not be completed and {?is/are} {.code NA}.",
+        "i" = "At least one of the former authorities had no figure for that year. The {.field flag} column marks them {.val [incomplete]}.",
+        "i" = "{.code geography = \"as_published\"} shows the figures each authority reported."
+      ), class = "socialhousingR_incomplete")
+    }
   }
 
   cw <- cw_all
@@ -281,6 +280,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
     landlord = cw$landlord[k],
     scope = cw$scope[k],
     value = out$value,
+    flag = out$flag,
     source = out$source,
     source_item = out$source_item,
     source_file = out$source_file
@@ -569,7 +569,9 @@ sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
           }
         }
       }
-      failed <- c(failed, reg$file[rows][!file.exists(dest[rows]) | file.size(dest[rows]) < 1000])
+      right <- vapply(dest[rows], function(d) download_looks_right(d, tools::file_ext(d)), logical(1))
+      failed <- c(failed, reg$file[rows][!file.exists(dest[rows]) | file.size(dest[rows]) < 1000 | !right])
+      if (zipped && !download_looks_right(target, "zip")) unlink(target)
     }
     if (length(failed)) {
       unlink(file.path(dir, failed))
@@ -587,5 +589,60 @@ sh_finance_workbooks <- function(download = FALSE, refresh = FALSE) {
     url = reg$url, page = reg$page, archive = reg$archive,
     in_series = reg$file %in% unique(finance_history()$source_file),
     path = ifelse(have, dest, NA_character_)
+  )
+}
+
+# Add the finance figures of former authorities into the authorities of
+# today (`year` NULL) or of a chosen year. Money is only added when every
+# former authority that existed that year has a figure: otherwise the
+# total would be part of the area passed off as the whole, so it is left
+# empty and flagged "[incomplete]", as in sh_lahs().
+finance_regroup <- function(out, year = NULL) {
+  lk <- sh_extdata("la_lookup.csv")
+  first_year <- as.integer(lk$first_year)
+  last_year <- as.integer(lk$last_year)
+  if (is.null(year)) {
+    to_code <- lk$current_code
+    to_name <- lk$current_name
+  } else {
+    map <- boundary_map(year)
+    to_code <- ifelse(is.na(map$to_code), lk$la_code, map$to_code)
+    to_name <- ifelse(is.na(map$to_name), lk$la_name, map$to_name)
+    later <- unique(out$la_name[out$la_code %in% map$la_code[map$later]])
+    if (length(later)) {
+      cli::cli_inform(c(
+        "!" = "{length(later)} authorit{?y was/ies were} created after {fy_label(year)} and cannot be split back{if (length(later) > 4) ', among them' else ':'} {.val {utils::head(later, 4)}}.",
+        "i" = "Their rows are left as published. Use {.code geography = \"latest\"} for areas that match across every year."
+      ))
+    }
+  }
+  m <- match(out$la_code, lk$la_code)
+  new_code <- ifelse(is.na(m), out$la_code, to_code[m])
+  new_name <- ifelse(is.na(m), out$la_name, to_name[m])
+  g <- paste(new_code, out$year_start, out$concept, sep = "\r")
+  f <- factor(g, levels = unique(g))
+  first <- !duplicated(g)
+  total <- as.numeric(rowsum(ifelse(is.na(out$value), 0, out$value), f, reorder = TRUE))
+  have <- as.integer(tapply(ifelse(is.na(out$value), NA_character_, out$la_code), f,
+                            function(v) length(unique(v[!is.na(v)]))))
+  # How many authorities made up each area in each year.
+  yrs <- sort(unique(out$year_start))
+  expected_tab <- unlist(lapply(yrs, function(y) {
+    n <- table(to_code[first_year <= y & last_year >= y])
+    if (!length(n)) return(integer())
+    stats::setNames(as.integer(n), paste(names(n), y, sep = "\r"))
+  }))
+  expected <- expected_tab[paste(new_code[first], out$year_start[first], sep = "\r")]
+  expected[is.na(expected)] <- 1L
+  parts <- as.integer(table(f))
+  short <- expected > 1L & have < expected
+  data.frame(
+    la_code = new_code[first], la_name = new_name[first], year_start = out$year_start[first],
+    concept = out$concept[first],
+    value = ifelse(short | have == 0L, NA_real_, total),
+    flag = ifelse(short, "[incomplete]", ifelse(parts > 1L, "[aggregated]", NA_character_)),
+    source = out$source[first],
+    source_item = out$source_item[first],
+    source_file = out$source_file[first], stringsAsFactors = FALSE
   )
 }

@@ -37,6 +37,15 @@ sh_deflate <- function(data, base_year = NULL, value = "value") {
   if (!is.numeric(data[[value]])) {
     cli::cli_abort("Column {.val {value}} must be numeric.")
   }
+  unread <- is.na(data$year_start)
+  if (any(unread)) {
+    shown <- if ("year" %in% names(data)) unique(as.character(data$year[unread])) else character()
+    cli::cli_warn(c(
+      "The year of {sum(unread)} row{?s} could not be read, so {?it is/they are} {.code NA}.",
+      "i" = if (length(shown)) "Not read: {.val {utils::head(shown, 5)}}.",
+      "i" = "Give years as {.code 2015} or {.val 2015-16}."
+    ), class = "socialhousingR_bad_year")
+  }
   defl <- sh_deflators()
   if ("value_real" %in% names(data) && identical(value, "value")) {
     cli::cli_warn(c(

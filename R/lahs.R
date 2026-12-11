@@ -26,7 +26,6 @@
 #' returned as character columns.
 #'
 #' @section Boundaries:
-#' @section Boundaries:
 #' Local authorities have been merged several times: in 2009, 2019, 2020,
 #' 2021 and 2023. `geography` says which boundaries a table uses.
 #'
@@ -80,7 +79,9 @@
 #' @param drop For `format = "long"` only. `"not_applicable"` (default)
 #'   leaves out rows the publisher marked `[z]`, which is about four
 #'   fifths of the LAHS file. `"none"` keeps every row. `"missing"` leaves
-#'   out every row with no value.
+#'   out every row with no value. With every variable and `"none"` the
+#'   table has nearly ten million rows and needs about 2 GB of memory, so
+#'   choose measures or years first.
 #' @param file Optional path to a copy of the LAHS open data CSV. When
 #'   `NULL` the file is downloaded and cached.
 #' @param refresh Download a fresh copy even if one is cached.
@@ -137,8 +138,11 @@
 #' head(exposure[order(-exposure$percent_sold), ])
 #'
 #' # 4. A rate the package works out: the share of council homes standing empty
-#' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2023)
-#' head(empty[order(-empty$vacancy_rate), c("la_name", "vacant_council", "vacancy_rate")])
+#' # A council with a handful of homes can show a rate near 100 per cent,
+#' # so only those with 500 homes or more are ranked.
+#' empty <- sh_lahs(c("council_stock", "vacant_council", "vacancy_rate"), years = 2023)
+#' empty <- empty[which(empty$council_stock >= 500), ]
+#' head(empty[order(-empty$vacancy_rate), c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
 #'
 #' # What do the columns mean, and which LAHS questions are they?
 #' sh_notes(x)
@@ -163,6 +167,7 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
 
   if (is_blank(measures)) return(lahs_measures_list())
   measures <- tidy_measures(measures, "lahs")
+  if (is.character(measures)) measures <- measures[!duplicated(tolower(measures))]   # asked for twice: returned once
   if (is.null(measures) && is.null(section) && missing(names) && interactive()) {
     cli::cli_inform(c("i" = "Returning every variable. To choose, search with {.code sh_find()} and ask by name, for example {.code sh_lahs(\"council_stock\")}."),
                     .frequency = "once", .frequency_id = "socialhousingR_lahs_all")
@@ -207,10 +212,15 @@ sh_lahs <- function(measures = NULL, years = NULL, section = NULL,
     agg <- lahs_aggregate(ids, parsed, id_col(lay$current_code), id_col(lay$current_name))
     ids <- agg$ids
     parsed <- agg$parsed
-    cli::cli_inform(c(
-      "i" = "Values were added together into {lay$vintage} districts.",
-      "!" = "Only counts and money can be added. Recompute averages, rents and rates."
-    ), .frequency = "once", .frequency_id = "socialhousingR_lahs_current")
+    cli::cli_inform(c("i" = "Values were added together into {lay$vintage} districts."),
+                    .frequency = "once", .frequency_id = "socialhousingR_lahs_current")
+    if (length(agg$not_added)) {
+      left <- asked[match(agg$not_added, vars)]
+      cli::cli_inform(c(
+        "!" = "Not added, because {?it is an average or rate/they are averages or rates}: {.val {left}}.",
+        "i" = "Merged authorities have {.code NA} there, flagged {.val [not additive]} in the long format. Work the figure out again from its parts."
+      ))
+    }
   }
 
   frame <- tibble::tibble(
@@ -335,7 +345,7 @@ lahs_layout <- function(dat) {
     cli::cli_abort(c(
       "The LAHS file does not have the expected columns.",
       "i" = "Expected {.val local_authority}, {.val local_authority_code} and {.val Year}.",
-      "i" = "The publisher may have changed the layout. Please report this."
+      layout_hint()
     ), class = "socialhousingR_layout_error")
   }
   cur_code <- nm[grepl("^lad[0-9]{2}cd$", low)][1]
@@ -381,7 +391,12 @@ parse_values <- function(x) {
   body <- !blank & is.na(flag)
   num <- rep(NA_real_, length(x))
   num[body] <- suppressWarnings(as.numeric(gsub(",", "", x[body], fixed = TRUE)))
-  is_numeric <- !any(is.na(num[body]))
+  # A column is numbers when nearly all of its cells are. One stray cell
+  # of text in a column of counts is flagged and left empty, so that it
+  # does not turn the whole column into text.
+  stray <- body & is.na(num)
+  is_numeric <- !any(stray) || (sum(body) >= 20L && mean(stray[body]) <= 0.02)
+  if (is_numeric) flag[stray] <- "[text]"
   list(value = if (is_numeric) num else rep(NA_real_, length(x)),
        raw = x, flag = flag, numeric = is_numeric)
 }
@@ -396,19 +411,25 @@ lahs_aggregate <- function(ids, parsed, cur_code, cur_name) {
   new_ids <- data.frame(la_code = cur_code[first], la_name = cur_name[first],
                         year_start = ids$year_start[first], status = unname(status),
                         stringsAsFactors = FALSE)
-  new_parsed <- lapply(parsed, function(p) {
-    if (p$numeric) {
+  # Counts and money are added. An average or a rate cannot be, so where
+  # two or more authorities were merged it is left empty and flagged.
+  addable <- is_additive(names(parsed))
+  single <- n == 1L
+  new_parsed <- Map(function(p, add) {
+    if (p$numeric && add) {
       value <- as.numeric(rowsum(p$value, factor(g, levels = ug), reorder = TRUE))
+    } else if (p$numeric) {
+      value <- ifelse(single, p$value[first], NA_real_)
     } else {
       value <- rep(NA_real_, length(ug))
     }
-    single <- n == 1L
     raw <- ifelse(single, p$raw[first], NA_character_)
     flag <- ifelse(single, p$flag[first],
-                   ifelse(is.na(value), "[incomplete]", "[aggregated]"))
+                   if (p$numeric && !add) "[not additive]" else
+                     ifelse(is.na(value), "[incomplete]", "[aggregated]"))
     list(value = value, raw = raw, flag = flag, numeric = p$numeric)
-  })
-  list(ids = new_ids, parsed = new_parsed)
+  }, parsed, addable)
+  list(ids = new_ids, parsed = new_parsed, not_added = names(parsed)[!addable & vapply(parsed, function(p) p$numeric, logical(1)) & any(!single)])
 }
 
 lahs_long <- function(frame, parsed, drop = "not_applicable", landlord = NULL,

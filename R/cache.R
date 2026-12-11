@@ -17,8 +17,9 @@ sh_cache_dir <- function() {
 
 #' List the files you have downloaded
 #'
-#' One row for each file in the download cache, with its size and when
-#' it was fetched.
+#' One row for each file the package has put in the download cache, with
+#' its size and when it was fetched. Other files in the same folder are
+#' not listed.
 #'
 #' @return A tibble with the `file` name, its `size_mb` and when it was
 #'   `modified`.
@@ -29,10 +30,10 @@ sh_cache_dir <- function() {
 #' @export
 sh_cache_info <- function() {
   dir <- sh_cache_dir()
-  files <- if (dir.exists(dir)) list.files(dir, full.names = TRUE) else character()
+  files <- cache_own_files(dir)
   info <- file.info(files)
   tibble::tibble(
-    file = basename(files),
+    file = substring(files, nchar(dir) + 2L),
     size_mb = round(info$size / 1024^2, 2),
     modified = info$mtime
   )
@@ -40,20 +41,65 @@ sh_cache_info <- function() {
 
 #' Delete the downloaded files
 #'
-#' Empties the download cache. Each data set is fetched again the next
-#' time it is asked for.
+#' Deletes the files this package downloaded, and nothing else. Each data
+#' set is fetched again the next time it is asked for. If
+#' `options(socialhousingR.cache_dir = )` points at a folder that also
+#' holds your own files, those are left alone.
 #'
+#' @param ask `TRUE` asks before deleting, saying how many files and how
+#'   much space. The default asks when R is being used interactively.
 #' @return The number of files removed, invisibly.
 #' @seealso [sh_cache_dir()], [sh_cache_info()]
 #' @examplesIf interactive()
 #' sh_cache_clear()
 #' @export
-sh_cache_clear <- function() {
+sh_cache_clear <- function(ask = interactive()) {
+  check_flag(ask, "ask")
   dir <- sh_cache_dir()
-  files <- if (dir.exists(dir)) list.files(dir, full.names = TRUE) else character()
+  files <- cache_own_files(dir)
+  if (!length(files)) {
+    cli::cli_inform("No downloaded files to remove from {.path {dir}}.")
+    return(invisible(0L))
+  }
+  if (ask) {
+    mb <- round(sum(file.info(files)$size, na.rm = TRUE) / 1024^2)
+    go <- utils::askYesNo(paste0("Delete ", length(files), " downloaded file", if (length(files) > 1) "s",
+                                 " (", mb, " MB) from ", dir, "?"), default = FALSE)
+    if (!isTRUE(go)) {
+      cli::cli_inform("Nothing was deleted.")
+      return(invisible(0L))
+    }
+  }
   n <- sum(file.remove(files))
-  cli::cli_inform("Removed {n} cached file{?s}.")
+  # The folder of annual workbooks goes too, once it is empty.
+  books <- file.path(dir, "finance_workbooks")
+  if (dir.exists(books) && !length(list.files(books, all.files = TRUE, no.. = TRUE))) unlink(books, recursive = TRUE)
+  cli::cli_inform("Removed {n} downloaded file{?s}.")
   invisible(n)
+}
+
+# The files in the cache folder that this package wrote: one data file
+# for each source (and for each year of a source published a year at a
+# time), the notes kept beside it, the list of sources, the map
+# boundaries and the annual finance workbooks. Anything else in the
+# folder belongs to the user and is never listed or deleted.
+cache_own_files <- function(dir = sh_cache_dir()) {
+  if (!dir.exists(dir)) return(character())
+  ids <- c(sh_extdata("sources.csv")$id, "live_table_116", "live_table_600")
+  own <- paste0(
+    "^((", paste(ids, collapse = "|"), ")(_[0-9]{4})?\\.(csv|xlsx|xls|ods|zip|url|checked)",
+    "|registry_sources\\.(csv|tried)",
+    "|boundaries_[a-z_]+\\.geojson",
+    "|lahs_dictionary\\.rds)$"
+  )
+  top <- list.files(dir, full.names = FALSE)
+  top <- top[grepl(own, top) & !dir.exists(file.path(dir, top))]
+  reg <- sh_extdata("finance_workbooks.csv")
+  book_names <- unique(c(reg$file, reg$archive))
+  book_names <- book_names[!is.na(book_names) & nzchar(book_names)]
+  books <- list.files(file.path(dir, "finance_workbooks"), full.names = FALSE)
+  books <- books[books %in% book_names]
+  c(file.path(dir, top), if (length(books)) file.path(dir, "finance_workbooks", books))
 }
 
 # The list of sources: the copy that came with the package, with links
@@ -117,6 +163,37 @@ sample_for <- function(id) {
   system.file("extdata", "samples", file, package = "socialhousingR", mustWork = TRUE)
 }
 
+# Is a downloaded file the kind of file it should be? A sign-in page from
+# public Wi-Fi or an error page saved under a data file's name would
+# otherwise sit in the cache and make every later call fail. Workbooks
+# are checked by their first bytes, a CSV by its header row.
+download_looks_right <- function(path, ext) {
+  if (!file.exists(path) || isTRUE(file.size(path) < 20)) return(FALSE)
+  ext <- tolower(ext)
+  bytes <- readBin(path, "raw", n = 8L)
+  if (ext %in% c("xlsx", "ods", "zip")) return(identical(bytes[1:4], as.raw(c(0x50, 0x4b, 0x03, 0x04))))
+  if (ext == "xls") return(identical(bytes[1:4], as.raw(c(0xd0, 0xcf, 0x11, 0xe0))))
+  head <- tryCatch(suppressWarnings(readLines(path, n = 5L, warn = FALSE, encoding = "UTF-8")),
+                   error = function(e) character())
+  head <- head[nzchar(trimws(head))]
+  if (!length(head)) return(FALSE)
+  first <- sub("^\ufeff", "", trimws(head[1]))
+  if (grepl("^<", first) || any(grepl("<html|<!doctype", tolower(head)))) return(FALSE)
+  if (ext == "csv") return(grepl(",", first, fixed = TRUE))
+  TRUE
+}
+
+# Stop when a download is not a data file, saying what it probably is.
+check_download <- function(path, ext, title, url, page = NULL, call = rlang::caller_env()) {
+  if (download_looks_right(path, ext)) return(invisible(TRUE))
+  cli::cli_abort(c(
+    "The download of {.val {title}} is not a {.val {ext}} file, so it was not kept.",
+    "i" = "This usually means a sign-in page (public Wi-Fi) or an error page came back instead of the data.",
+    "i" = "Tried {.url {url}}.",
+    "i" = if (!is.null(page) && !is.na(page)) "Try again, or download the file from {.url {page}} and pass it with {.arg file}." else "Try again in a moment."
+  ), class = "socialhousingR_network_error", call = call)
+}
+
 # Download one source file into the cache and return its path and URL.
 sh_fetch <- function(id, refresh = FALSE) {
   # With options(socialhousingR.use_samples = TRUE) the readers use the
@@ -177,6 +254,7 @@ sh_fetch <- function(id, refresh = FALSE) {
     ), class = "socialhousingR_network_error")
   }
 
+  check_download(tmp, ext, row$title, url, row$release_page)
   file.copy(tmp, dest, overwrite = TRUE)
   writeLines(url, meta)
   writeLines(as.character(Sys.time()), file.path(dir, paste0(id, ".checked")))
@@ -224,6 +302,7 @@ sh_fetch_year <- function(id, march, refresh = FALSE) {
       "x" = conditionMessage(ok)
     ), class = "socialhousingR_network_error")
   }
+  check_download(tmp, ext, row$title, url, row$collection_page)
   file.copy(tmp, dest, overwrite = TRUE)
   writeLines(url, meta)
   list(path = dest, url = url, retrieved = Sys.Date())

@@ -157,6 +157,14 @@ lahs_with_aggregates <- function(measures, years, geography, format, drop, names
                   format = "wide", names = "code", file = file, refresh = refresh)
   key <- stats::setNames(names(base), tolower(names(base)))
   values <- aggregate_values(base[key[tolower(need)]], base$year_start, agg_names, spec)
+  # A calculated measure asked for in years before its parts were
+  # collected is empty there: say when it starts.
+  starts <- vapply(agg_names, function(nm) min(spec$from_year[spec$name == nm]), numeric(1))
+  early <- starts > min(base$year_start)
+  if (!is.null(years) && any(early)) {
+    cli::cli_inform(c("!" = paste0("{.val ", agg_names[early], "} starts in ", fy_label(starts[early]),
+                                   ", so it is {.code NA} before then.")))
+  }
   plain_as <- measure_names(names, unname(key[tolower(plain_codes)]), plain, "lahs")
 
   id_cols <- c("nation", "la_code", "la_name", "year", "year_start", "year_end", "period_start",

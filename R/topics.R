@@ -1,8 +1,10 @@
 #' Social housing stock by area
 #'
 #' Homes owned by local authorities (from 1979) and by housing
-#' associations (from 1997) in each local authority area, as counts at
-#' 1 April. Council homes come from the Local Authority Housing
+#' associations (from 1997) in each local authority area. Council homes
+#' are counted at 1 April up to 2017-18 and at 31 March from 2018-19, as
+#' the return counted them, and `period_end` gives the day. Council homes
+#' come from the Local Authority Housing
 #' Statistics, the same figures as `sh_lahs("council_stock")`, and
 #' housing association homes from live table 115. See [sh_live_table()]
 #' for how dates and boundaries are handled.
@@ -92,8 +94,9 @@ sh_rents <- function(landlord = c("local_authority", "housing_association"),
 
 #' Households on housing waiting lists by area
 #'
-#' Households on each local authority's housing register at 1 April,
-#' from 1987. A shortcut for `sh_lahs("waiting_list")` in the long
+#' Households on each local authority's housing register from 1987,
+#' counted at 1 April up to 2017-18 and at 31 March from 2018-19
+#' (`period_end` gives the day). A shortcut for `sh_lahs("waiting_list")` in the long
 #' layout that [sh_stock()] and [sh_rents()] use. Councils set their own
 #' rules for who may join, and many tightened them after 2012, so
 #' changes over time partly reflect rules and not only need; see
@@ -122,8 +125,8 @@ sh_waiting_lists <- function(years = NULL, geography = "as_published",
   lahs_topic("waiting_list", "households", years, geography, arg_match(drop), refresh)
 }
 
-# One LAHS count in the long layout of the live tables, dated as the
-# count at 1 April that closes the financial year.
+# One LAHS count in the long layout of the live tables, dated on the day
+# of the count that closes the financial year.
 lahs_topic <- function(measure, unit, years, geography, drop, refresh) {
   x <- sh_lahs(measure, years = years, geography = geography, format = "long",
                drop = if (drop == "missing") "missing" else "none", refresh = refresh)
@@ -132,7 +135,11 @@ lahs_topic <- function(measure, unit, years, geography, drop, refresh) {
     if (is.null(years)) x <- x[x$year_start >= 1986L, , drop = FALSE]
     x$landlord <- "area"
   }
-  day <- as.Date(sprintf("%d-04-01", x$year_start + 1L))
+  # The return counted homes and households at 1 April up to 2017-18 and
+  # at 31 March from 2018-19.
+  day <- as.Date(ifelse(x$year_start <= 2017L,
+                        sprintf("%d-04-01", x$year_start + 1L),
+                        sprintf("%d-03-31", x$year_start + 1L)))
   x$period_start <- day
   x$period_end <- day
   x$unit <- unit

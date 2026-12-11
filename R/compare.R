@@ -73,21 +73,15 @@ sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
     value <- value[keep]
   }
 
-  # Resolve each requested authority to one name in the table.
-  known <- unique(data[!is.na(data$la_name), c("la_code", "la_name")])
-  resolve <- function(a) {
-    hit <- known$la_name[!is.na(known$la_code) & toupper(known$la_code) == toupper(a)]
-    if (!length(hit)) hit <- known$la_name[tolower(known$la_name) == tolower(a)]
-    if (!length(hit)) hit <- known$la_name[grepl(a, known$la_name, ignore.case = TRUE, fixed = FALSE)]
-    hit <- unique(hit)
-    if (length(hit) == 0L) cli::cli_abort("No authority matches {.val {a}}.")
-    if (length(hit) > 1L) {
-      cli::cli_abort(c("{.val {a}} matches more than one authority.",
-                       "i" = "Be more specific: {.val {utils::head(hit, 6)}}."))
-    }
-    hit
+  # Names are read the same way as in sh_areas(): by ONS code, by name
+  # without regard to case or punctuation, and "Hull" finds Kingston upon
+  # Hull, not Solihull.
+  if (!is.character(authorities) || !length(authorities) || anyNA(authorities)) {
+    cli::cli_abort("{.arg authorities} must be the names or ONS codes of the authorities to compare.",
+                   class = "socialhousingR_bad_argument")
   }
-  chosen <- vapply(authorities, resolve, character(1), USE.NAMES = FALSE)
+  chosen <- vapply(authorities, function(a) resolve_la(a, data), character(1), USE.NAMES = FALSE)
+  chosen <- unique(chosen)
 
   yrs <- sort(unique(data$year_start[data$la_name %in% chosen]))
   out <- tibble::tibble(year_start = yrs, year = fy_label(yrs))

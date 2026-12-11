@@ -134,8 +134,17 @@ read_csv_chr <- function(path) {
 unreadable <- function(file, what, e, call = rlang::caller_env()) {
   cli::cli_abort(c(
     "Could not read {.file {basename(file)}} as {what}.",
-    "x" = conditionMessage(e)
+    "x" = conditionMessage(e),
+    layout_hint()[1]
   ), class = "socialhousingR_unreadable_file", call = call)
+}
+
+# What to try when a file is not laid out as expected. A wrong or damaged
+# file is far more common than a change by the publisher, so it comes
+# first.
+layout_hint <- function() {
+  c("i" = "If you gave the file with {.arg file}, check it is the right one. If the package downloaded it, the copy may be damaged: run again with {.code refresh = TRUE}.",
+    "i" = "If it still fails, the publisher may have changed the layout. Please report it.")
 }
 
 # Run a reader; turn a low-level failure into a clear message.
@@ -196,6 +205,17 @@ check_years <- function(years, arg = "years", call = rlang::caller_env()) {
   if (is.character(years)) {
     if (!all(grepl("^\\s*\\d{4}(\\s*[-/]\\s*\\d{2,4})?\\s*$", years))) bad()
     out <- as.integer(substr(trimws(years), 1, 4))
+    # "2015-16" is one financial year. "2015-17" is not: say so, do not
+    # read it as 2015-16.
+    end <- sub("^\\s*\\d{4}\\s*[-/]?\\s*", "", trimws(years))
+    has_end <- nzchar(end)
+    want <- ifelse(nchar(end) == 2L, sprintf("%02d", (out + 1L) %% 100L), as.character(out + 1L))
+    if (any(has_end & end != want)) {
+      cli::cli_abort(c(
+        "{.val {years[has_end & end != want]}} is not one financial year.",
+        "i" = "A financial year runs to the next year, such as {.val 2015-16}. For several years use {.code 2015:2017}."
+      ), call = call, class = "socialhousingR_bad_argument")
+    }
   } else if (is.numeric(years)) {
     if (any(years != floor(years)) || any(years < 1000 | years > 9999)) bad()
     out <- as.integer(years)
@@ -207,8 +227,19 @@ check_years <- function(years, arg = "years", call = rlang::caller_env()) {
 
 # Stop when a years filter leaves nothing.
 check_years_found <- function(years, available, label, call = rlang::caller_env()) {
-  if (is.null(years) || any(available %in% years)) return(invisible())
+  if (is.null(years)) return(invisible())
   rng <- range(available, na.rm = TRUE)
+  if (any(available %in% years)) {
+    # Some of the years asked for are there and some are not: say which.
+    absent <- sort(setdiff(years, available))
+    if (length(absent)) {
+      cli::cli_inform(c(
+        "!" = "No {label} data for {.val {fy_label(absent)}}, so {?that year is/those years are} left out.",
+        "i" = "The file covers {fy_label(rng[1])} to {fy_label(rng[2])}."
+      ))
+    }
+    return(invisible())
+  }
   cli::cli_abort(c(
     "No {label} data for the requested {.arg years}.",
     "i" = "The file covers {fy_label(rng[1])} to {fy_label(rng[2])}."
@@ -371,4 +402,40 @@ with_year_start <- function(data) {
 # An empty pair of quotes, sh_lahs(""), is read as "show me what there is".
 is_blank <- function(x) {
   is.character(x) && length(x) >= 1L && all(!is.na(x)) && all(!nzchar(trimws(x)))
+}
+
+# Can figures for several authorities be added together? Counts and money
+# can; averages, rates, percentages and answers in words cannot. `x` holds
+# measure names or publisher codes, and `unit` their units where the table
+# has them. The catalogue is looked up by name and by code, then the
+# package's own calculated measures and the Regulator's, and only a
+# measure found in none of them is judged by its wording.
+is_additive <- function(x, unit = NULL) {
+  x <- as.character(x)
+  if (is.null(unit)) unit <- rep(NA_character_, length(x))
+  key <- tolower(x)
+  ux <- unique(key)
+  cat <- sh_extdata("measures.csv")
+  agg <- sh_extdata("aggregates.csv")
+  rsh <- sh_extdata("rsh_measures.csv")
+  known <- vapply(ux, function(k) {
+    hit <- cat$additive[tolower(cat$name) == k | (!is.na(cat$code) & tolower(cat$code) == k)]
+    if (length(hit)) return(all(hit == "TRUE"))
+    u <- agg$unit[agg$name == k]
+    if (length(u)) return(!any(u == "percent") && !grepl("average|_rate$|_share$", k))
+    u <- rsh$unit[rsh$name == k]
+    if (length(u)) return(!any(grepl("per week|percent", tolower(u))))
+    NA
+  }, logical(1))
+  out <- unname(known[match(key, ux)])
+  guess <- is.na(out)
+  if (any(guess)) {
+    label <- cat$label[match(key[guess], tolower(cat$name))]
+    text <- tolower(paste(x[guess], ifelse(is.na(label), "", label)))
+    out[guess] <- !grepl(paste0("(_rate|_share)( |$)|average|percentage|proportion|weekly_rent|weekly rent|",
+                                "percent|per_person|_per_|_price( |$)|rent_(net|gross)( |$)|service_charge( |$)|",
+                                "relet_days|epc_rating"), text)
+  }
+  u <- tolower(ifelse(is.na(unit), "", unit))
+  out & !grepl("per_week|per week|percent|per_person", u)
 }

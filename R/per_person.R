@@ -49,6 +49,13 @@ sh_per_person <- function(data, population, value = "value") {
     cli::cli_warn("No population for {sum(is.na(m))} row{?s} ({n} area{?s}); those rows are {.code NA}.")
   }
   pop <- suppressWarnings(as.numeric(population$population))
+  not_a_number <- is.na(pop) & !is.na(population$population)
+  if (any(not_a_number)) {
+    cli::cli_warn(c(
+      "{sum(not_a_number)} population figure{?s} {?is/are} not {?a number/numbers}, so {?that row is/those rows are} {.code NA}.",
+      "i" = "For example {.val {utils::head(as.character(population$population[not_a_number]), 3)}}. Take out commas and other text first."
+    ), class = "socialhousingR_bad_population")
+  }
   if (any(!is.na(pop) & pop <= 0)) {
     cli::cli_abort("{.arg population} has values that are zero or negative.",
                    class = "socialhousingR_bad_argument")

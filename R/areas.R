@@ -372,7 +372,9 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' @details
 #' A total is the sum of the authorities that have a figure. The
 #' `authorities` column says how many that was, so a total built from
-#' fewer authorities than usual is easy to spot.
+#' fewer authorities than usual is easy to spot. A wide table with more
+#' than one measure gets a count for each, named `authorities_` and the
+#' measure, because measures start in different years.
 #'
 #' Two cautions. The publisher's own England and regional totals include
 #' estimates for missing returns, so they can be a little higher than
@@ -463,12 +465,18 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
 
   long <- "value" %in% names(d)
   notes <- attr(data, "sh_notes")
-  catalogue <- sh_extdata("measures.csv")
-  not_added <- function(nm, unit = NA_character_) {
-    label <- catalogue$label[match(nm, catalogue$name)]
-    text <- tolower(paste(nm, ifelse(is.na(label), "", label), ifelse(is.na(unit), "", unit)))
-    grepl(paste0("(_rate|_share)( |$)|average|percentage|proportion|weekly_rent|weekly rent|per_week|per week|",
-                 "percent|per_person|_price( |$)|rent_(net|gross)( |$)|service_charge( |$)|relet_days|epc_rating"), text)
+  # Averages, rates and percentages are never added. A measure is looked
+  # up by its name and by the publisher's code, so a column called "g1a"
+  # is treated the same as "relet_days".
+  code_of <- function(nm) {
+    if (is.null(notes) || !all(c("name", "code") %in% names(notes))) return(rep(NA_character_, length(nm)))
+    notes$code[match(nm, notes$name)]
+  }
+  not_added <- function(nm, unit = NA_character_, code = NA_character_) {
+    ok <- is_additive(nm, unit)
+    has_code <- !is.na(code) & nzchar(code)
+    ok[has_code] <- ok[has_code] & is_additive(code[has_code])
+    !ok
   }
   skip_cols <- c("year_start", "year_end", "quarter")
   never_key <- c("la_code", "la_name", "status", "raw", "flag", "source_file", "source_item",
@@ -489,7 +497,8 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   if (long) {
     unit <- if ("unit" %in% names(d)) d$unit else rep(NA_character_, nrow(d))
     mname <- if ("measure" %in% names(d)) d$measure else rep("value", nrow(d))
-    bad <- if (one_each) rep(FALSE, nrow(d)) else mapply(not_added, mname, unit)
+    mcode <- if ("code" %in% names(d)) as.character(d$code) else rep(NA_character_, nrow(d))
+    bad <- if (one_each) rep(FALSE, nrow(d)) else not_added(mname, unit, mcode)
     if (any(bad)) {
       left <- unique(mname[bad])
       if (all(bad)) {
@@ -506,7 +515,8 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
   } else {
     key_cols <- wide_keys(d)
     num_cols <- setdiff(names(d)[vapply(d, is.numeric, logical(1))], skip_cols)
-    bad <- if (one_each) rep(FALSE, length(num_cols)) else vapply(num_cols, not_added, logical(1))
+    num_cols <- num_cols[!grepl("^authorities(_|$)", num_cols)]   # counts left by an earlier total
+    bad <- if (one_each) rep(FALSE, length(num_cols)) else not_added(num_cols, code = code_of(num_cols))
     if (any(bad)) {
       if (all(bad)) {
         cli::cli_abort(c(
@@ -531,9 +541,17 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
     have <- as.numeric(rowsum(as.integer(!is.na(x)), f, reorder = TRUE))
     res[[col]] <- ifelse(have == 0, NA_real_, total)
   }
-  counted <- if (long) !is.na(d$value) else rowSums(!is.na(d[num_cols])) > 0
-  res$authorities <- as.integer(tapply(ifelse(counted, d$la_code, NA_character_), f,
-                                       function(v) length(unique(v[!is.na(v)]))))
+  # How many authorities each total is made of. A long table has one
+  # measure to a row, so one count does. A wide table with several
+  # measures gets a count for each, because they can differ: waiting
+  # lists start in 1986-87 and council stock in 1978-79.
+  count_for <- function(has) as.integer(tapply(ifelse(has, d$la_code, NA_character_), f,
+                                               function(v) length(unique(v[!is.na(v)]))))
+  if (long || length(num_cols) == 1L) {
+    res$authorities <- count_for(if (long) !is.na(d$value) else !is.na(d[[num_cols]]))
+  } else {
+    for (col in num_cols) res[[paste0("authorities_", col)]] <- count_for(!is.na(d[[col]]))
+  }
   front <- intersect(c("nation", "la_code", "la_name", "area_type", "year", "year_start", "year_end", "quarter",
                        "period_start", "period_end", "frequency"), names(res))
   res <- res[c(front, setdiff(names(res), front))]
