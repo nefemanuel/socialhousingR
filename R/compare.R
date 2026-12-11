@@ -9,13 +9,14 @@
 #'
 #' @param data A table from [sh_lahs()], [sh_revenue()], [sh_capital()],
 #'   [sh_housing_finance()] or one of the workbook readers.
-#' @param authorities Names or 'ONS' codes of the authorities to compare.
-#'   Names are matched ignoring case; part of a name is enough if it
-#'   picks out one authority.
+#' @param la Names or 'ONS' codes of the authorities to compare, as in
+#'   [sh_lahs()] and [sh_areas()]. Names are matched ignoring case; part
+#'   of a name is enough if it picks out one authority.
 #' @param measure The measure to compare: a column name for wide tables,
 #'   or a value of the `measure` column for long tables. Can be
 #'   left out when the table holds only one measure.
 #' @param years Optional financial years, by starting year.
+#' @param authorities The earlier name of `la`. Still accepted.
 #' @return A tibble with `year`, `year_start` and one column per
 #'   authority; with two authorities, also `difference` (first minus
 #'   second) and `ratio` (first divided by second).
@@ -29,7 +30,11 @@
 #' fin <- sh_housing_finance("hra_repairs")
 #' sh_compare(fin, c("Islington", "Hackney"))
 #' @export
-sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
+sh_compare <- function(data, la, measure = NULL, years = NULL, authorities = NULL) {
+  # The readers call this argument `la`; so does this function. The
+  # earlier name still works.
+  if (missing(la)) la <- authorities
+  authorities <- la
   variable <- measure_as_named(measure, data)
   original <- data
   if (!all(c("la_code", "la_name", "year_start") %in% names(data))) {
@@ -77,7 +82,7 @@ sh_compare <- function(data, authorities, measure = NULL, years = NULL) {
   # without regard to case or punctuation, and "Hull" finds Kingston upon
   # Hull, not Solihull.
   if (!is.character(authorities) || !length(authorities) || anyNA(authorities)) {
-    cli::cli_abort("{.arg authorities} must be the names or ONS codes of the authorities to compare.",
+    cli::cli_abort("{.arg la} must be the names or ONS codes of the authorities to compare.",
                    class = "socialhousingR_bad_argument")
   }
   chosen <- vapply(authorities, function(a) resolve_la(a, data), character(1), USE.NAMES = FALSE)

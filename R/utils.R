@@ -305,6 +305,11 @@ set_notes <- function(x, notes) {
 #'   measure is called in the table), `code` (the publisher's code),
 #'   `meaning` (the publisher's description) and `note`, which joins the
 #'   two as `"description (code)"`.
+#' @section After a join:
+#' The source line above a table and the notes travel with the table. A
+#' join keeps what the left-hand table carried and drops the rest, so
+#' after `dplyr::left_join(a, b)` the source line and `sh_notes()`
+#' describe `a` only. Ask for the notes of `b` before joining.
 #' @seealso [sh_find()] to look for a measure before asking for it.
 #' @examplesIf interactive()
 #' # What are these columns, and where do they come from?
@@ -438,4 +443,34 @@ is_additive <- function(x, unit = NULL) {
   }
   u <- tolower(ifelse(is.na(unit), "", unit))
   out & !grepl("per_week|per week|percent|per_person", u)
+}
+
+# One code for one place ------------------------------------------------------
+
+# The code and name each authority has on today's boundaries. Publishers
+# do not all move to a new code in the same year (Barnsley is E08000016
+# in some files and E08000038 in others), so every reader passes its
+# codes through here when asked for the latest boundaries. Codes not in
+# the lookup, and missing ones, are returned as they are.
+current_codes <- function(code, name = NULL) {
+  lk <- sh_extdata("la_lookup.csv")
+  m <- match(code, lk$la_code)
+  out <- ifelse(is.na(m), code, lk$current_code[m])
+  if (is.null(name)) return(out)
+  # A code that is already a current one keeps its place in the lookup too.
+  m2 <- ifelse(is.na(m), match(code, lk$current_code), m)
+  list(code = out, name = ifelse(is.na(m2), name, lk$current_name[m2]))
+}
+
+# Codes that were replaced without the area changing: the old code and the
+# new one are the same place in every year, so tables on any boundaries
+# can be matched on the new code.
+recoded <- function(code) {
+  lk <- sh_extdata("la_lookup.csv")
+  latest <- max(as.integer(lk$last_year))
+  n_parts <- table(lk$current_code)
+  same <- lk$current_code != lk$la_code & as.integer(lk$last_year) == latest &
+    as.integer(n_parts[lk$current_code]) == 1L
+  m <- match(code, lk$la_code[same])
+  ifelse(is.na(m), code, lk$current_code[same][m])
 }

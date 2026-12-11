@@ -86,6 +86,9 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
   x <- d$data
+  # A place whose code was replaced without its area changing is matched
+  # to the shapes on its new code, whichever code the table uses.
+  x$la_code <- recoded(x$la_code)
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
       "A map shows one measure.",
@@ -252,7 +255,7 @@ boundary_tidy <- function(shp, level) {
   geom <- sf::st_geometry(shp)
   att <- sf::st_drop_geometry(shp)
   if (level == "la") {
-    code <- as.character(att[[spec$code]])
+    code <- current_codes(as.character(att[[spec$code]]))
     lk <- sh_extdata("la_lookup.csv")
     cur <- unique(lk[c("current_code", "region_code", "region_name")])
     out <- data.frame(la_code = code, la_name = as.character(att[[spec$name]]),
@@ -292,6 +295,6 @@ map_boundaries <- function(boundaries, refresh, codes, call = rlang::caller_env(
     ), class = "socialhousingR_bad_argument", call = call)
   }
   key <- names(overlap)[which.max(overlap)]
-  boundaries$la_code <- as.character(att[[key]])
+  boundaries$la_code <- recoded(as.character(att[[key]]))
   boundaries
 }

@@ -124,14 +124,23 @@ sh_find <- function(text, source = NULL) {
   asked <- paste(words, collapse = "_")
   nm <- ifelse(is.na(out$name), "", tolower(out$name))
   in_name <- Reduce(`&`, lapply(words, function(w) grepl(w, nm, fixed = TRUE)), rep(TRUE, nrow(out)))
+  # The Regulator's names say "ha" for housing association.
+  short <- strsplit(gsub("housing associations?|registered providers?", "ha", paste(words, collapse = " ")), " ")[[1]]
+  in_name <- in_name | Reduce(`&`, lapply(short, function(w) grepl(w, nm, fixed = TRUE)), rep(TRUE, nrow(out)))
   rank <- ifelse(nm == asked, 0L, ifelse(in_name, 1L, 2L))
   # A search about housing associations starts with the Regulator's data.
   order_now <- find_order
   if (grepl("housing association|registered provider|(^| )(ha|prp|rsh|regulator)( |$)", paste(words, collapse = " "))) {
     order_now <- c("rsh", setdiff(find_order, "rsh"))
   }
-  out <- out[order(match(out$source, order_now), rank, is.na(out$name)), , drop = FALSE]
   out$see_also <- find_see_also(out)
+  # The measure most people mean comes first, whatever its source: all new
+  # affordable homes before the part of them a council reported itself,
+  # average rents before rent income. Partial counts come last.
+  lead <- paste(out$source, out$name) %in% find_headline
+  partial <- !is.na(out$see_also) & grepl("^Counts only homes not reported", out$see_also)
+  tier <- ifelse(lead, 0L, ifelse(partial, 2L, 1L))
+  out <- out[order(tier, ifelse(lead, rank, 0L), match(out$source, order_now), rank, is.na(out$name)), , drop = FALSE]
   if (!nrow(out)) {
     cli::cli_inform(c(
       "i" = "Nothing matches {.val {paste(words, collapse = ' ')}}.",
@@ -142,6 +151,19 @@ sh_find <- function(text, source = NULL) {
   out$end_year <- suppressWarnings(as.integer(out$end_year))
   tibble::as_tibble(out)
 }
+
+# The headline measure for each subject: the one to reach for first.
+find_headline <- c(
+  "lahs council_stock", "lahs waiting_list", "lahs rtb_sales", "lahs vacancy_rate",
+  "supply affordable_completions", "supply affordable_starts",
+  "supply social_rent_completions", "supply social_rent_starts",
+  "live_table council_weekly_rent", "live_table housing_association_weekly_rent",
+  "live_table housing_association_stock", "live_table dwellings_by_tenure",
+  "rsh ha_social_stock", "rsh ha_social_rent_net",
+  "sales sales", "sales demolitions",
+  "finance hra_repairs", "finance hra_spend", "finance hra_income", "finance hra_rents",
+  "finance gf_housing_net", "finance capital_housing", "finance homelessness_net", "finance ta_gross"
+)
 
 # The order sources are listed in: first port of call first.
 find_order <- c("finance", "lahs", "supply", "rsh", "live_table", "sales", "core", "revenue", "capital")

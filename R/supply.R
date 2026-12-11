@@ -16,10 +16,10 @@
 #' @param tenure Keep only these tenures, for example `"social rent"` or
 #'   `c("social rent", "affordable rent")`. `NULL` keeps all. Typed
 #'   loosely: case and punctuation are ignored.
-#' @param provider Keep only homes provided by `"housing_association"`,
+#' @param landlord Keep only homes provided by `"housing_association"`,
 #'   `"local_authority"`, `"non_registered"` or `"unknown"`. `NULL`
 #'   keeps all.
-#' @param by What each row is split by, any of `"tenure"`, `"provider"`,
+#' @param by What each row is split by, any of `"tenure"`, `"landlord"`,
 #'   `"build"` (new build or acquisition), `"s106"` (delivered through a
 #'   developer contribution) and `"funding"`. Homes are added up over
 #'   everything not named. The default is `"tenure"`. Use `"none"` for
@@ -33,6 +33,15 @@
 #'   package holds. If the year asked for is newer than those, the latest
 #'   are used and the console says which. See the section on boundaries
 #'   in [sh_lahs()].
+#' @param complete `TRUE` adds a row of zero for every authority, year and
+#'   category with no homes. The published file has a row only where
+#'   something was built, so without this a council that completed no
+#'   social rent homes in a year is absent, and joining to another table
+#'   gives `NA` where the answer is none. With `geography = "latest"`
+#'   every authority has every year. As published, an authority has zeros
+#'   from the first year it appears in the file to the year it was
+#'   abolished.
+#' @param provider The earlier name of `landlord`. Still accepted.
 #' @param file Path to a copy of the CSV. If `NULL` it is downloaded from
 #'   GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
@@ -76,20 +85,34 @@
 #' xtabs(value ~ tenure + year, ten)
 #'
 #' # 4. One place: who provided the new affordable homes in Hackney?
-#' who <- sh_supply(by = "provider", years = 2022:2024)
-#' sh_areas(who, la = "Hackney")[, c("year", "provider", "value")]
+#' who <- sh_supply(by = "landlord", years = 2022:2024)
+#' sh_areas(who, la = "Hackney")[, c("year", "landlord", "value")]
 #'
 #' # Completions against starts, and a map of London
 #' both <- sh_supply(activity = c("completions", "starts"), years = 2024)
 #' aggregate(value ~ activity + tenure, both, sum)
 #' sh_map(social, year = 2024, region = "London")
 #' @export
-sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
+sh_supply <- function(activity = "completions", tenure = NULL, landlord = NULL,
                       by = "tenure", years = NULL,
-                      geography = "as_published",
-                      file = NULL, refresh = FALSE) {
+                      geography = "as_published", complete = FALSE,
+                      file = NULL, refresh = FALSE, provider = NULL) {
   activity <- arg_match(activity, c("completions", "starts"), multiple = TRUE)
-  by_all <- c("tenure", "provider", "build", "s106", "funding")
+  # `provider` was the name of this argument and of the column until
+  # version 0.0.0.9002. The other functions say `landlord`, so this one
+  # does too; the old word still works.
+  if (!is.null(provider)) {
+    cli::cli_inform(c("i" = "{.arg provider} is now {.arg landlord}, as in the other functions."),
+                    .frequency = "once", .frequency_id = "socialhousingR_supply_provider")
+    if (is.null(landlord)) landlord <- provider
+  }
+  if (is.character(by) && "provider" %in% by) {
+    cli::cli_inform(c("i" = "{.code by = \"provider\"} is now {.code by = \"landlord\"}, and the column is {.field landlord}."),
+                    .frequency = "once", .frequency_id = "socialhousingR_supply_by_provider")
+    by[by == "provider"] <- "landlord"
+  }
+  check_flag(complete, "complete")
+  by_all <- c("tenure", "landlord", "build", "s106", "funding")
   if (identical(by, "none")) by <- character() else by <- arg_match(by, by_all, multiple = TRUE)
   geo <- check_geography(geography)
   if (geo$regroup) return(regroup_call(geo))
@@ -137,7 +160,7 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
     region_name = col("^Region name$"),
     activity = c(Completion = "completions", Start = "starts")[dat$Completions],
     tenure = dat$Tenure,
-    provider = c(RP = "housing_association", LA = "local_authority",
+    landlord = c(RP = "housing_association", LA = "local_authority",
                  NR = "non_registered", U = "unknown")[dat$Provider],
     build = c(NB = "new build", AQ = "acquisition", U = "unknown")[dat$Type],
     s106 = c(Y = "yes", N = "no")[dat$s106],
@@ -153,6 +176,18 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
   out$la_code[!placed] <- NA_character_
   out$la_name[!placed] <- "Unknown local authority"
   out$region_name[out$region_name %in% "Region Unknown"] <- NA_character_
+  if (geography == "current") {
+    # The publisher's own current codes lag behind for some places.
+    cur <- current_codes(out$la_code, out$la_name)
+    out$la_code <- cur$code
+    out$la_name <- cur$name
+  }
+  # Every authority in the file, for filling in the years with nothing built.
+  everyone <- unique(out[!is.na(out$la_code), c("la_code", "la_name", "county_name", "region_name")])
+  everyone <- everyone[!duplicated(everyone$la_code, fromLast = TRUE), , drop = FALSE]
+  seen <- !is.na(out$la_code) & !is.na(out$year_start)
+  everyone$first_seen <- as.integer(tapply(out$year_start[seen], out$la_code[seen], min)[everyone$la_code])
+  everyone$last_seen <- as.integer(tapply(out$year_start[seen], out$la_code[seen], max)[everyone$la_code])
 
   out <- out[out$activity %in% activity, , drop = FALSE]
   squash <- function(x) gsub("[^a-z0-9]+", " ", tolower(trimws(x)))
@@ -167,10 +202,10 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
     }
     out <- out[out$tenure %in% want, , drop = FALSE]
   }
-  if (!is.null(provider)) {
-    provider <- arg_match(provider, c("housing_association", "local_authority",
+  if (!is.null(landlord)) {
+    landlord <- arg_match(landlord, c("housing_association", "local_authority",
                                       "non_registered", "unknown"), multiple = TRUE)
-    out <- out[out$provider %in% provider, , drop = FALSE]
+    out <- out[out$landlord %in% landlord, , drop = FALSE]
   }
   if (!is.null(years)) {
     check_years_found(years, out$year_start, "affordable housing supply")
@@ -184,6 +219,7 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
                                       "period_start", "period_end", "frequency", "status",
                                       "county_name", "region_name", "activity", by), drop = FALSE]
   res$value <- as.numeric(rowsum(out$value, f, reorder = TRUE, na.rm = TRUE))
+  if (complete && nrow(res)) res <- supply_complete(res, everyone, by, geography)
   res$measure <- if (length(activity) == 1L && !"tenure" %in% by && !is.null(tenure) && length(tenure) == 1L) {
     paste(gsub(" ", "_", squash(tenure)), activity, sep = "_")
   } else {
@@ -198,11 +234,51 @@ sh_supply <- function(activity = "completions", tenure = NULL, provider = NULL,
     meaning = paste0(
       "Affordable homes ", ifelse(grepl("starts$", what), "started", "completed"),
       if (!is.null(tenure)) paste0(" (", paste(sort(want), collapse = ", "), ")"),
-      if (!is.null(provider)) paste0(", provided by ", paste(gsub("_", " ", provider), collapse = " and ")),
+      if (!is.null(landlord)) paste0(", provided by ", paste(gsub("_", " ", landlord), collapse = " and ")),
       ". All homes reported by Homes England, the Greater London Authority and local authorities"
     ),
     stringsAsFactors = FALSE
   )
   out <- set_notes(out, notes)
   set_provenance(out, "Affordable housing supply open data (MHCLG)", got$url, got$retrieved)
+}
+
+# Add a row of zero for every authority, year and category with no homes.
+# The file has a row only where something was built, so a council with no
+# social rent completions in a year is simply absent, and a join to
+# another table gives NA where the answer is none. An authority gets a
+# zero only in the years it existed.
+supply_complete <- function(res, everyone, by, geography) {
+  lk <- sh_extdata("la_lookup.csv")
+  latest <- max(as.integer(lk$last_year))
+  years <- sort(unique(res$year_start))
+  combos <- unique(res[c("activity", by)])
+  grid <- merge(merge(data.frame(la_code = everyone$la_code, stringsAsFactors = FALSE),
+                      data.frame(year_start = years)), combos)
+  if (geography != "current") {
+    # An authority has zeros from the first year it appears anywhere in the
+    # file to the year it was abolished. A council created in the 1990s
+    # reorganisation therefore gets none for the years before it began.
+    e <- match(grid$la_code, everyone$la_code)
+    m <- match(grid$la_code, lk$la_code)
+    last <- as.integer(lk$last_year[m])
+    end <- ifelse(is.na(m), everyone$last_seen[e], ifelse(last == latest, Inf, last))
+    grid <- grid[grid$year_start >= everyone$first_seen[e] & grid$year_start <= end, , drop = FALSE]
+  }
+  keys <- c("la_code", "year_start", "activity", by)
+  key <- function(d) do.call(paste, c(lapply(d[keys], function(x) ifelse(is.na(x), "", as.character(x))), sep = "\r"))
+  add <- grid[!key(grid) %in% key(res), , drop = FALSE]
+  if (!nrow(add)) return(res)
+  e <- everyone[match(add$la_code, everyone$la_code), ]
+  add$nation <- "England"
+  add$la_name <- e$la_name
+  add$county_name <- e$county_name
+  add$region_name <- e$region_name
+  add$year <- fy_label(add$year_start)
+  add$period_start <- fy_start(add$year_start)
+  add$period_end <- fy_end(add$year_start)
+  add$frequency <- "annual"
+  add$status <- "final"
+  add$value <- 0
+  rbind(res, add[names(res)])
 }

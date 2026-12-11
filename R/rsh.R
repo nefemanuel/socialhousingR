@@ -19,6 +19,11 @@
 #' @param level `"la"` for local authority areas (the default),
 #'   `"region"` or `"england"`. `"landlord"` gives one row for each
 #'   housing association in each area; see the section below.
+#' @param geography `"as_published"` (the default) keeps the area codes the
+#'   Regulator uses. `"latest"` gives each area the code it has in the
+#'   other sources on their latest boundaries, so the tables join on
+#'   `la_code`. The Regulator publishes every year on one set of areas, so
+#'   boundaries of an earlier year are not available.
 #' @param file Path to a copy of the workbook. If `NULL` it is downloaded
 #'   from GOV.UK and cached.
 #' @param refresh Download again even if a cached copy exists.
@@ -105,13 +110,18 @@
 #' sh_rsh("all", years = 2025)
 #' @export
 sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "england", "landlord"),
-                   file = NULL, refresh = FALSE) {
+                   geography = "as_published", file = NULL, refresh = FALSE) {
   if (is.null(measures) || is_blank(measures)) return(rsh_measures_list())
   if (identical(tolower(measures), "all")) measures <- rsh_spec()$name
   level <- arg_match(level)
   years <- check_years(years)
   check_flag(refresh, "refresh")
-  if (level == "landlord") return(rsh_landlords(measures, years, file, refresh))
+  latest <- rsh_geography(geography)
+  if (level == "landlord") {
+    out <- rsh_landlords(measures, years, file, refresh)
+    if (latest) out$la_code <- current_codes(out$la_code)
+    return(out)
+  }
   spec <- rsh_spec()
   if (!is.null(measures)) {
     squashed <- gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(trimws(measures))))
@@ -193,6 +203,11 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
     check_years_found(years, out$year_start, "Regulator of Social Housing")
     out <- out[out$year_start %in% years, , drop = FALSE]
   }
+  if (latest && level == "la") {
+    now <- current_codes(out$la_code, out$la_name)
+    out$la_code <- now$code
+    out$la_name <- now$name
+  }
   out <- out[order(out$la_name, out$year_start), , drop = FALSE]
   rownames(out) <- NULL
 
@@ -208,6 +223,17 @@ sh_rsh <- function(measures = NULL, years = NULL, level = c("la", "region", "eng
   out <- set_notes(tibble::as_tibble(out), notes)
   set_provenance(out, "Regulator of Social Housing Statistical Data Return (local authority trend tool)",
                  got$url, got$retrieved)
+}
+
+# TRUE for the latest boundaries, FALSE for the Regulator's own codes. The
+# Regulator publishes all years on one set of areas, so a year is refused.
+rsh_geography <- function(geography, call = rlang::caller_env()) {
+  if (is.null(geography) || identical(geography, "as_published")) return(FALSE)
+  if (is.character(geography) && length(geography) == 1L && tolower(geography) %in% c("latest", "current")) return(TRUE)
+  cli::cli_abort(c(
+    "{.arg geography} must be {.val as_published} or {.val latest} for the Regulator's data.",
+    "i" = "The Regulator publishes every year on one set of areas, so the boundaries of an earlier year are not available."
+  ), class = "socialhousingR_bad_argument", call = call)
 }
 
 # The measures, as sh_rsh() returns them with no measures.

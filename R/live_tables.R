@@ -417,6 +417,16 @@ live_to_current <- function(out) {
   swap <- code %in% names(live_code_alias)
   code[swap] <- unname(live_code_alias[code[swap]])
   i <- match(code, look$la_code)
+  # The same goes for an empty cell in a year the authority did not exist,
+  # however the table marks it: tables 691 and 692 use "..", not "[z]".
+  ended <- look$last_year[i] < max(look$last_year)    # the rest are still in place
+  absent <- !is.na(i) & is.na(out$value) &
+    (out$year_start < look$first_year[i] | (ended & out$year_start > look$last_year[i]))
+  if (any(absent)) {
+    out <- out[!absent, , drop = FALSE]
+    code <- code[!absent]
+    i <- i[!absent]
+  }
   cur_code <- ifelse(is.na(i), code, look$current_code[i])
   cur_name <- ifelse(is.na(i), out$la_name, look$current_name[i])
   key <- paste(cur_code, out$period_start, sep = "\r")

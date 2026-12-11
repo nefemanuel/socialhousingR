@@ -156,6 +156,10 @@ sh_sales <- function(landlord = c("local_authority", "housing_association"),
   }
 
   if (cur && nrow(out)) {
+    # The publisher's current codes stop short of the latest mergers.
+    now <- current_codes(out$la_code, out$la_name)
+    out$la_code <- now$code
+    out$la_name <- now$name
     by <- c("la_code", "year_start", "landlord", "disposal_type", "disposal_group",
             "disposal_scheme", "disposal_detail")
     key <- do.call(paste, c(out[by], sep = "\r"))
