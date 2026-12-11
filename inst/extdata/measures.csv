@@ -1,22 +1,22 @@
 "source","name","code","label","landlord","start_year","end_year","how","additive"
-"finance","hra_repairs","","Housing Revenue Account: repairs and maintenance","local_authority",2007,NA,"sh_housing_finance(""hra_repairs"")",TRUE
-"finance","hra_management","","Housing Revenue Account: supervision and management","local_authority",2007,NA,"sh_housing_finance(""hra_management"")",TRUE
-"finance","hra_spend","","Housing Revenue Account: total expenditure","local_authority",2007,NA,"sh_housing_finance(""hra_spend"")",TRUE
-"finance","hra_income","","Housing Revenue Account: total income","local_authority",2007,NA,"sh_housing_finance(""hra_income"")",TRUE
-"finance","hra_rents","","Housing Revenue Account: dwelling rents (gross)","local_authority",2007,NA,"sh_housing_finance(""hra_rents"")",TRUE
+"finance","hra_repairs","","Housing Revenue Account: repairs and maintenance","local_authority",2012,NA,"sh_housing_finance(""hra_repairs"")",TRUE
+"finance","hra_management","","Housing Revenue Account: supervision and management","local_authority",2012,NA,"sh_housing_finance(""hra_management"")",TRUE
+"finance","hra_spend","","Housing Revenue Account: total expenditure","local_authority",2012,NA,"sh_housing_finance(""hra_spend"")",TRUE
+"finance","hra_income","","Housing Revenue Account: total income","local_authority",2012,NA,"sh_housing_finance(""hra_income"")",TRUE
+"finance","hra_rents","","Housing Revenue Account: dwelling rents (gross)","local_authority",2012,NA,"sh_housing_finance(""hra_rents"")",TRUE
 "finance","gf_housing_net","","General Fund housing services: net current expenditure","area",2007,NA,"sh_housing_finance(""gf_housing_net"")",TRUE
 "finance","gf_housing_gross","","General Fund housing services: total expenditure","area",2007,NA,"sh_housing_finance(""gf_housing_gross"")",TRUE
 "finance","capital_housing","","Housing: total capital expenditure","area",2000,NA,"sh_housing_finance(""capital_housing"")",TRUE
 "finance","capital_construction","","Housing: new construction, conversion and renovation","area",2000,NA,"sh_housing_finance(""capital_construction"")",TRUE
-"finance","capital_hra","","Housing Revenue Account: total capital expenditure","local_authority",2000,NA,"sh_housing_finance(""capital_hra"")",TRUE
+"finance","capital_hra","","Housing Revenue Account: total capital expenditure","local_authority",2018,NA,"sh_housing_finance(""capital_hra"")",TRUE
 "finance","capital_from_hra","","Capital expenditure financed from the Housing Revenue Account","local_authority",2000,NA,"sh_housing_finance(""capital_from_hra"")",TRUE
-"finance","capital_from_mrr","","Capital expenditure financed from the Major Repairs Reserve","local_authority",2000,NA,"sh_housing_finance(""capital_from_mrr"")",TRUE
-"finance","homelessness_net","","Homelessness: net current expenditure","area",2007,NA,"sh_housing_finance(""homelessness_net"")",TRUE
-"finance","homelessness_gross","","Homelessness: total (gross) expenditure","area",2007,NA,"sh_housing_finance(""homelessness_gross"")",TRUE
-"finance","ta_net","","Temporary accommodation: net current expenditure","area",2007,NA,"sh_housing_finance(""ta_net"")",TRUE
-"finance","ta_gross","","Temporary accommodation: total (gross) expenditure","area",2007,NA,"sh_housing_finance(""ta_gross"")",TRUE
-"finance","bb_net","","Bed and breakfast accommodation: net current expenditure","area",2007,NA,"sh_housing_finance(""bb_net"")",TRUE
-"finance","bb_gross","","Bed and breakfast accommodation: total (gross) expenditure","area",2007,NA,"sh_housing_finance(""bb_gross"")",TRUE
+"finance","capital_from_mrr","","Capital expenditure financed from the Major Repairs Reserve","local_authority",2002,NA,"sh_housing_finance(""capital_from_mrr"")",TRUE
+"finance","homelessness_net","","Homelessness: net current expenditure","area",2008,NA,"sh_housing_finance(""homelessness_net"")",TRUE
+"finance","homelessness_gross","","Homelessness: total (gross) expenditure","area",2008,NA,"sh_housing_finance(""homelessness_gross"")",TRUE
+"finance","ta_net","","Temporary accommodation: net current expenditure","area",2008,NA,"sh_housing_finance(""ta_net"")",TRUE
+"finance","ta_gross","","Temporary accommodation: total (gross) expenditure","area",2008,NA,"sh_housing_finance(""ta_gross"")",TRUE
+"finance","bb_net","","Bed and breakfast accommodation: net current expenditure","area",2008,NA,"sh_housing_finance(""bb_net"")",TRUE
+"finance","bb_gross","","Bed and breakfast accommodation: total (gross) expenditure","area",2008,NA,"sh_housing_finance(""bb_gross"")",TRUE
 "live_table","dwellings_by_tenure","104","Dwelling stock by tenure, England: the national series, including council stock before 1991","all tenures",1961,NA,"sh_live_table(104)",TRUE
 "live_table","housing_association_stock","live_table_115","Private registered provider (housing association) dwelling stock by district","housing_association",NA,NA,"sh_live_table(115)",TRUE
 "live_table","council_weekly_rent","live_table_702","Local authority average weekly rents by district","local_authority",NA,NA,"sh_live_table(702)",FALSE
