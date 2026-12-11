@@ -164,3 +164,33 @@ test_that("the help for sh_notes() says a join keeps only the first table's note
   both <- merge(a, b[c("la_code", "waiting_list")], by = "la_code")
   expect_false("waiting_list" %in% suppressMessages(sh_notes(a))$name)
 })
+
+# 2b. An empty cell for a council that existed stays empty ---------------------
+
+test_that("an empty cell for a council that existed is not counted as none", {
+  row <- function(code, name, value) data.frame(
+    nation = "England", la_code = code, la_name = name, year = "2019-20", year_start = 2019L,
+    quarter = 1L, period_start = as.Date("2019-04-01"), period_end = as.Date("2019-06-30"),
+    frequency = "quarterly", status = "final", measure = "rtb_sales", code = "live_table_691",
+    landlord = "local_authority", unit = "dwellings", value = value,
+    raw = ifelse(is.na(value), "..", as.character(value)), flag = NA_character_,
+    stringsAsFactors = FALSE)
+  # North Yorkshire began in 2023-24. Hambleton and Ryedale gave no figure:
+  # the return was not completed, so their sales are not known.
+  x <- rbind(row("E07000163", "Craven", 3), row("E07000164", "Hambleton", NA),
+             row("E07000165", "Harrogate", 20), row("E07000166", "Richmondshire", 8),
+             row("E07000167", "Ryedale", NA), row("E07000168", "Scarborough", 0),
+             row("E07000169", "Selby", 16), row("E09000012", "Hackney", 9))
+  out <- live_to_current(x)
+  expect_true(is.na(out$value[out$la_code == "E06000065"]))
+  expect_equal(out$flag[out$la_code == "E06000065"], "[incomplete]")
+  expect_equal(out$value[out$la_code == "E09000012"], 9)
+})
+
+test_that("the maintainer has a working address", {
+  d <- utils::packageDescription("socialhousingR")
+  # An installed package has Maintainer; a source tree has only Authors@R.
+  who <- paste(c(d$Maintainer, d[["Authors@R"]]), collapse = " ")
+  expect_match(who, "neftalem.emanuel@nuffield.ac.uk", fixed = TRUE)
+  expect_false(grepl("noreply", who))
+})
