@@ -1,3 +1,15 @@
+# socialhousingR 0.0.0.9002
+
+## Fixes from the practicality review of 11 December 2026
+
+* One code per place. With `geography = "latest"`, `sh_supply()`, `sh_sales()` and the maps now give Barnsley and Sheffield their current codes (E08000038, E08000039) and add the 2023 mergers up, as `sh_lahs()` and `sh_housing_finance()` already did. A join between sources no longer loses either council. `sh_rsh()` has a `geography` argument for the same purpose.
+* `sh_rtb_quarterly()` and the other live tables on latest boundaries no longer return `NA` for an area because the table has an empty row for a council that did not exist yet.
+* `sh_supply(complete = TRUE)` adds a row of zero for every authority, year and category with no homes. The published file has a row only where something was built.
+* 'readxl' is installed with the package, so the Excel sources work after a plain install.
+* `sh_find()` leads with the measure most people mean. "social rent homes built" starts with `sh_supply(tenure = "social rent")` and "council rent" with `sh_rents("local_authority")`. Counts of homes not reported to Homes England come last. The catalogue points to `sh_hbt()`, `sh_ha_homes()`, `sh_rents()` and `sh_rtb_quarterly()`.
+* One word for each thing. `sh_compare()` takes `la`, like the readers, and `sh_supply()` says `landlord` for the argument, the `by` value and the column. `authorities` and `provider` still work.
+* The guide and the help for `sh_notes()` say that after a join the source line and the notes describe the first table only.
+
 # socialhousingR 0.0.0.9001
 
 * The version is now 0.0.0.9001, dated 11 December 2026, so `library(socialhousingR)` tells the code before and after the red team apart.

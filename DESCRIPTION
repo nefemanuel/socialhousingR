@@ -1,6 +1,6 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9001
+Version: 0.0.0.9002
 Date: 2026-12-11
 Authors@R:
     person("Neftalem", "Emanuel", email = "160043908+nefemanuel@users.noreply.github.com",
@@ -27,6 +27,7 @@ Imports:
     cli (>= 3.6.0),
     httr2 (>= 1.0.0),
     pillar,
+    readxl,
     rlang (>= 1.1.0),
     stats,
     tibble,
@@ -36,7 +37,6 @@ Suggests:
     data.table,
     ggplot2,
     knitr,
-    readxl,
     rmarkdown,
     sf,
     svglite,

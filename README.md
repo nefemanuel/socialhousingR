@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9001). Function
+> **Experimental.** This is a development version (0.0.0.9002). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -165,7 +165,7 @@ sold <- sh_lahs("rtb_sales") %>%
   transmute(year_start, homes = rtb_sales, series = "Sold under Right to Buy")
 
 # Affordable homes completed by councils, England, by year
-built <- sh_supply(provider = "local_authority", by = "none") %>%
+built <- sh_supply(landlord = "local_authority", by = "none") %>%
   sh_totals() %>%
   transmute(year_start, homes = value, series = "Completed by councils")
 
