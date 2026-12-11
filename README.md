@@ -235,7 +235,7 @@ The package reproduces figures published by MHCLG, Shelter, the National
 Audit Office and academic work. Five of them, each a different kind of
 calculation and each matched to its published figure, with the code:
 
-**1. A count at a date. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG, 2025).**
+**1. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG, 2025).**
 
 ```r
 library(dplyr)
@@ -246,7 +246,7 @@ sh_lahs("waiting_list", years = 2024) %>%
 #> 2024-25   1,340,527
 ```
 
-**2. The peak of a series. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall, 2020).**
+**2. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall, 2020).**
 
 ```r
 council_sales <- sh_sales(landlord = "local_authority", type = "sale")
@@ -259,7 +259,7 @@ rtb %>%
 #> 1982-83   167,123
 ```
 
-**3. A total over a period, where the definition matters. 1.9 million council homes and 0.1 million housing association homes bought in England between 1980/81 and 2017/18 (Tunstall, 2020).** The council figure matches every kind of council sale. Right to Buy alone gives 1.84 million. The housing association figure matches sales to sitting tenants. All housing association sales come to 0.24 million.
+**3. "Between 1980/81 and 2017/18, 1.9 million council homes and 0.1 million housing association homes were bought in England" (Tunstall, 2020).** The council figure matches every kind of council sale. Right to Buy alone gives 1.84 million. The housing association figure matches sales to sitting tenants. All housing association sales come to 0.24 million.
 
 ```r
 sold <- sh_sales(type = "sale") %>%
@@ -275,7 +275,7 @@ sold %>%
 #> local_authority      1,882,682           1,851,758     1,843,801
 ```
 
-**4. A second source for the same policy, and the national stock series. 1.8 million homes bought under Right to Buy between 1980/81 and 2013/14, and council stock down from 5.1 million in 1980 to 1.7 million in 2014 (Cole et al., 2015).**
+**4. "1.8 million properties in England were purchased under RTB between 1980/81 and 2013/14. The number of dwellings owned by local authorities in England declined from 5.1 million in 1980 to 1.7 million in 2014." (Cole et al., 2015).**
 
 ```r
 rtb %>%
@@ -291,7 +291,7 @@ sh_hbt() %>%                                  # homes by tenure, England
 #> 2014-03-31   1,668,772
 ```
 
-**5. Money. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office, 2025).**
+**5. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office, 2025).**
 
 ```r
 sh_housing_finance("ta_gross", authorities = "all", years = 2023) %>%
