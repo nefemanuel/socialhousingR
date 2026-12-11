@@ -116,7 +116,7 @@ sum(rtb$value[rtb$year_start %in% 1980:2017])           # Right to Buy alone: 1,
 # million, so which total a paper quotes depends on the definition; Murie (2016,
 # The Right to Buy?, Policy Press) makes the same point about published series.
 
-# 8. Cole and others (2015): 1.8 million sold, stock down to 1.7 million ------
+# 8. Cole et al. (2015): 1.8 million sold, stock down to 1.7 million ------
 # "1.8 million properties in England were purchased under RTB between 1980/81
 # and 2013/14", and council stock fell "from 5.1 million in 1980 to 1.7
 # million in 2014".
