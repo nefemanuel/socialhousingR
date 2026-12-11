@@ -178,7 +178,8 @@ head(exposure[order(-exposure$percent_sold), ])
 # so only those with 500 homes or more are ranked.
 empty <- sh_lahs(c("council_stock", "vacant_council", "vacancy_rate"), years = 2023)
 empty <- empty[which(empty$council_stock >= 500), ]
-head(empty[order(-empty$vacancy_rate), c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
+empty <- empty[order(-empty$vacancy_rate), ]
+head(empty[, c("la_name", "council_stock", "vacant_council", "vacancy_rate")])
 
 # What do the columns mean, and which LAHS questions are they?
 sh_notes(x)
