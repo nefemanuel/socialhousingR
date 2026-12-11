@@ -25,7 +25,7 @@ short of it. \code{sh_hbt} stands for homes by tenure.
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Council homes in England: 5.1 million in 1980, 1.7 million in 2014
-# (Cole and others 2015)
+# (Cole et al., 2015)
 tenure <- sh_hbt()
 council <- tenure[tenure$measure == "local_authority", ]
 council[format(council$period_end, "\%Y") \%in\% c("1980", "2014"), c("period_end", "value")]

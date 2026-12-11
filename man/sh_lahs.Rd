@@ -156,7 +156,7 @@ change <- merge(was, now, by = "la_name", suffixes = c("_2012", "_2014"))
 change$percent <- round(100 * (change$waiting_list_2014 / change$waiting_list_2012 - 1))
 head(change[order(change$percent), ])        # Hammersmith and Fulham: down 95\%
 
-# 2. Council stock. Cole and others (2015) put it at 1.7 million in 2014.
+# 2. Council stock. Cole et al. (2015) put it at 1.7 million in 2014.
 sum(x$council_stock[x$year_start == 2013], na.rm = TRUE)           # 1,668,772
 
 # 3. How much of each authority's council housing was sold under Right to Buy?

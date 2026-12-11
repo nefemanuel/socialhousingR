@@ -35,7 +35,7 @@ for how dates and boundaries are handled.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-# 1. Cole and others (2015) describe council stock in England falling to 1.7
+# 1. Cole et al. (2015) describe council stock in England falling to 1.7
 # million in 2014. Their starting figure of 5.1 million in 1980 is a national
 # estimate; the returns in this table add up to 4.8 million.
 stock <- sh_stock()
