@@ -171,6 +171,11 @@ topic_tables <- function(tables, landlord, years, geography, drop, refresh) {
 #' same sales by year from 1980-81, `sh_lahs("rtb_sales")`, so use this
 #' only when the quarter matters.
 #'
+#' @section Empty cells:
+#' The tables mark a cell `..` where a council gave no figure. That is not
+#' a zero: the sales are not known. With `geography = "latest"` a merged
+#' area is `NA` in any quarter where one of its former councils has an
+#' empty cell, so for England's total use `geography = "as_published"`.
 #' @param years,geography,refresh Passed to [sh_live_table()].
 #' @return A tibble with one row per local authority and quarter:
 #'   `rtb_sales` (homes), `rtb_receipts` (thousands of pounds, `NA`
