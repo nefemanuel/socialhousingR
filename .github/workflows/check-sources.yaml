@@ -2,7 +2,8 @@
 # one with the package, and say what was found.
 #
 # - A new link is written to inst/extdata/sources.csv and committed, so
-#   that installed copies of the package pick it up from here.
+#   that installed copies of the package pick it up from here. Nothing is
+#   committed unless every file could be found and read.
 # - A link that cannot be found, or a file the package can no longer
 #   read, opens an issue.
 
@@ -35,7 +36,10 @@ jobs:
         id: check
         run: Rscript data-raw/check_sources.R
         continue-on-error: true
+      # Only when every source could still be found and read: installed
+      # copies of the package pick the links up from here.
       - name: Commit new links
+        if: steps.check.outcome == 'success'
         run: |
           if ! git diff --quiet -- inst/extdata/sources.csv; then
             git config user.name "github-actions[bot]"
