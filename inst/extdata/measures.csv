@@ -17,12 +17,12 @@
 "finance","ta_gross","","Temporary accommodation: total (gross) expenditure","area",2008,NA,"sh_housing_finance(""ta_gross"")",TRUE
 "finance","bb_net","","Bed and breakfast accommodation: net current expenditure","area",2008,NA,"sh_housing_finance(""bb_net"")",TRUE
 "finance","bb_gross","","Bed and breakfast accommodation: total (gross) expenditure","area",2008,NA,"sh_housing_finance(""bb_gross"")",TRUE
-"live_table","dwellings_by_tenure","104","Dwelling stock by tenure, England: the national series, including council stock before 1991","all tenures",1961,NA,"sh_live_table(104)",TRUE
-"live_table","housing_association_stock","live_table_115","Private registered provider (housing association) dwelling stock by district","housing_association",NA,NA,"sh_live_table(115)",TRUE
-"live_table","council_weekly_rent","live_table_702","Local authority average weekly rents by district","local_authority",NA,NA,"sh_live_table(702)",FALSE
-"live_table","housing_association_weekly_rent","live_table_704","Private registered provider average weekly rents by district","housing_association",NA,NA,"sh_live_table(704)",FALSE
-"live_table","rtb_sales","live_table_691","Quarterly Right to Buy sales by local authority","local_authority",NA,NA,"sh_live_table(691)",TRUE
-"live_table","rtb_receipts","live_table_692","Quarterly Right to Buy receipts by local authority","local_authority",NA,NA,"sh_live_table(692)",TRUE
+"live_table","dwellings_by_tenure","104","Dwelling stock by tenure, England: the national series, including council stock before 1991","all tenures",1961,NA,"sh_hbt()",TRUE
+"live_table","housing_association_stock","live_table_115","Private registered provider (housing association) dwelling stock by district","housing_association",NA,NA,"sh_ha_homes()",TRUE
+"live_table","council_weekly_rent","live_table_702","Local authority average weekly rents by district","local_authority",NA,NA,"sh_rents(""local_authority"")",FALSE
+"live_table","housing_association_weekly_rent","live_table_704","Private registered provider average weekly rents by district","housing_association",NA,NA,"sh_rents(""housing_association"")",FALSE
+"live_table","rtb_sales","live_table_691","Quarterly Right to Buy sales by local authority","local_authority",NA,NA,"sh_rtb_quarterly()",TRUE
+"live_table","rtb_receipts","live_table_692","Quarterly Right to Buy receipts by local authority","local_authority",NA,NA,"sh_rtb_quarterly()",TRUE
 "sales","sales","","Sales of social housing by scheme: Right to Buy, other sales to sitting tenants, low cost home ownership, other sales","local_authority and housing_association",1980,NA,"sh_sales(type = ""sale"")",TRUE
 "sales","demolitions","","Demolitions of social housing","local_authority and housing_association",1980,NA,"sh_sales(type = ""demolition"")",TRUE
 "lahs","council_hra","a0a","Does your local authority have a Housing Revenue Account?","local_authority",2021,NA,"sh_lahs(""a0a"")",FALSE
