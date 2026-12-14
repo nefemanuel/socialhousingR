@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9012
+
+* Worksheet: the Hausman test is no longer read as showing council levels are unrelated to building. The within-between model is the check, and it finds they are related (difference 0.68, standard error 0.33). The two-way slope is given with its confidence interval and described as no detectable link. `latest` is created before its first use, the lagged model uses `plm::lag()`, and the random slope coefficients are printed.
+
 # socialhousingR 0.0.0.9011
 
 * The worksheet is now a case study told in scenes. It works from loaded tables, shows the reader function for each as a shortcut, states what each model assumes, adds the F tests for council and year effects and the Hausman test, and lists the tests and packages used with references.
