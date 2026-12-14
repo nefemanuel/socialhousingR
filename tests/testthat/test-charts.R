@@ -179,3 +179,13 @@ test_that("charts carry a plain title, the place and year, a unit and a short ca
     meaning = "Vacant council homes as a percentage of council homes in the area. Calculated by socialhousingR: 100 * e1a / a1a. Both are counted on the same basis."))
   expect_equal(m, "Vacant council homes as a percentage of council homes in the area. Calculated: 100 * e1a / a1a.")
 })
+
+test_that("money in thousands of pounds says so on the axis", {
+  expect_equal(chart_unit("ta_gross", data.frame(meaning = "Temporary accommodation: total (gross) expenditure."), "value"),
+               "£ thousand")
+  expect_equal(chart_unit("rtb_discount", data.frame(meaning = "Right to Buy dwellings discount (GBP 000's)"), "value"),
+               "£ thousand")
+  expect_equal(chart_labels("£ thousand")(2650923), "2,650,923")
+  # Pounds are still pounds
+  expect_equal(chart_unit("some_price", data.frame(meaning = "Average sale price"), "value"), "£")
+})
