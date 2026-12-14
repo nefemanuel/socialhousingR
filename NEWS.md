@@ -1,3 +1,9 @@
+# socialhousingR 0.0.0.9006
+
+* The README examples and the five worked examples all start from loaded tables, and now include homes by tenure (`hbt`), rents (`rents`) and housing finance (`finance`).
+* `sh_load("finance")` loads every authority, so its totals match the published national figures.
+* Charts of money in thousands of pounds (the finance series, and LAHS sale prices and discounts) now say "£ thousand" on the axis. They said "£" before.
+
 # socialhousingR 0.0.0.9005
 
 * The README starts from loaded tables: `sh_load(c("lahs", "supply", "sales"))`, then ordinary `dplyr` on `lahs`, `supply` and `sales`.
