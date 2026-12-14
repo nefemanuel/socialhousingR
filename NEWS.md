@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9016
+
+* Worksheet: Scenario 4 is called Plots, and Scenario 1 prints every column name of `lahs`.
+
 # socialhousingR 0.0.0.9015
 
 * `sh_plot()` and `sh_map()` have a `cite` argument. Every chart and map cites its source underneath by default. `cite = FALSE` leaves the caption off so you can write your own.
