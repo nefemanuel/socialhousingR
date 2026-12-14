@@ -1,5 +1,5 @@
 ---
-title: "socialhousingR worksheet: from loading a table to a multilevel model"
+title: "Does building shorten the queue? A case study with socialhousingR"
 output:
   html_document:
     toc: true
@@ -11,12 +11,11 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning 
                       fig.width = 8, fig.height = 5.2)
 ```
 
-This worksheet takes about an hour. It starts with loading a table and
-ends with fixed effects and multilevel models, using one question
-throughout.
+This is a worked case study. It follows one question from a first look
+at the data to fixed effects and multilevel models, and takes about an
+hour. Each scene ends with a task for you. Answers are at the bottom.
 
-**The question.** Do places that build more social rent homes have
-shorter waiting lists?
+The people in it are made up. The data and every result are real.
 
 You will need R, an internet connection for the first run, and these
 packages.
@@ -26,67 +25,102 @@ install.packages(c("remotes", "dplyr", "ggplot2", "plm", "lmtest", "lme4"))
 remotes::install_github("nefemanuel/socialhousingR", upgrade = "never")
 ```
 
-Each part ends with a short task. Answers are at the bottom.
+# Scene 1. Anna's question
 
-# Part 1. Load the tables
+Anna leads a housing research team. A councillor has asked her a plain
+question before a budget meeting.
 
-`sh_load()` puts whole tables in your workspace. Here we ask for two of
-them, for 2010-11 to 2024-25, on today's council boundaries so that
-every council has every year.
+> "If we build more social rent homes, does the waiting list get
+> shorter?"
+
+She puts it to her two analysts.
+
+**Bob** thinks the answer is obviously yes. A home built is a household
+housed, so councils that build more should have shorter lists.
+
+**Olu** is not so sure. Councils with the greatest need are the ones
+that build, so more building might go with longer lists, and that would
+say nothing about what building does.
+
+Anna asks you to find out who is right, using published figures for
+every council in England.
+
+Start by loading the tables. `sh_load()` puts whole tables in your
+workspace. You want three of them, for 2010-11 to 2024-25, on today's
+council boundaries so that every council has every year.
 
 ```{r}
 library(socialhousingR)
 library(dplyr)
 library(ggplot2)
 
-sh_load(c("lahs", "ha_homes"), years = 2010:2024, geography = "latest")
+sh_load(c("lahs", "ha_homes", "supply"), years = 2010:2024, geography = "latest")
 ```
 
-`lahs` is the Local Authority Housing Statistics return. It has one row
-for each council and year and a column for each measure. `ha_homes` has
-the number of housing association homes in each district.
+- `lahs` is the Local Authority Housing Statistics return, one row for
+  each council and year and a column for each measure.
+- `ha_homes` is the number of housing association homes in each
+  district.
+- `supply` is new affordable homes, by tenure and landlord.
 
-Open them. In RStudio click a table in the Environment pane, or use the
-lines below.
+Open them before doing anything else. In RStudio, click a table in the
+Environment pane. Or use the lines below.
 
 ```{r}
 dim(lahs)
 names(lahs)[1:14]
-head(ha_homes)
+unique(supply$tenure)
 ```
 
 `lahs` has more than 600 columns. `sh_find()` searches them in plain
-words, and `sh_notes()` gives the publisher's wording for a column.
+words.
 
 ```{r}
 sh_find("waiting list")
 ```
 
-**Task 1.** Use `sh_find()` to find the column that counts empty council
-homes. What is it called?
+**Your turn 1.** Use `sh_find()` to find the column that counts empty
+council homes. What is it called?
 
-# Part 2. Build one table to analyse
+# Scene 2. One table for the analysis
 
-We need four things for each council and year. Council homes and the
-waiting list come from `lahs`. Housing association homes come from
-`ha_homes`. Social rent homes built come from the supply data, read with
-`complete = TRUE` so that a council that built nothing has a zero and
-not a missing row.
+Bob wants to start modelling. Olu points out that the three tables first
+have to become one, with a row for each council and year.
+
+Council homes and the waiting list are columns of `lahs`. Housing
+association homes are in `ha_homes`. Social rent homes built have to be
+added up from `supply`, where each row is a tenure and landlord.
 
 ```{r}
-built <- sh_supply(tenure = "social rent", by = "none", years = 2010:2024,
-                   geography = "latest", complete = TRUE)
+built <- supply %>%
+  filter(tenure == "Social Rent", activity == "completions", !is.na(la_code)) %>%
+  group_by(la_code, year_start) %>%
+  summarise(built = sum(value), .groups = "drop")
 
 panel <- lahs %>%
   select(la_code, la_name, year, year_start, council_stock, waiting_list) %>%
   left_join(select(ha_homes, la_code, year_start, ha_homes = value),
             by = c("la_code", "year_start")) %>%
-  left_join(select(built, la_code, year_start, built = value),
-            by = c("la_code", "year_start"))
+  left_join(built, by = c("la_code", "year_start")) %>%
+  mutate(built = coalesce(built, 0))
 ```
 
-Always check a join. There should be 296 councils with 15 years each,
-and the number of rows should not have changed.
+The last line matters. `supply` has a row only where something was
+built, so a council that built no social rent homes in a year has no row
+and would come through the join as missing. `coalesce(built, 0)` turns
+those into zeros.
+
+> **Shortcut.** Each table has a function that fetches just what you
+> ask for. This one line gives the same `built` figures, zeros included.
+>
+> `sh_supply(tenure = "social rent", by = "none", years = 2010:2024, geography = "latest", complete = TRUE)`
+>
+> The others are `sh_lahs(c("council_stock", "waiting_list"))` and
+> `sh_ha_homes()`. Loading whole tables is the easy way to see what
+> there is. The shortcuts are quicker once you know what you want.
+
+Olu always checks a join. There should be 296 councils with 15 years
+each.
 
 ```{r}
 nrow(panel)
@@ -95,7 +129,7 @@ colSums(is.na(panel))
 ```
 
 Councils differ a great deal in size, so raw counts mostly measure how
-big a place is. We turn both into rates.
+big a place is. Turn both into rates.
 
 ```{r}
 panel <- panel %>%
@@ -108,20 +142,18 @@ panel <- panel %>%
 homes in the district. `built_per_1000` is social rent homes completed
 in the year for every 1,000 social homes.
 
-**Task 2.** Two rows have no waiting list figure. Which councils and
-years are they?
+**Your turn 2.** Two rows have no waiting list figure. Which councils
+and years are they?
 
-# Part 3. Describe the data
+# Scene 3. What the figures look like
 
-Start with the spread of each variable.
+Anna asks for the basics before any model.
 
 ```{r}
 panel %>%
   select(social_homes, waiting_per_100, built_per_1000) %>%
   summary()
 ```
-
-Then look at how things moved over time.
 
 ```{r}
 by_year <- panel %>%
@@ -134,12 +166,16 @@ by_year <- panel %>%
 by_year
 ```
 
-Two things stand out. Waiting lists fell sharply between 2011-12 and
-2014-15. The Localism Act 2011 let councils set their own rules for who
-may join a list, and many removed households, so part of that fall is a
-change of rules and not a change in need. Building of social rent homes
-fell over the same years, as funding moved to Affordable Rent. Keep both
-in mind. They matter in Part 6.
+Anna spots two things in the table.
+
+- Waiting lists fell sharply between 2011-12 and 2014-15. She remembers
+  why. The Localism Act 2011 let councils set their own rules for who
+  may join a list, and many removed households. Part of that fall is a
+  change of rules and not a change in need.
+- Building of social rent homes fell over the same years, as funding
+  moved to Affordable Rent.
+
+Keep both in mind. They come back in Scene 6.
 
 `sh_totals()` adds councils up to regions. Give it the measures you want.
 
@@ -151,10 +187,10 @@ sh_totals(panel, measure = c("waiting_list", "social_homes"), by = "region") %>%
   arrange(desc(waiting_per_100))
 ```
 
-**Task 3.** Which five councils had the most households waiting per 100
-social homes in 2024-25?
+**Your turn 3.** Which five councils had the most households waiting
+per 100 social homes in 2024-25?
 
-# Part 4. Plot it
+# Scene 4. Pictures
 
 A histogram shows the shape of one variable.
 
@@ -166,20 +202,18 @@ ggplot(panel, aes(waiting_per_100)) +
 ```
 
 `sh_plot()` draws a measure over time for the places you name, with the
-source underneath.
+source underneath. `sh_map()` maps one year.
 
 ```{r}
 sh_plot(lahs, measure = "waiting_list", la = c("Hackney", "Islington", "Newham"))
 ```
 
-`sh_map()` maps one year.
-
 ```{r}
 sh_map(lahs, measure = "waiting_list", year = 2024, region = "London")
 ```
 
-A scatter plot shows two variables together. This one is for the latest
-year.
+Bob wants the picture that settles it, building against waiting lists.
+Here it is for the latest year.
 
 ```{r}
 latest <- filter(panel, year == "2024-25")
@@ -193,6 +227,8 @@ ggplot(latest, aes(built_per_1000, waiting_per_100)) +
   theme_minimal()
 ```
 
+The line is nearly flat. Bob is disappointed.
+
 To keep a figure, save it. TIFF at 300 dpi suits journals, and PDF keeps
 it as vector.
 
@@ -201,83 +237,121 @@ ggsave("waiting_and_building.tiff", width = 8, height = 5.2, dpi = 300, compress
 ggsave("waiting_and_building.pdf", width = 8, height = 5.2)
 ```
 
-**Task 4.** Draw the waiting list over time for your own council and two
-of its neighbours.
+**Your turn 4.** Draw the waiting list over time for your own council
+and two of its neighbours.
 
-# Part 5. Two variables at a time
+# Scene 5. Bob's test
 
-A correlation puts a number on the scatter plot.
+Bob asks for a number to go with the picture. A correlation test does
+that. Pearson's correlation measures a straight-line relationship, and
+Spearman's rank correlation does the same on ranks, so it is not thrown
+by a few extreme councils. Both are in base R (R Core Team, 2024).
 
 ```{r}
 cor.test(latest$waiting_per_100, latest$built_per_1000)
-cor(latest$waiting_per_100, latest$built_per_1000, method = "spearman", use = "complete.obs")
+cor.test(latest$waiting_per_100, latest$built_per_1000, method = "spearman", exact = FALSE)
 ```
 
-In 2024-25 alone there is almost no relationship. The correlation is
--0.05, and the interval includes zero.
+In 2024-25 the correlation is -0.05 and the interval includes zero. One
+year shows nothing either way.
 
-Now use every year. A simple regression on all 4,438 council-years is
-called a pooled model, because it treats every row as a separate
-observation.
+"One year is 296 councils," says Bob. "Use all fifteen." A regression on
+every council-year is called a pooled model, because it treats all 4,438
+rows as separate observations.
 
 ```{r}
 pooled <- lm(waiting_per_100 ~ built_per_1000, data = panel)
 summary(pooled)
 ```
 
-The slope is 0.71 and clearly different from zero. Read literally, a
-council that builds one more home per 1,000 has 0.7 more households
-waiting per 100 homes. Building homes does not lengthen a waiting list,
-so something else is going on. There are two candidates.
+The slope is 0.71 and its t test says it is clearly not zero. But the
+sign is the wrong way round for Bob. A council that builds one more home
+per 1,000 has 0.7 *more* households waiting per 100 homes.
+
+Olu is not surprised. She says the pooled model rests on an assumption
+that cannot be true here.
+
+> **What the pooled model assumes.** Every row is independent of every
+> other, and nothing left out of the model is related to both building
+> and waiting lists.
+
+Hackney in 2015 is not independent of Hackney in 2016. And she can think
+of two things left out.
 
 - **Places differ.** Councils with high need may both build more and
   have longer lists, every year.
-- **Years differ.** Part 3 showed that lists and building both fell
+- **Years differ.** Scene 3 showed lists and building both falling
   after 2011-12, across the country, for separate reasons.
 
-The pooled model cannot tell these apart from an effect of building. The
-next two parts can.
+**Your turn 5.** Fit the pooled model for 2015-16 onwards only. What
+happens to the slope?
 
-**Task 5.** Fit the pooled model for 2015-16 onwards only. What happens
-to the slope?
+# Scene 6. Olu's objection
 
-# Part 6. Fixed effects
+Olu proposes a fixed effects model. It gives each council its own
+starting level, so the slope is estimated only from changes within a
+council over time. Anything about a place that does not change, such as
+its geography or its long-run housing market, drops out.
 
-A fixed effects model gives each council its own starting level. The
-slope is then estimated only from changes within a council over time, so
-anything about a place that does not change, such as its geography or
-its long-run housing market, drops out.
-
-`plm` fits it. The `index` names the council and the year.
+The `plm` package fits it (Croissant and Millo, 2008). The `index` names
+the council and the year.
 
 ```{r}
 library(plm)
 library(lmtest)
 
+pooled_plm <- plm(waiting_per_100 ~ built_per_1000, data = panel,
+                  index = c("la_code", "year_start"), model = "pooling")
 fe_council <- plm(waiting_per_100 ~ built_per_1000, data = panel,
                   index = c("la_code", "year_start"), model = "within")
+```
+
+Are the council levels needed at all? An F test compares the model with
+them against the pooled model.
+
+```{r}
+pFtest(fe_council, pooled_plm)
+```
+
+F is 16.8 and the p-value is tiny. Councils do differ in level, as Olu
+said.
+
+Rows from the same council are related, so the standard errors are
+clustered by council (Arellano, 1987). `coeftest()` from `lmtest`
+reports the slope with them (Zeileis and Hothorn, 2002).
+
+```{r}
 coeftest(fe_council, vcov = vcovHC(fe_council, cluster = "group"))
 ```
 
-Rows from the same council are not independent, so the standard errors
-are clustered by council. That is what `vcovHC(..., cluster = "group")`
-does.
+The slope is still 0.71. Olu was right that places differ, but that was
+not what produced the odd result.
 
-The slope is still 0.71. Differences between places were not the
-problem. Now add a fixed effect for each year as well, so that anything
+> **What council fixed effects assume.** Whatever is left out either
+> never changes within a council, or is unrelated to building. Something
+> that changes over time and moves with building would still bias the
+> slope.
+
+Anna remembers the two things she spotted in Scene 3. Lists fell
+everywhere after the Localism Act, and building fell everywhere when
+funding changed. Those are exactly the kind of thing the assumption
+rules out. She asks for a level for each year as well, so that anything
 that hit every council in the same year drops out too.
 
 ```{r}
 fe_two_way <- plm(waiting_per_100 ~ built_per_1000, data = panel,
                   index = c("la_code", "year_start"), model = "within",
                   effect = "twoways")
+pFtest(fe_two_way, fe_council)
 coeftest(fe_two_way, vcov = vcovHC(fe_two_way, cluster = "group"))
 ```
 
-The slope falls to 0.05 and is no longer distinguishable from zero. The
-association in the pooled model came from the years. Lists and building
-fell together across England, and once each year has its own level there
-is nothing left.
+The F test says the year levels are needed (F is 52.3). And the slope
+falls to 0.05, no longer distinguishable from zero.
+
+So the association in Bob's pooled model came from the years. Lists and
+building fell together across England, and once each year has its own
+level there is nothing left.
 
 The same model can be written with `lm()` and a dummy for every council
 and year. It gives the same slope and is slower.
@@ -288,19 +362,52 @@ dummies <- lm(waiting_per_100 ~ built_per_1000 + factor(la_code) + factor(year_s
 coef(dummies)["built_per_1000"]
 ```
 
-**Task 6.** Homes take time to let. Add last year's building to the
-two-way model with `lag(built_per_1000)` inside the `plm()` formula. Is
-the lagged slope different from zero?
+**Your turn 6.** Homes take time to let. Add last year's building to
+the two-way model with `lag(built_per_1000)` inside the `plm()` formula.
+Is the lagged slope different from zero?
 
-# Part 7. Multilevel models
+# Scene 7. The councils are not all alike
 
-A multilevel model, also called a mixed effects model, treats the
-councils as a sample from a wider population. Each council gets its own
-level, drawn from a distribution, and the model estimates how much
-councils vary. `lme4` fits it.
+Bob has one more objection. Fixed effects throw away every comparison
+between councils and treat the 296 levels as nuisance. He would like to
+know how much councils vary, and whether they all followed the same path.
 
-Start with no predictors. This splits the variation into the part
-between councils and the part within them.
+A random effects model treats the council levels as draws from a
+distribution and estimates its spread. It is only safe if those levels
+are unrelated to building. The Hausman test checks that by comparing the
+fixed and random effects slopes (Hausman, 1978).
+
+```{r}
+re_council <- plm(waiting_per_100 ~ built_per_1000, data = panel,
+                  index = c("la_code", "year_start"), model = "random")
+phtest(fe_council, re_council)
+```
+
+The p-value is 0.94. The two slopes do not differ, so there is no sign
+that the council levels are related to building. A random effects model
+is reasonable here.
+
+Olu then plots a sample of councils and they all see the same thing.
+
+```{r}
+set.seed(1)
+some <- sample(unique(panel$la_code), 30)
+
+ggplot(filter(panel, la_code %in% some), aes(year_start, waiting_per_100, group = la_code)) +
+  geom_line(alpha = 0.6, colour = "#0072B2") +
+  labs(x = "Financial year starting", y = "Households waiting per 100 social homes") +
+  theme_minimal()
+```
+
+The councils start at very different levels, and they do not move in
+parallel. Some lists fell steeply, some barely moved and some rose. Anna
+asks you to account for that variation and not average over it.
+
+That is what a multilevel model does, also called a mixed effects
+model. The `lme4` package fits it (Bates et al., 2015).
+
+Start with no predictors, to split the variation into the part between
+councils and the part within them.
 
 ```{r}
 library(lme4)
@@ -325,9 +432,9 @@ intercepts <- lmer(waiting_per_100 ~ built_per_1000 + time + (1 | la_code), data
 summary(intercepts)$coefficients
 ```
 
-Lists fell by 1.1 households per 100 homes a year on average. Councils
-did not all follow that path, so let the trend vary by council too.
-`(1 + time | la_code)` is a random slope.
+Lists fell by 1.1 households per 100 homes a year on average. The plot
+showed councils did not all follow that path, so let the trend vary by
+council too. `(1 + time | la_code)` is a random slope.
 
 ```{r}
 slopes <- lmer(waiting_per_100 ~ built_per_1000 + time + (1 + time | la_code), data = panel)
@@ -335,25 +442,31 @@ as.data.frame(VarCorr(slopes))
 anova(intercepts, slopes)
 ```
 
-The random slope model fits far better. The standard deviation of the
+`anova()` runs a likelihood ratio test between the two models. The
+random slope model fits far better. The standard deviation of the
 council trends is 2.1 a year against an average of -1.1, so some
-councils' lists rose while most fell.
+councils' lists rose while most fell. That is the variation Anna asked
+about, now with a number on it.
 
-The slope on building is 0.43 in this model. That is a long way from the
-0.05 of the two-way fixed effects model, for the reason found in Part 6.
-A straight line through time does not capture a sudden fall between
-2011-12 and 2014-15. Give each year its own level here too.
+> **What the multilevel model assumes.** The council levels and trends
+> come from a normal distribution, and they are unrelated to the
+> predictors. The Hausman test supported the second part for levels.
+
+The slope on building is 0.43 in this model, a long way from the 0.05 of
+the two-way fixed effects model. Olu sees why. A straight line through
+time cannot follow a sudden fall between 2011-12 and 2014-15. Give each
+year its own level here too.
 
 ```{r}
 years <- lmer(waiting_per_100 ~ built_per_1000 + factor(year) + (1 | la_code), data = panel)
 summary(years)$coefficients["built_per_1000", ]
 ```
 
-The slope is 0.07 and close to the fixed effects answer.
+The slope is 0.07, close to the fixed effects answer.
 
-A multilevel model can also separate the two kinds of comparison in one
-model. Split building into each council's average and the yearly
-departure from it.
+Finally, Bob and Olu can both be answered in one model. Split building
+into each council's average and the yearly departure from it (Mundlak,
+1978; Bell and Jones, 2015).
 
 ```{r}
 panel <- panel %>%
@@ -371,53 +484,100 @@ summary(within_between)$coefficients[c("built_within", "built_mean"), ]
 is 0.05, the fixed effects answer again. `built_mean` compares councils
 that build a lot on average with councils that build little. Its slope
 is 0.73, so places that build more do tend to have longer lists. That is
-a difference between places, most likely need driving both, and not
-something building does.
+Olu's point from Scene 1. It is a difference between places, most likely
+need driving both, and not something building does.
 
-**Task 7.** Add `(1 + time | la_code)` to the model with a level for
-each year. Does the slope on building change much?
+**Your turn 7.** Add `(1 + time | la_code)` to the model with a level
+for each year. Does the slope on building change much?
 
-# What to take from this
+# Scene 8. What Anna tells the councillor
 
-- The pooled regression said building goes with longer lists. Two-way
-  fixed effects and a multilevel model with year effects both say there
-  is no relationship once places and years are allowed for.
-- None of these models shows what building does to a waiting list. A
-  list measures who is allowed to register as well as who needs a home,
-  and councils changed their rules at different times after 2012.
-  Building also responds to need. A causal answer needs a design that
-  deals with both.
-- Check the data before modelling. `sh_checks()` lists doubtful figures,
-  `sh_notes()` gives definitions and `sh_define("waiting list")` gives
-  the statutory basis.
-- Cite the data. `sh_cite(lahs)` gives the wording.
+| Model | Slope on building | What it compares |
+|---|---:|---|
+| Pooled regression | 0.71 | Every council-year with every other |
+| Council fixed effects | 0.71 | A council with itself over time |
+| Council and year fixed effects | 0.05 | The same, with national shocks removed |
+| Multilevel, year effects | 0.07 | The same, with council variation modelled |
+| Within-between, within part | 0.05 | A council with itself |
+| Within-between, between part | 0.73 | Councils with each other |
+
+Anna's note to the councillor says three things.
+
+1. In these figures, a council that builds more social rent homes in a
+   year does not have a shorter or longer waiting list that year, once
+   places and years are allowed for.
+2. Bob's first result was real but misleading. Lists and building both
+   fell across England after 2011-12. Olu's hunch was also right.
+   Councils that build more over the long run have longer lists.
+3. None of this shows what building does to a waiting list. A list
+   measures who is allowed to register as well as who needs a home, and
+   councils changed their rules at different times after 2012. Building
+   also responds to need. A causal answer needs a design that deals with
+   both.
+
+Before you rely on figures like these, check them. `sh_checks()` lists
+doubtful figures, `sh_notes()` gives definitions and
+`sh_define("waiting list")` gives the statutory basis.
+
+# Tests and packages used
+
+| Step | Test or method | Function | Package |
+|---|---|---|---|
+| Loading and joining | | `sh_load()`, `left_join()` | socialhousingR; dplyr (Wickham et al., 2023) |
+| Plots | | `ggplot()`, `sh_plot()`, `sh_map()` | ggplot2 (Wickham, 2016); socialhousingR |
+| Correlation | Pearson's and Spearman's correlation tests | `cor.test()` | stats (R Core Team, 2024) |
+| Pooled regression | Ordinary least squares, t test on the slope | `lm()` | stats |
+| Fixed effects | Within estimator, one-way and two-way | `plm()` | plm (Croissant and Millo, 2008) |
+| Are the effects needed? | F test for individual and time effects | `pFtest()` | plm |
+| Standard errors | Clustered by council (Arellano, 1987) | `vcovHC()`, `coeftest()` | plm; lmtest (Zeileis and Hothorn, 2002) |
+| Fixed or random effects? | Hausman test (Hausman, 1978) | `phtest()` | plm |
+| Multilevel models | Random intercepts and slopes, by REML | `lmer()` | lme4 (Bates et al., 2015) |
+| Comparing multilevel models | Likelihood ratio test | `anova()` | lme4 |
+| Within and between | Within-between model (Mundlak, 1978; Bell and Jones, 2015) | `lmer()` | lme4 |
+
+The results shown were run with R 4.3.3, plm 2.6.3, lme4 1.1.35.1 and
+lmtest 0.9.40. `citation("lme4")` and the like give the reference for
+the version you have installed. `sh_cite(lahs)` gives the wording for the data.
+
+# References
+
+- Arellano, M. (1987) 'Computing robust standard errors for within-groups estimators', *Oxford Bulletin of Economics and Statistics*, 49(4), pp. 431-434.
+- Bates, D., Mächler, M., Bolker, B. and Walker, S. (2015) 'Fitting linear mixed-effects models using lme4', *Journal of Statistical Software*, 67(1), pp. 1-48.
+- Bell, A. and Jones, K. (2015) 'Explaining fixed effects: random effects modeling of time-series cross-sectional and panel data', *Political Science Research and Methods*, 3(1), pp. 133-153.
+- Croissant, Y. and Millo, G. (2008) 'Panel data econometrics in R: the plm package', *Journal of Statistical Software*, 27(2), pp. 1-43.
+- Hausman, J.A. (1978) 'Specification tests in econometrics', *Econometrica*, 46(6), pp. 1251-1271.
+- Mundlak, Y. (1978) 'On the pooling of time series and cross section data', *Econometrica*, 46(1), pp. 69-85.
+- R Core Team (2024) *R: A Language and Environment for Statistical Computing*. Vienna: R Foundation for Statistical Computing.
+- Wickham, H. (2016) *ggplot2: Elegant Graphics for Data Analysis*. 2nd edn. New York: Springer.
+- Wickham, H., François, R., Henry, L., Müller, K. and Vaughan, D. (2023) *dplyr: A Grammar of Data Manipulation*. R package.
+- Zeileis, A. and Hothorn, T. (2002) 'Diagnostic checking in regression relationships', *R News*, 2(3), pp. 7-10.
 
 # Answers
 
 ```{r, eval = FALSE}
-# Task 1: vacant_council (vacancy_rate is the same thing as a share)
+# 1: vacant_council (vacancy_rate is the same thing as a share)
 sh_find("empty council homes")
 
-# Task 2: Canterbury and Telford and Wrekin, both in 2023-24
+# 2: Canterbury and Telford and Wrekin, both in 2023-24
 filter(panel, is.na(waiting_list)) %>% select(la_name, year)
 
-# Task 3
+# 3
 latest %>% slice_max(waiting_per_100, n = 5) %>%
   select(la_name, waiting_list, social_homes, waiting_per_100)
 
-# Task 4, with your own councils
+# 4, with your own councils
 sh_plot(lahs, measure = "waiting_list", la = c("Leeds", "Bradford", "Wakefield"))
 
-# Task 5: the slope is -0.02 and not different from zero. Without the
-# years when lists and building both fell, the association is gone.
+# 5: the slope is -0.02 and not different from zero. Without the years
+# when lists and building both fell, the association is gone.
 summary(lm(waiting_per_100 ~ built_per_1000, data = filter(panel, year_start >= 2015)))
 
-# Task 6: no. Both slopes are about 0.05 with standard errors near 0.07.
+# 6: no. Both slopes are about 0.05 with standard errors near 0.07.
 fe_lag <- plm(waiting_per_100 ~ built_per_1000 + lag(built_per_1000), data = panel,
               index = c("la_code", "year_start"), model = "within", effect = "twoways")
 coeftest(fe_lag, vcov = vcovHC(fe_lag, cluster = "group"))
 
-# Task 7: it stays near zero (0.02). lme4 may warn that the model was
-# slow to converge, which is common with a random slope and many levels.
+# 7: it stays near zero (0.02). lme4 may warn that the model was slow to
+# converge, which is common with a random slope and many levels.
 lmer(waiting_per_100 ~ built_per_1000 + factor(year) + (1 + time | la_code), data = panel)
 ```
