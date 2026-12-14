@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9015
+
+* `sh_plot()` and `sh_map()` have a `cite` argument. Every chart and map cites its source underneath by default. `cite = FALSE` leaves the caption off so you can write your own.
+
 # socialhousingR 0.0.0.9014
 
 * Quarterly Right to Buy on latest boundaries, 2006-07 and 2007-08: where LAHS has no sales figure and records a council stock of zero, or of fewer than 100 homes, an empty cell is counted as none. These are assumptions, so every figure that rests on one is flagged `[assumed zero]`, `sh_rtb_quarterly()` has a `flag` column, and the console gives the count. England's total on latest boundaries now equals the published one in every year.

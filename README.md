@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9014). Function
+> **Experimental.** This is a development version (0.0.0.9015). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -93,6 +93,13 @@ sh_areas(lahs, la = -c("Hackney", "Islington"))   # a minus sign leaves places o
 sh_totals(lahs, measure = "council_stock", by = "region")   # by region, county, combined authority or "la"
 sh_plot(lahs, measure = "council_stock", la = "Hackney")
 sh_map(lahs, measure = "council_stock", year = 2023, region = "South East")
+```
+
+Every chart and map says where its figures came from, underneath. To write your own caption, turn that off and add yours.
+
+```r
+sh_plot(lahs, measure = "council_stock", la = "Hackney", cite = FALSE) +
+  ggplot2::labs(caption = "My own caption")
 ```
 
 **5. See what a figure means and where it came from.**
