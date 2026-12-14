@@ -12,7 +12,9 @@ sh_rtb_quarterly(years = NULL, geography = "as_published", refresh = FALSE)
 \value{
 A tibble with one row per local authority and quarter:
 \code{rtb_sales} (homes), \code{rtb_receipts} (thousands of pounds, \code{NA}
-before 2012-13) and \code{rtb_receipt_per_sale} (pounds).
+before 2012-13), \code{rtb_receipt_per_sale} (pounds) and \code{flag}, which
+is \verb{[assumed zero]} where the figure rests on an empty cell counted
+as none by assumption and \code{NA} otherwise.
 }
 \description{
 Council homes sold under Right to Buy in each quarter and the money
@@ -30,11 +32,16 @@ have to be added up, and an empty cell is counted as none only where
 LAHS records no Right to Buy sales by that council in that year, as it
 does for councils that had transferred their homes. Any other empty
 cell stays empty, and the merged area is then \code{NA} and flagged
-\verb{[incomplete]}. From 2008-09 England's total on latest boundaries
-equals the published one. For 2006-07 and 2007-08 LAHS has no figure
-for about 120 councils, so some merged areas are \code{NA} and the total
-falls short. Use \code{geography = "as_published"} for England in those
-two years.
+\verb{[incomplete]}.
+
+In 2006-07 and 2007-08 LAHS has no Right to Buy figure for councils
+that had transferred their homes. For those, an empty cell is counted
+as none where LAHS has no sales figure and records a council stock of
+zero, or of fewer than 100 homes (the most is 51). This is an
+assumption, not a published figure, so the \code{flag} column says
+\verb{[assumed zero]} on every figure that rests on one, and the console
+gives the count. With it, England's total on latest boundaries equals
+the published one in every year.
 }
 
 \examples{
