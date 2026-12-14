@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9008
+
+* Charts and maps keep their source line after 'dplyr' has been used on a table. `group_by()` with `mutate()` drops what a table carries, so the source is then worked out from what the table holds. Tables joined from two files, such as `sh_rents()`, now name both.
+
 # socialhousingR 0.0.0.9007
 
 * A map of change puts the middle colour at zero: with the default colours, blue is a fall, white no change and red a rise. Maps of values that are all above zero are unchanged.
