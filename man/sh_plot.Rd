@@ -12,7 +12,8 @@ sh_plot(
   years = NULL,
   value = "value",
   county = NULL,
-  combined_authority = NULL
+  combined_authority = NULL,
+  cite = TRUE
 )
 }
 \arguments{
@@ -35,6 +36,11 @@ after \code{\link[=sh_deflate]{sh_deflate()}} or \code{"per_person"} after \code
 
 \item{county, combined_authority}{Counties or combined authorities to
 show; every authority in them gets a line. \code{sh_areas()} lists them.}
+
+\item{cite}{\code{TRUE} (the default) puts the source under the chart, with
+what the figure measures. \code{FALSE} leaves the caption off, for when
+you want to write your own with \code{+ ggplot2::labs(caption = ...)}.
+\code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
 }
 \value{
 A \code{ggplot} object.

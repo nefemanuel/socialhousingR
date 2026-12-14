@@ -15,7 +15,8 @@ sh_map(
   refresh = FALSE,
   county = NULL,
   combined_authority = NULL,
-  colours = NULL
+  colours = NULL,
+  cite = TRUE
 )
 }
 \arguments{
@@ -55,6 +56,13 @@ values are a change, some below zero and some above, white is put at
 zero, so blue is a fall and red a rise. Use
 \code{colours = "viridis"} for a scale that is readable in greyscale and
 by colour-blind readers.}
+
+\item{cite}{\code{TRUE} (the default) puts the source and the boundary
+credit under the map. \code{FALSE} leaves the caption off, for when you
+want to write your own with \code{+ ggplot2::labs(caption = ...)}. A map
+drawn on the package's boundaries must still credit the Office for
+National Statistics and Ordnance Survey when it is published.
+\code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
 }
 \value{
 A \code{ggplot} object.
