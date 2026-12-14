@@ -1,10 +1,11 @@
 #' Open the worksheet
 #'
-#' A worksheet that goes from loading a table to fixed effects and
-#' multilevel models in about an hour, with a short task at the end of
-#' each part and the answers at the bottom. It asks one question
-#' throughout: do places that build more social rent homes have shorter
-#' waiting lists?
+#' A case study that goes from loading a table to fixed effects and
+#' multilevel models in about an hour. A research lead asks whether
+#' councils that build more social rent homes have shorter waiting lists,
+#' two analysts disagree, and each scene tests one of their ideas, states
+#' what the model assumes and ends with a task. The tests and packages
+#' used are listed with references, and the answers are at the bottom.
 #'
 #' It is an 'R Markdown' file. Copy it somewhere, open it and run it a
 #' part at a time, or knit it. It needs the 'dplyr', 'ggplot2', 'plm',
