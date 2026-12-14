@@ -50,7 +50,9 @@ show, for example \code{county = "Kent"} or
 \item{colours}{Colours for the scale, from the lowest value to the
 highest, for example \code{c("blue", "red")} or
 \code{c("navy", "gold")}. Left as \code{NULL}, the scale runs from blue for
-the lowest value through white to red for the highest. Use
+the lowest value through white to red for the highest. When the
+values are a change, some below zero and some above, white is put at
+zero, so blue is a fall and red a rise. Use
 \code{colours = "viridis"} for a scale that is readable in greyscale and
 by colour-blind readers.}
 }
