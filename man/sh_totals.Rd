@@ -6,7 +6,8 @@
 \usage{
 sh_totals(
   data,
-  by = c("england", "region", "county", "combined_authority", "la")
+  by = c("england", "region", "county", "combined_authority", "la"),
+  measure = NULL
 )
 }
 \arguments{
@@ -20,6 +21,12 @@ several rows for each, such as sales by scheme from \code{\link[=sh_sales]{sh_sa
 stock by landlord from \code{\link[=sh_rsh]{sh_rsh()}}. A table that already has one row
 for each authority and period comes back with its figures unchanged,
 averages and rates included.}
+
+\item{measure}{Which measures to total, when the table holds more
+than you want: column names for a wide table, such as
+\code{measure = "rtb_sales"} for the full LAHS table from \code{\link[=sh_load]{sh_load()}}, or
+values of the \code{measure} column for a long one. \code{NULL} totals
+everything that can be added.}
 }
 \value{
 A tibble with one row per place and period. \code{la_code} and
