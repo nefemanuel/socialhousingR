@@ -167,6 +167,8 @@ sh_plot(regions)
 sh_map(rsh, measure = "ha_social_rent_net")     # council rents are in sh_rents()
 ```
 
+<img src="man/figures/ha-rent-map.png" alt="Map of average weekly housing association net social rent by local authority, England, 2025-26" width="680">
+
 **A map of change.** `ha_homes` counts housing association homes in each district on 1 April. This works out the change in each London borough between 2010 and 2025 and maps it. On a map of change white is no change, blue a fall and red a rise. London as a whole went from 370,300 to 431,040 homes.
 
 ```r
@@ -182,7 +184,7 @@ sh_map(change, value = "change", region = "London") +
        subtitle = "1 April 2010 to 1 April 2025", fill = "% change")
 ```
 
-<img src="man/figures/ha-homes-change-london.svg" alt="Map of London boroughs shaded by the percentage change in housing association homes between 1 April 2010 and 1 April 2025" width="620">
+<img src="man/figures/ha-homes-change-london.png" alt="Map of London boroughs shaded by the percentage change in housing association homes between 1 April 2010 and 1 April 2025" width="620">
 
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 
@@ -237,7 +239,7 @@ ggplot(tenure, aes(period_end, value / 1e6, colour = tenure)) +
   theme(legend.position = "bottom")
 ```
 
-<img src="man/figures/tenure-england.svg" alt="Line chart of homes in England by tenure, 1961 to 2025: owner occupied, private rented, council, housing association and other public sector" width="680">
+<img src="man/figures/tenure-england.png" alt="Line chart of homes in England by tenure, 1961 to 2025: owner occupied, private rented, council, housing association and other public sector" width="680">
 
 **Council and housing association rents.** `rents` has the average weekly rent in each district for both kinds of landlord, to 2022-23, in the pounds of each year.
 
@@ -270,7 +272,7 @@ sh_plot(lahs, measure = "waiting_list", la = c("Hackney", "Islington"))   # two 
 sh_areas(lahs, region = "London", la = -c("Hackney", "Islington"))        # London without them
 ```
 
-More examples, with the map, are on the [package page](https://nefemanuel.github.io/r-package/).
+More examples are on the [package page](https://nefemanuel.github.io/r-package/).
 
 ## What is in it
 
