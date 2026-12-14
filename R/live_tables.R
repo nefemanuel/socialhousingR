@@ -197,7 +197,11 @@ sh_live_table <- function(table = NULL, years = NULL,
     out <- out[out$year_start %in% years, , drop = FALSE]
   }
   if (geography == "current") {
-    out <- live_to_current(out)
+    # Tables 691 and 692 leave a cell empty for a council that owned no
+    # homes. Where LAHS records no Right to Buy sales by that council in
+    # that year the cell counts as none. Any other empty cell stays empty.
+    no_sales <- if (id %in% c("691", "692")) rtb_no_sales(out) else NULL
+    out <- live_to_current(out, no_sales)
     n_inc <- sum(out$flag %in% "[incomplete]")
     if (n_inc) {
       cli::cli_warn(c(
@@ -408,7 +412,7 @@ live_parse <- function(rows, spec) {
 # boundary change, mapped to the code the lookup table uses.
 live_code_alias <- c(E08000038 = "E08000016", E08000039 = "E08000019")
 
-live_to_current <- function(out) {
+live_to_current <- function(out, no_sales = NULL) {
   # Cells marked not applicable (an authority that did not exist yet) are
   # left out so they do not blank the total for the area.
   out <- out[!(is.na(out$value) & out$flag %in% "[z]"), , drop = FALSE]
@@ -417,6 +421,13 @@ live_to_current <- function(out) {
   swap <- code %in% names(live_code_alias)
   code[swap] <- unname(live_code_alias[code[swap]])
   i <- match(code, look$la_code)
+  # An empty cell counts as none where LAHS records no Right to Buy sales
+  # by that council in that year. Any other empty cell stays empty.
+  if (!is.null(no_sales) && nrow(no_sales)) {
+    none <- is.na(out$value) &
+      paste(code, out$year_start) %in% paste(no_sales$la_code, no_sales$year_start)
+    out$value[none] <- 0
+  }
   # The same goes for an empty cell in a year the authority did not exist,
   # however the table marks it: tables 691 and 692 use "..", not "[z]".
   ended <- look$last_year[i] < max(look$last_year)    # the rest are still in place
@@ -444,4 +455,26 @@ live_to_current <- function(out) {
   res$flag <- ifelse(single, res$flag, ifelse(is.na(total), "[incomplete]", "[aggregated]"))
   rownames(res) <- NULL
   res
+}
+
+# Council-years in which LAHS records no Right to Buy sales, for the
+# councils with an empty cell in a quarterly table. If LAHS cannot be
+# read the cells stay empty and the console says so.
+rtb_no_sales <- function(out) {
+  gap <- out[is.na(out$value) & !(out$flag %in% "[z]"), , drop = FALSE]
+  if (!nrow(gap)) return(NULL)
+  code <- gap$la_code
+  swap <- code %in% names(live_code_alias)
+  code[swap] <- unname(live_code_alias[code[swap]])
+  lahs <- tryCatch(
+    suppressWarnings(suppressMessages(
+      sh_lahs("rtb_sales", years = sort(unique(gap$year_start)), geography = "as_published"))),
+    error = function(e) NULL)
+  if (is.null(lahs) || !all(c("la_code", "year_start", "rtb_sales") %in% names(lahs))) {
+    cli::cli_inform(c("i" = "LAHS could not be read, so empty cells for councils that owned no homes are left as {.code NA}."))
+    return(NULL)
+  }
+  zero <- lahs[!is.na(lahs$rtb_sales) & lahs$rtb_sales == 0 & lahs$la_code %in% code,
+               c("la_code", "year_start"), drop = FALSE]
+  as.data.frame(zero)
 }

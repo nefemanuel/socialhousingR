@@ -172,10 +172,17 @@ topic_tables <- function(tables, landlord, years, geography, drop, refresh) {
 #' only when the quarter matters.
 #'
 #' @section Empty cells:
-#' The tables mark a cell `..` where a council gave no figure. That is not
-#' a zero: the sales are not known. With `geography = "latest"` a merged
-#' area is `NA` in any quarter where one of its former councils has an
-#' empty cell, so for England's total use `geography = "as_published"`.
+#' The tables mark a cell `..` where a council gave no figure. As
+#' published, those cells are `NA`. With `geography = "latest"` councils
+#' have to be added up, and an empty cell is counted as none only where
+#' LAHS records no Right to Buy sales by that council in that year, as it
+#' does for councils that had transferred their homes. Any other empty
+#' cell stays empty, and the merged area is then `NA` and flagged
+#' `[incomplete]`. From 2008-09 England's total on latest boundaries
+#' equals the published one. For 2006-07 and 2007-08 LAHS has no figure
+#' for about 120 councils, so some merged areas are `NA` and the total
+#' falls short. Use `geography = "as_published"` for England in those
+#' two years.
 #' @param years,geography,refresh Passed to [sh_live_table()].
 #' @return A tibble with one row per local authority and quarter:
 #'   `rtb_sales` (homes), `rtb_receipts` (thousands of pounds, `NA`
