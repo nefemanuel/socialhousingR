@@ -225,3 +225,17 @@ test_that("a table joined from two files names both", {
   attr(x, "sh_source") <- list(list(source = "Live Table 702"), list(source = "Live Table 704"))
   expect_equal(source_line(x), "Live Table 702, Live Table 704")
 })
+
+test_that("a chart in real terms says which year's prices", {
+  skip_if_not_installed("ggplot2")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs("rtb_discount", years = 2015:2022))
+  x <- suppressMessages(sh_deflate(sh_totals(x), value = "rtb_discount"))
+  long <- data.frame(la_code = x$la_code, la_name = x$la_name, year = x$year, year_start = x$year_start,
+                     measure = "rtb_discount", value = x$rtb_discount, value_real = x$value_real,
+                     price_year = x$price_year, stringsAsFactors = FALSE)
+  p <- suppressMessages(sh_plot(long, value = "value_real"))
+  expect_match(p$labels$title, "real terms, 2025-26 prices", fixed = TRUE)
+  long$price_year <- NULL
+  expect_match(suppressMessages(sh_plot(long, value = "value_real"))$labels$title, "(real terms)", fixed = TRUE)
+})
