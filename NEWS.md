@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9013
+
+* Quarterly Right to Buy on latest boundaries (`sh_rtb_quarterly()`, `sh_rtb()`, live tables 691 and 692): an empty cell is counted as none where LAHS records no Right to Buy sales by that council in that year, as it does for councils that had transferred their homes. Any other empty cell stays `NA`. From 2008-09 England's total on latest boundaries now equals the published one (10,575 in 2019-20). For 2006-07 and 2007-08 LAHS has no figure for about 120 councils, so those two years still fall short.
+
 # socialhousingR 0.0.0.9012
 
 * Worksheet: the Hausman test is no longer read as showing council levels are unrelated to building. The within-between model is the check, and it finds they are related (difference 0.68, standard error 0.33). The two-way slope is given with its confidence interval and described as no detectable link. `latest` is created before its first use, the lagged model uses `plm::lag()`, and the random slope coefficients are printed.
