@@ -210,6 +210,9 @@ tenure <- hbt %>%
 
 ggplot(tenure, aes(period_end, value / 1e6, colour = tenure)) +
   geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("Owner occupied" = "#0072B2", "Private rented" = "#D55E00",
+                                 "Council" = "#009E73", "Housing association" = "#CC79A7",
+                                 "Other public sector" = "#999999")) +
   labs(title = "Homes by tenure, England", x = NULL, y = "Million homes", colour = NULL,
        caption = "Source: MHCLG, live table 104.") +
   theme_minimal() +
@@ -225,8 +228,8 @@ rents %>%
   filter(la_name %in% c("Hackney", "Islington"), year == "2022-23") %>%
   select(la_name, landlord, value)
 #> Hackney     local_authority       107.67
-#> Hackney     housing_association   128.57
 #> Islington   local_authority       127.91
+#> Hackney     housing_association   128.57
 #> Islington   housing_association   136.13
 ```
 
