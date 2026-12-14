@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9014
+
+* Quarterly Right to Buy on latest boundaries, 2006-07 and 2007-08: where LAHS has no sales figure and records a council stock of zero, or of fewer than 100 homes, an empty cell is counted as none. These are assumptions, so every figure that rests on one is flagged `[assumed zero]`, `sh_rtb_quarterly()` has a `flag` column, and the console gives the count. England's total on latest boundaries now equals the published one in every year.
+* The worksheet calls its parts scenarios.
+
 # socialhousingR 0.0.0.9013
 
 * Quarterly Right to Buy on latest boundaries (`sh_rtb_quarterly()`, `sh_rtb()`, live tables 691 and 692): an empty cell is counted as none where LAHS records no Right to Buy sales by that council in that year, as it does for councils that had transferred their homes. Any other empty cell stays `NA`. From 2008-09 England's total on latest boundaries now equals the published one (10,575 in 2019-20). For 2006-07 and 2007-08 LAHS has no figure for about 120 councils, so those two years still fall short.
