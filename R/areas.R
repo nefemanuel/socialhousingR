@@ -395,6 +395,11 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #'   `la_name` hold the code and name of the place, so the result can go
 #'   straight into [sh_plot()] and [sh_compare()]; `area_type` says what
 #'   kind of place it is and `authorities` how many were added.
+#' @param measure Which measures to total, when the table holds more
+#'   than you want: column names for a wide table, such as
+#'   `measure = "rtb_sales"` for the full LAHS table from [sh_load()], or
+#'   values of the `measure` column for a long one. `NULL` totals
+#'   everything that can be added.
 #' @seealso [sh_areas()] to keep the authorities in a place without
 #'   adding them.
 #' @examples
@@ -425,11 +430,13 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' empty <- sh_lahs(c("vacant_council", "vacancy_rate"), years = 2024)
 #' sh_totals(empty, by = "region")
 #' @export
-sh_totals <- function(data, by = c("england", "region", "county", "combined_authority", "la")) {
+sh_totals <- function(data, by = c("england", "region", "county", "combined_authority", "la"),
+                      measure = NULL) {
   check_frame(data)
   by <- arg_match(by)
   keep_attr <- attributes(data)[c("sh_source", "sh_notes", "title")]
   d <- as.data.frame(data, stringsAsFactors = FALSE)
+  if (!is.null(measure)) d <- totals_pick(d, measure_as_named(check_names(measure, "measure"), data))
   d <- d[!is.na(d$la_code), , drop = FALSE]
   if (!nrow(d)) {
     cli::cli_abort(c(
@@ -567,4 +574,32 @@ sh_totals <- function(data, by = c("england", "region", "county", "combined_auth
     ), .frequency = "once", .frequency_id = "socialhousingR_early_totals")
   }
   res
+}
+
+# Keep only the measures asked for before totalling: columns of a wide
+# table, or rows of a long one.
+totals_pick <- function(d, measure, call = rlang::caller_env()) {
+  if ("value" %in% names(d)) {
+    keys <- intersect(c("measure", "code"), names(d))
+    if (!length(keys)) {
+      cli::cli_abort("This table has no {.field measure} column to choose {.arg measure} from.",
+                     class = "socialhousingR_bad_argument", call = call)
+    }
+    hit <- Reduce(`|`, lapply(keys, function(k) tolower(d[[k]]) %in% tolower(measure)))
+    have <- unique(unlist(lapply(keys, function(k) d[[k]])))
+  } else {
+    num <- names(d)[vapply(d, is.numeric, logical(1))]
+    have <- setdiff(num, c("year_start", "year_end", "quarter"))
+    hit <- measure %in% have
+  }
+  if (!any(hit) || (!"value" %in% names(d) && !all(hit))) {
+    missing <- if ("value" %in% names(d)) measure else measure[!hit]
+    near <- near_matches(missing, have)
+    cli::cli_abort(c(
+      "{.val {missing}} {?is/are} not in this table.",
+      "i" = if (length(near)) "Did you mean {.val {near}}?" else "It holds {.val {utils::head(have, 6)}}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  if ("value" %in% names(d)) return(d[hit, , drop = FALSE])
+  d[, setdiff(names(d), setdiff(have, measure)), drop = FALSE]
 }

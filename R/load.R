@@ -88,6 +88,9 @@ sh_load <- function(tables = NULL, years = NULL, geography = "as_published",
       failed <- c(failed, stats::setNames(conditionMessage(got)[1], t))
       next
     }
+    if (t == "rtb" && !"rtb_sales_q1" %in% names(got)) {
+      cli::cli_inform(c("i" = "The quarterly Right to Buy tables could not be read, so {.field rtb} has the annual figures only."))
+    }
     object <- paste0(prefix, t)
     assign(object, got, envir = envir)
     if (view && interactive()) utils::View(got, title = object)
@@ -134,9 +137,15 @@ load_tables <- function() {
       reads = "sh_sales()",
       read = function(years, geography) sh_sales(type = c("sale", "demolition"), years = years, geography = geography)),
     supply = list(
-      holds = "New affordable homes completed, by tenure",
+      holds = "New affordable homes started and completed, by tenure and landlord",
       reads = "sh_supply()",
-      read = function(years, geography) sh_supply(years = years, geography = geography)),
+      read = function(years, geography) sh_supply(activity = c("completions", "starts"),
+                                                  by = c("tenure", "landlord"),
+                                                  years = years, geography = geography)),
+    rtb = list(
+      holds = "Right to Buy by council and year: annual figures with the quarters beside them",
+      reads = "sh_rtb()",
+      read = function(years, geography) sh_rtb(years = years, geography = geography)),
     rsh = list(
       holds = "Regulator of Social Housing: housing association stock and rents by area",
       reads = "sh_rsh()",
@@ -153,10 +162,6 @@ load_tables <- function() {
       holds = "Average weekly rents, council and housing association (live tables 702 and 704)",
       reads = "sh_rents()",
       read = function(years, geography) sh_rents(years = years)),
-    rtb_quarterly = list(
-      holds = "Quarterly Right to Buy sales and receipts (live tables 691 and 692)",
-      reads = "sh_rtb_quarterly()",
-      read = function(years, geography) sh_rtb_quarterly(years = years, geography = geography)),
     core = list(
       holds = "CORE: new social lettings in England by letting type (table 1a)",
       reads = "sh_core(\"1a\")",

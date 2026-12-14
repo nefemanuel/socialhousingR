@@ -218,6 +218,99 @@ rtb_quarterly_join <- function(sales, receipts) {
   tibble::as_tibble(out)
 }
 
+#' Right to Buy in one table
+#'
+#' Everything the package holds on Right to Buy for each council and
+#' year, side by side: the annual figures from LAHS (sales from 1980-81,
+#' sale prices and discounts from 2011-12) and
+#' the quarterly sales and receipts from live tables 691 and 692 (2006-07
+#' to 2020-21), one column for each quarter.
+#'
+#' There is one row for each council and year, so a column can be added
+#' up without counting anything twice. The annual and the quarterly
+#' figures come from different returns and need not agree exactly.
+#'
+#' `frequency = "quarterly"` gives the quarterly tables alone, one row
+#' for each council and quarter, as [sh_rtb_quarterly()] does.
+#'
+#' If the quarterly tables cannot be read, the annual figures are still
+#' returned and the quarterly columns are left out, with a message.
+#'
+#' @param frequency `"annual"` (the default) or `"quarterly"`.
+#' @param years Financial years to keep, by their starting year.
+#' @param geography Boundaries, as in [sh_lahs()].
+#' @param refresh `TRUE` downloads the files again.
+#' @return For `"annual"`, a tibble with one row per local authority and
+#'   year: `rtb_sales`, and `rtb_sale_price` and `rtb_discount`
+#'   (thousands of pounds) from LAHS, then
+#'   `rtb_sales_q1` to `rtb_sales_q4` and `rtb_receipts_q1` to
+#'   `rtb_receipts_q4` (thousands of pounds) from the live tables. Quarter
+#'   1 is April to June. For `"quarterly"`, see [sh_rtb_quarterly()].
+#' @examples
+#' \dontshow{
+#' old <- options(socialhousingR.use_samples = TRUE)
+#' }
+#' # Annual figures only, from the sample that ships with the package
+#' rtb <- suppressMessages(sh_rtb(years = 2019))
+#' head(rtb[, c("la_name", "year", "rtb_sales", "rtb_discount")])
+#' \dontshow{
+#' options(old)
+#' }
+#' @examplesIf interactive()
+#' # England by year, then the quarters of 2012-13, when discounts rose
+#' rtb <- sh_rtb()
+#' sh_totals(rtb, measure = "rtb_sales")
+#' sh_totals(rtb[rtb$year_start == 2012, ], measure = paste0("rtb_sales_q", 1:4))
+#' @seealso [sh_sales()] for every kind of sale by scheme.
+#' @export
+sh_rtb <- function(frequency = c("annual", "quarterly"), years = NULL,
+                   geography = "as_published", refresh = FALSE) {
+  frequency <- arg_match(frequency)
+  if (frequency == "quarterly") {
+    return(sh_rtb_quarterly(years = years, geography = geography, refresh = refresh))
+  }
+  annual <- sh_lahs(c("rtb_sales", "rtb_sale_price", "rtb_discount"),
+                    years = years, geography = geography, refresh = refresh)
+  q_years <- if (is.null(years)) NULL else years[years >= 2006 & years <= 2020]
+  quarterly <- if (is.null(years) || length(q_years)) {
+    tryCatch(suppressWarnings(suppressMessages(
+      sh_rtb_quarterly(years = q_years, geography = geography, refresh = refresh))),
+      error = function(e) e)
+  } else {
+    NULL
+  }
+  if (inherits(quarterly, "error")) {
+    cli::cli_inform(c(
+      "i" = "The quarterly tables (live tables 691 and 692) could not be read, so only the annual figures are returned.",
+      " " = substr(conditionMessage(quarterly)[1], 1, 200)))
+    return(annual)
+  }
+  rtb_join(annual, quarterly)
+}
+
+# Quarterly sales and receipts as columns beside the annual figures.
+rtb_join <- function(annual, quarterly) {
+  if (is.null(quarterly) || !nrow(quarterly)) return(annual)
+  src <- c(list(attr(annual, "sh_source")), attr(quarterly, "sh_source"))
+  notes <- attr(annual, "sh_notes")
+  out <- as.data.frame(annual, stringsAsFactors = FALSE)
+  code <- quarterly$la_code
+  swap <- code %in% names(live_code_alias)
+  code[swap] <- unname(live_code_alias[code[swap]])
+  key_a <- paste(out$la_code, out$year_start)
+  for (what in c("rtb_sales", "rtb_receipts")) {
+    for (q in 1:4) {
+      rows <- quarterly$quarter == q
+      out[[paste0(what, "_q", q)]] <-
+        quarterly[[what]][rows][match(key_a, paste(code[rows], quarterly$year_start[rows]))]
+    }
+  }
+  out <- tibble::as_tibble(out)
+  attr(out, "sh_source") <- src
+  attr(out, "sh_notes") <- notes
+  out
+}
+
 #' Homes by tenure in England
 #'
 #' England's dwelling stock by tenure from 1801: owner occupied, privately
