@@ -189,3 +189,11 @@ test_that("money in thousands of pounds says so on the axis", {
   # Pounds are still pounds
   expect_equal(chart_unit("some_price", data.frame(meaning = "Average sale price"), "value"), "£")
 })
+
+test_that("a map of change puts the middle colour at zero", {
+  three <- c("#2166AC", "#F7F7F7", "#B2182B")
+  expect_equal(map_midpoint(c(-50, 10, 150), three), c(0, 0.25, 1))
+  expect_null(map_midpoint(c(5, 10, 150), three))       # all rises: spread evenly
+  expect_null(map_midpoint(c(-50, 10, 150), c("navy", "gold")))
+  expect_null(map_midpoint(c(NA_real_, NA_real_), three))
+})
