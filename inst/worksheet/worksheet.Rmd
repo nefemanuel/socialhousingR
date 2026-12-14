@@ -68,7 +68,7 @@ Environment pane. Or use the lines below.
 
 ```{r}
 dim(lahs)
-names(lahs)[1:14]
+names(lahs)
 unique(supply$tenure)
 ```
 
@@ -199,7 +199,7 @@ sh_totals(panel, measure = c("waiting_list", "social_homes"), by = "region") %>%
 **Your turn 3.** Which five councils had the most households waiting
 per 100 social homes in 2024-25?
 
-# Scenario 4. Pictures
+# Scenario 4. Plots
 
 A histogram shows the shape of one variable.
 
@@ -221,7 +221,7 @@ sh_plot(lahs, measure = "waiting_list", la = c("Hackney", "Islington", "Newham")
 sh_map(lahs, measure = "waiting_list", year = 2024, region = "London")
 ```
 
-Bob wants the picture that settles it, building against waiting lists.
+Bob wants the plot that settles it, building against waiting lists.
 Here it is for the latest year.
 
 ```{r}
@@ -249,7 +249,7 @@ and two of its neighbours.
 
 # Scenario 5. Bob's test
 
-Bob asks for a number to go with the picture. A correlation test does
+Bob asks for a number to go with the plot. A correlation test does
 that. Pearson's correlation measures a straight-line relationship, and
 Spearman's rank correlation does the same on ranks, so it is not thrown
 by a few extreme councils. Both are in base R (R Core Team, 2024).
@@ -551,8 +551,11 @@ Anna's note to the councillor says three things.
    about -0.10 to 0.20 households per 100 homes for each extra home
    built per 1,000, so a small effect either way cannot be ruled out.
 2. Bob's first result was real but misleading. Lists and building both
-   fell across England after 2011-12. Olu's hunch was also right.
-   Councils that build more over the long run have longer lists.
+   fell across England after 2011-12, and that shared fall produced the
+   association. The figures also fit Olu's hunch. Councils that build
+   more over the long run tend to have longer lists (0.73, with an
+   interval from about 0.10 to 1.37). That estimate is imprecise, and it
+   does not show that need is the reason.
 3. None of this shows what building does to a waiting list. A list
    measures who is allowed to register as well as who needs a home, and
    councils changed their rules at different times after 2012. Building
