@@ -115,6 +115,9 @@ those into zeros.
 >
 > `sh_supply(tenure = "social rent", by = "none", years = 2010:2024, geography = "latest", complete = TRUE)`
 >
+> It also returns a few homes with no council recorded, in rows with no
+> `la_code`. The join leaves those out.
+>
 > The others are `sh_lahs(c("council_stock", "waiting_list"))` and
 > `sh_ha_homes()`. Loading whole tables is the easy way to see what
 > there is. The shortcuts are quicker once you know what you want.
@@ -177,6 +180,12 @@ Anna spots two things in the table.
 
 Keep both in mind. They come back in Scene 6.
 
+The latest year on its own is used several times from here on.
+
+```{r}
+latest <- filter(panel, year == "2024-25")
+```
+
 `sh_totals()` adds councils up to regions. Give it the measures you want.
 
 ```{r}
@@ -216,8 +225,6 @@ Bob wants the picture that settles it, building against waiting lists.
 Here it is for the latest year.
 
 ```{r}
-latest <- filter(panel, year == "2024-25")
-
 ggplot(latest, aes(built_per_1000, waiting_per_100)) +
   geom_point(alpha = 0.5, colour = "#0072B2") +
   geom_smooth(method = "lm", se = TRUE, colour = "#D55E00") +
@@ -347,7 +354,16 @@ coeftest(fe_two_way, vcov = vcovHC(fe_two_way, cluster = "group"))
 ```
 
 The F test says the year levels are needed (F is 52.3). And the slope
-falls to 0.05, no longer distinguishable from zero.
+falls to 0.05, no longer distinguishable from zero. A confidence
+interval says how much that rules out.
+
+```{r}
+coefci(fe_two_way, vcov. = vcovHC(fe_two_way, cluster = "group"))
+```
+
+The interval runs from about -0.10 to 0.20. The data cannot tell a small
+fall from a small rise, but they do rule out anything like the 0.71 of
+the pooled model.
 
 So the association in Bob's pooled model came from the years. Lists and
 building fell together across England, and once each year has its own
@@ -363,7 +379,8 @@ coef(dummies)["built_per_1000"]
 ```
 
 **Your turn 6.** Homes take time to let. Add last year's building to
-the two-way model with `lag(built_per_1000)` inside the `plm()` formula.
+the two-way model with `plm::lag(built_per_1000)` inside the `plm()`
+formula.
 Is the lagged slope different from zero?
 
 # Scene 7. The councils are not all alike
@@ -383,9 +400,12 @@ re_council <- plm(waiting_per_100 ~ built_per_1000, data = panel,
 phtest(fe_council, re_council)
 ```
 
-The p-value is 0.94. The two slopes do not differ, so there is no sign
-that the council levels are related to building. A random effects model
-is reasonable here.
+The p-value is 0.94, so the test does not detect a difference between
+the two slopes. Bob takes that as a green light. Olu is more careful. A
+test that finds nothing has not shown there is nothing. Both models here
+leave out the years, and both give the same slope of 0.71 that Scene 6
+showed to be misleading. So the question stays open, and there is a
+better check than this test at the end of the scene.
 
 Olu then plots a sample of councils and they all see the same thing.
 
@@ -438,6 +458,7 @@ council too. `(1 + time | la_code)` is a random slope.
 
 ```{r}
 slopes <- lmer(waiting_per_100 ~ built_per_1000 + time + (1 + time | la_code), data = panel)
+summary(slopes)$coefficients
 as.data.frame(VarCorr(slopes))
 anova(intercepts, slopes)
 ```
@@ -450,7 +471,9 @@ about, now with a number on it.
 
 > **What the multilevel model assumes.** The council levels and trends
 > come from a normal distribution, and they are unrelated to the
-> predictors. The Hausman test supported the second part for levels.
+> predictors. The Hausman test did not detect a breach of the second
+> part, but it is a weak test here. The within-between model at the end
+> of this scene checks it directly, and does not depend on it.
 
 The slope on building is 0.43 in this model, a long way from the 0.05 of
 the two-way fixed effects model. Olu sees why. A straight line through
@@ -464,9 +487,11 @@ summary(years)$coefficients["built_per_1000", ]
 
 The slope is 0.07, close to the fixed effects answer.
 
-Finally, Bob and Olu can both be answered in one model. Split building
-into each council's average and the yearly departure from it (Mundlak,
-1978; Bell and Jones, 2015).
+Now for the check Olu promised. Split building into each council's
+average and the yearly departure from it (Mundlak, 1978; Bell and Jones,
+2015). The model then estimates the two comparisons separately, so it
+no longer has to assume that council levels are unrelated to building.
+It answers Bob and Olu in one go.
 
 ```{r}
 panel <- panel %>%
@@ -487,6 +512,23 @@ is 0.73, so places that build more do tend to have longer lists. That is
 Olu's point from Scene 1. It is a difference between places, most likely
 need driving both, and not something building does.
 
+Are the two slopes really different? Put the yearly figure and the
+council average in the same model. The slope on the average is then the
+between slope minus the within slope.
+
+```{r}
+difference <- lmer(waiting_per_100 ~ built_per_1000 + built_mean + factor(year) + (1 | la_code),
+                   data = panel)
+summary(difference)$coefficients["built_mean", ]
+```
+
+The difference is 0.68 with a standard error of 0.33, about twice its
+standard error. So council levels are related to building after all, and
+the Hausman test missed it. This is why Bell and Jones (2015) recommend
+the within-between model over choosing between fixed and random effects
+on a Hausman test. Report the within and between slopes separately, and
+do not read the between slope as an effect.
+
 **Your turn 7.** Add `(1 + time | la_code)` to the model with a level
 for each year. Does the slope on building change much?
 
@@ -503,9 +545,11 @@ for each year. Does the slope on building change much?
 
 Anna's note to the councillor says three things.
 
-1. In these figures, a council that builds more social rent homes in a
-   year does not have a shorter or longer waiting list that year, once
-   places and years are allowed for.
+1. In these figures there is no detectable link between how much a
+   council builds in a year and the length of its waiting list that
+   year, once places and years are allowed for. The interval runs from
+   about -0.10 to 0.20 households per 100 homes for each extra home
+   built per 1,000, so a small effect either way cannot be ruled out.
 2. Bob's first result was real but misleading. Lists and building both
    fell across England after 2011-12. Olu's hunch was also right.
    Councils that build more over the long run have longer lists.
@@ -529,8 +573,8 @@ doubtful figures, `sh_notes()` gives definitions and
 | Pooled regression | Ordinary least squares, t test on the slope | `lm()` | stats |
 | Fixed effects | Within estimator, one-way and two-way | `plm()` | plm (Croissant and Millo, 2008) |
 | Are the effects needed? | F test for individual and time effects | `pFtest()` | plm |
-| Standard errors | Clustered by council (Arellano, 1987) | `vcovHC()`, `coeftest()` | plm; lmtest (Zeileis and Hothorn, 2002) |
-| Fixed or random effects? | Hausman test (Hausman, 1978) | `phtest()` | plm |
+| Standard errors and intervals | Clustered by council (Arellano, 1987) | `vcovHC()`, `coeftest()`, `coefci()` | plm; lmtest (Zeileis and Hothorn, 2002) |
+| Fixed or random effects? | Hausman test (Hausman, 1978), then the within-between model as the stronger check | `phtest()`, `lmer()` | plm; lme4 |
 | Multilevel models | Random intercepts and slopes, by REML | `lmer()` | lme4 (Bates et al., 2015) |
 | Comparing multilevel models | Likelihood ratio test | `anova()` | lme4 |
 | Within and between | Within-between model (Mundlak, 1978; Bell and Jones, 2015) | `lmer()` | lme4 |
@@ -573,7 +617,10 @@ sh_plot(lahs, measure = "waiting_list", la = c("Leeds", "Bradford", "Wakefield")
 summary(lm(waiting_per_100 ~ built_per_1000, data = filter(panel, year_start >= 2015)))
 
 # 6: no. Both slopes are about 0.05 with standard errors near 0.07.
-fe_lag <- plm(waiting_per_100 ~ built_per_1000 + lag(built_per_1000), data = panel,
+# Write plm::lag(). dplyr has a lag() too, and if dplyr was loaded after
+# plm its version is used. It shifts down the whole table, across councils,
+# with no warning.
+fe_lag <- plm(waiting_per_100 ~ built_per_1000 + plm::lag(built_per_1000), data = panel,
               index = c("la_code", "year_start"), model = "within", effect = "twoways")
 coeftest(fe_lag, vcov = vcovHC(fe_lag, cluster = "group"))
 
