@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9011
+
+* The worksheet is now a case study told in scenes. It works from loaded tables, shows the reader function for each as a shortcut, states what each model assumes, adds the F tests for council and year effects and the Hausman test, and lists the tests and packages used with references.
+
 # socialhousingR 0.0.0.9010
 
 * New worksheet, from loading a table to fixed effects and multilevel models, with a task at the end of each part. `sh_worksheet()` gives its path or copies it to a folder.

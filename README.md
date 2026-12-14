@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9010). Function
+> **Experimental.** This is a development version (0.0.0.9011). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -308,7 +308,7 @@ Also in the package:
 | | |
 |---|---|
 | A walk-through | [Getting started](vignettes/socialhousingR.Rmd) |
-| A worksheet: loading, describing, plotting, correlation, fixed effects and multilevel models | [Read it with its output](https://nefemanuel.github.io/files/socialhousingR-worksheet.html), or `sh_worksheet("a/folder")` to copy the file and run it |
+| A case study worksheet: loading, describing, plotting, correlation tests, fixed effects and multilevel models | [Read it with its output](https://nefemanuel.github.io/files/socialhousingR-worksheet.html), or `sh_worksheet("a/folder")` to copy the file and run it |
 | The full guide: sources, names, boundaries, aggregates, limits | [The full guide](vignettes/guide.Rmd) |
 | Published figures reproduced, with the code | `?sh_worked_examples` |
 | Help on any function, with examples | `?sh_lahs`, `?sh_rsh`, ... |
