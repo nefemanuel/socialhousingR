@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9006). Function
+> **Experimental.** This is a development version (0.0.0.9007). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -112,16 +112,19 @@ social_rent <- sh_supply(tenure = "social rent", landlord = "local_authority")
 Typing a function with nothing in the brackets lists what it offers:
 `sh_load()`, `sh_rsh()`, `sh_core()`, `sh_live_table()`, `sh_areas()`.
 
-## Examples
+## How to load
 
-The examples start from loaded tables. Open any of them first to see what there is to chart: `View(lahs)`, `names(rents)`, `unique(finance$measure)`.
+The examples below start from loaded tables. Run this once, then open any table to see what there is to chart: `View(lahs)`, `names(rents)`, `unique(finance$measure)`.
 
 ```r
 library(socialhousingR)
 library(dplyr)
+library(ggplot2)
 
-sh_load(c("lahs", "supply", "rsh", "hbt", "rents", "finance"))   # six tables appear in your workspace
+sh_load(c("lahs", "supply", "rsh", "ha_homes", "hbt", "rents", "finance"))   # seven tables appear in your workspace
 ```
+
+## Examples
 
 **Right to Buy sales in England since 1980.** Every council's sales, added up and charted.
 
@@ -164,11 +167,26 @@ sh_plot(regions)
 sh_map(rsh, measure = "ha_social_rent_net")     # council rents are in sh_rents()
 ```
 
+**A map of change.** `ha_homes` counts housing association homes in each district on 1 April. This works out the change in each London borough between 2010 and 2025 and maps it. On a map of change white is no change, blue a fall and red a rise. London as a whole went from 370,300 to 431,040 homes.
+
+```r
+change <- ha_homes %>%
+  sh_areas(region = "London") %>%
+  group_by(la_code) %>%
+  mutate(change = 100 * (value / value[year == "2009-10"] - 1)) %>%
+  ungroup() %>%
+  filter(year == "2024-25")
+
+sh_map(change, value = "change", region = "London") +
+  labs(title = "Change in housing association homes, London",
+       subtitle = "1 April 2010 to 1 April 2025", fill = "% change")
+```
+
+<img src="man/figures/ha-homes-change-london.svg" alt="Map of London boroughs shaded by the percentage change in housing association homes between 1 April 2010 and 1 April 2025" width="620">
+
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 
 ```r
-library(ggplot2)
-
 # Council homes sold under Right to Buy, England, by year
 sold <- lahs %>%
   group_by(year_start) %>%

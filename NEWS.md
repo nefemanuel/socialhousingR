@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9007
+
+* A map of change puts the middle colour at zero: with the default colours, blue is a fall, white no change and red a rise. Maps of values that are all above zero are unchanged.
+* The README has a "How to load" section and a map of the change in housing association homes in London, 2010 to 2025.
+
 # socialhousingR 0.0.0.9006
 
 * The README examples and the five worked examples all start from loaded tables, and now include homes by tenure (`hbt`), rents (`rents`) and housing finance (`finance`).
