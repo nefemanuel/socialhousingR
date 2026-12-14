@@ -13,7 +13,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning 
 
 This is a worked case study. It follows one question from a first look
 at the data to fixed effects and multilevel models, and takes about an
-hour. Each scene ends with a task for you. Answers are at the bottom.
+hour. Each scenario ends with a task for you. Answers are at the bottom.
 
 The people in it are made up. The data and every result are real.
 
@@ -25,7 +25,7 @@ install.packages(c("remotes", "dplyr", "ggplot2", "plm", "lmtest", "lme4"))
 remotes::install_github("nefemanuel/socialhousingR", upgrade = "never")
 ```
 
-# Scene 1. Anna's question
+# Scenario 1. Anna's question
 
 Anna leads a housing research team. A councillor has asked her a plain
 question before a budget meeting.
@@ -82,7 +82,7 @@ sh_find("waiting list")
 **Your turn 1.** Use `sh_find()` to find the column that counts empty
 council homes. What is it called?
 
-# Scene 2. One table for the analysis
+# Scenario 2. One table for the analysis
 
 Bob wants to start modelling. Olu points out that the three tables first
 have to become one, with a row for each council and year.
@@ -148,7 +148,7 @@ in the year for every 1,000 social homes.
 **Your turn 2.** Two rows have no waiting list figure. Which councils
 and years are they?
 
-# Scene 3. What the figures look like
+# Scenario 3. What the figures look like
 
 Anna asks for the basics before any model.
 
@@ -178,7 +178,7 @@ Anna spots two things in the table.
 - Building of social rent homes fell over the same years, as funding
   moved to Affordable Rent.
 
-Keep both in mind. They come back in Scene 6.
+Keep both in mind. They come back in Scenario 6.
 
 The latest year on its own is used several times from here on.
 
@@ -199,7 +199,7 @@ sh_totals(panel, measure = c("waiting_list", "social_homes"), by = "region") %>%
 **Your turn 3.** Which five councils had the most households waiting
 per 100 social homes in 2024-25?
 
-# Scene 4. Pictures
+# Scenario 4. Pictures
 
 A histogram shows the shape of one variable.
 
@@ -247,7 +247,7 @@ ggsave("waiting_and_building.pdf", width = 8, height = 5.2)
 **Your turn 4.** Draw the waiting list over time for your own council
 and two of its neighbours.
 
-# Scene 5. Bob's test
+# Scenario 5. Bob's test
 
 Bob asks for a number to go with the picture. A correlation test does
 that. Pearson's correlation measures a straight-line relationship, and
@@ -287,13 +287,13 @@ of two things left out.
 
 - **Places differ.** Councils with high need may both build more and
   have longer lists, every year.
-- **Years differ.** Scene 3 showed lists and building both falling
+- **Years differ.** Scenario 3 showed lists and building both falling
   after 2011-12, across the country, for separate reasons.
 
 **Your turn 5.** Fit the pooled model for 2015-16 onwards only. What
 happens to the slope?
 
-# Scene 6. Olu's objection
+# Scenario 6. Olu's objection
 
 Olu proposes a fixed effects model. It gives each council its own
 starting level, so the slope is estimated only from changes within a
@@ -339,7 +339,7 @@ not what produced the odd result.
 > that changes over time and moves with building would still bias the
 > slope.
 
-Anna remembers the two things she spotted in Scene 3. Lists fell
+Anna remembers the two things she spotted in Scenario 3. Lists fell
 everywhere after the Localism Act, and building fell everywhere when
 funding changed. Those are exactly the kind of thing the assumption
 rules out. She asks for a level for each year as well, so that anything
@@ -383,7 +383,7 @@ the two-way model with `plm::lag(built_per_1000)` inside the `plm()`
 formula.
 Is the lagged slope different from zero?
 
-# Scene 7. The councils are not all alike
+# Scenario 7. The councils are not all alike
 
 Bob has one more objection. Fixed effects throw away every comparison
 between councils and treat the 296 levels as nuisance. He would like to
@@ -403,9 +403,9 @@ phtest(fe_council, re_council)
 The p-value is 0.94, so the test does not detect a difference between
 the two slopes. Bob takes that as a green light. Olu is more careful. A
 test that finds nothing has not shown there is nothing. Both models here
-leave out the years, and both give the same slope of 0.71 that Scene 6
+leave out the years, and both give the same slope of 0.71 that Scenario 6
 showed to be misleading. So the question stays open, and there is a
-better check than this test at the end of the scene.
+better check than this test at the end of the scenario.
 
 Olu then plots a sample of councils and they all see the same thing.
 
@@ -473,7 +473,7 @@ about, now with a number on it.
 > come from a normal distribution, and they are unrelated to the
 > predictors. The Hausman test did not detect a breach of the second
 > part, but it is a weak test here. The within-between model at the end
-> of this scene checks it directly, and does not depend on it.
+> of this scenario checks it directly, and does not depend on it.
 
 The slope on building is 0.43 in this model, a long way from the 0.05 of
 the two-way fixed effects model. Olu sees why. A straight line through
@@ -509,7 +509,7 @@ summary(within_between)$coefficients[c("built_within", "built_mean"), ]
 is 0.05, the fixed effects answer again. `built_mean` compares councils
 that build a lot on average with councils that build little. Its slope
 is 0.73, so places that build more do tend to have longer lists. That is
-Olu's point from Scene 1. It is a difference between places, most likely
+Olu's point from Scenario 1. It is a difference between places, most likely
 need driving both, and not something building does.
 
 Are the two slopes really different? Put the yearly figure and the
@@ -532,7 +532,7 @@ do not read the between slope as an effect.
 **Your turn 7.** Add `(1 + time | la_code)` to the model with a level
 for each year. Does the slope on building change much?
 
-# Scene 8. What Anna tells the councillor
+# Scenario 8. What Anna tells the councillor
 
 | Model | Slope on building | What it compares |
 |---|---:|---|
