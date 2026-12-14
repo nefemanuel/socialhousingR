@@ -203,11 +203,33 @@ test_that("an empty cell is none where LAHS records no Right to Buy sales, and N
   other_year <- live_to_current(x, transform(none, year_start = 2018L))
   expect_true(is.na(other_year$value[other_year$la_code == "E06000065"]))
 
-  # The council-years come from LAHS: zero sales only, never a missing figure.
+  # The council-years come from LAHS. Zero sales count. A missing sales
+  # figure counts only where the council owned no homes or a handful, and
+  # is marked as assumed. A missing figure with real stock does not count.
+  y <- rbind(x, row("E07000166", "Richmondshire", NA))
+  y$value[y$la_code == "E07000166"] <- NA
   local_mocked_bindings(sh_lahs = function(...) data.frame(
-    la_code = c("E07000164", "E07000167", "E07000163"), year_start = 2019L,
-    rtb_sales = c(0, NA, 0), stringsAsFactors = FALSE))
-  expect_equal(rtb_no_sales(x)$la_code, "E07000164")
+    la_code = c("E07000164", "E07000167", "E07000163", "E07000166"), year_start = 2019L,
+    rtb_sales = c(0, NA, 0, NA), council_stock = c(0, 0, 3, 1500), stringsAsFactors = FALSE))
+  got <- rtb_no_sales(y)
+  expect_equal(got$la_code, c("E07000164", "E07000167"))
+  expect_equal(got$assumed, c(FALSE, TRUE))
+  local_mocked_bindings(sh_lahs = function(...) data.frame(
+    la_code = c("E07000164", "E07000167"), year_start = 2019L,
+    rtb_sales = c(NA, NA), council_stock = c(51, 100), stringsAsFactors = FALSE))
+  few <- rtb_no_sales(x)
+  expect_equal(few$la_code, "E07000164")      # 51 homes counts, 100 does not
+
+  # An assumed zero is flagged on the area, merged or not, and never hidden.
+  both <- data.frame(la_code = c("E07000164", "E07000167"), year_start = 2019L, assumed = c(FALSE, TRUE))
+  a <- live_to_current(x, both)
+  expect_equal(a$value[a$la_code == "E06000065"], 47)
+  expect_equal(a$flag[a$la_code == "E06000065"], "[assumed zero]")
+  expect_false("[assumed zero]" %in% out$flag)   # recorded zeros are not assumptions
+  solo <- rbind(row("E09000012", "Hackney", NA))
+  s1 <- live_to_current(solo, data.frame(la_code = "E09000012", year_start = 2019L, assumed = TRUE))
+  expect_equal(s1$value, 0)
+  expect_equal(s1$flag, "[assumed zero]")
   # If LAHS cannot be read, nothing is filled.
   local_mocked_bindings(sh_lahs = function(...) stop("no connection"))
   expect_message(got <- rtb_no_sales(x), "could not be read")
@@ -225,12 +247,17 @@ test_that("England's quarterly Right to Buy sales are the same on today's bounda
   by_year <- function(d) tapply(d$value, d$year_start, sum, na.rm = TRUE)
   expect_equal(by_year(cur)[["2019"]], by_year(pub)[["2019"]])
   expect_equal(by_year(cur)[["2012"]], by_year(pub)[["2012"]])
-  # Every year from 2008-09. In 2006-07 and 2007-08 LAHS has no Right to
-  # Buy figure for about 120 councils, so their empty cells stay empty and
-  # the total on today's boundaries falls short. It must never exceed it.
-  from_2008 <- as.character(2008:2020)
-  expect_equal(by_year(cur)[from_2008], by_year(pub)[from_2008])
-  expect_true(all(by_year(cur)[c("2006", "2007")] <= by_year(pub)[c("2006", "2007")]))
+  # Every year, 2006-07 and 2007-08 included. In those two LAHS has no
+  # sales figure for councils that had transferred their homes, and the
+  # cells are counted as none by assumption and flagged.
+  expect_equal(by_year(cur), by_year(pub))
+  expect_equal(by_year(cur)[["2006"]], 17684)
+  expect_equal(by_year(cur)[["2007"]], 12044)
+  expect_false(any(cur$flag %in% "[incomplete]"))
+  expect_true(all(cur$year_start[cur$flag %in% "[assumed zero]"] %in% 2006:2007))
+  q <- suppressWarnings(sh_rtb_quarterly(geography = "latest"))
+  expect_true("flag" %in% names(q))
+  expect_true(all(c("Cornwall", "Wiltshire", "North Yorkshire") %in% q$la_name[q$year_start == 2006]))
 })
 
 test_that("the maintainer has a working address", {
