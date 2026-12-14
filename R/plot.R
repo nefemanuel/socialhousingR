@@ -17,6 +17,10 @@
 #' @param years Financial years to show, by starting year.
 #' @param value The column that holds the figures. Use `"value_real"`
 #'   after [sh_deflate()] or `"per_person"` after [sh_per_person()].
+#' @param cite `TRUE` (the default) puts the source under the chart, with
+#'   what the figure measures. `FALSE` leaves the caption off, for when
+#'   you want to write your own with `+ ggplot2::labs(caption = ...)`.
+#'   [sh_cite()] gives the wording for the source.
 #'
 #' @details
 #' If the table has several rows for an authority in one period, for
@@ -54,9 +58,10 @@
 #' @export
 sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
                     years = NULL, value = "value", county = NULL,
-                    combined_authority = NULL) {
+                    combined_authority = NULL, cite = TRUE) {
   rlang::check_installed("ggplot2", reason = "to draw plots.")
   check_frame(data)
+  check_flag(cite, "cite")
   pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
                          place_arg(rlang::enquo(county)), place_arg(rlang::enquo(combined_authority)))
   data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
@@ -93,7 +98,7 @@ sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
     ggplot2::scale_y_continuous(labels = chart_labels(d$unit)) +
     ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
                   subtitle = if (n_la > 12L && !is.null(d$title)) d$where, y = d$ylab,
-                  caption = d$caption) +
+                  caption = if (cite) d$caption) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(legend.position = "bottom", panel.grid.minor = ggplot2::element_blank(),
                    plot.title = ggplot2::element_text(face = "bold", size = 14),

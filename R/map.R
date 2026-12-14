@@ -28,6 +28,12 @@
 #'   zero, so blue is a fall and red a rise. Use
 #'   `colours = "viridis"` for a scale that is readable in greyscale and
 #'   by colour-blind readers.
+#' @param cite `TRUE` (the default) puts the source and the boundary
+#'   credit under the map. `FALSE` leaves the caption off, for when you
+#'   want to write your own with `+ ggplot2::labs(caption = ...)`. A map
+#'   drawn on the package's boundaries must still credit the Office for
+#'   National Statistics and Ordnance Survey when it is published.
+#'   [sh_cite()] gives the wording for the source.
 #'
 #' @details
 #' The map uses today's local authorities. Tables on older boundaries have
@@ -58,8 +64,9 @@
 #' @export
 sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
-                   county = NULL, combined_authority = NULL, colours = NULL) {
+                   county = NULL, combined_authority = NULL, colours = NULL, cite = TRUE) {
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
+  check_flag(cite, "cite")
   if (is.null(colours)) colours <- c("#2166AC", "#F7F7F7", "#B2182B")
   viridis <- identical(colours, "viridis")
   if (!viridis) {
@@ -157,7 +164,7 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
     }) +
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", fy_label(year)),
-                  fill = d$unit, caption = paste(credit, collapse = "\n")) +
+                  fill = d$unit, caption = if (cite) paste(credit, collapse = "\n")) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.title = ggplot2::element_text(face = "bold", size = 14,
