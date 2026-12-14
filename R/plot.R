@@ -335,7 +335,11 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
   out$measure <- chart_title(out$measure)
   ms <- unique(out$measure)
   title <- if (length(ms) == 1L && !identical(ms, "Value")) ms else NULL
-  if (identical(value, "value_real") && !is.null(title)) title <- paste(title, "(real terms)")
+  if (identical(value, "value_real") && !is.null(title)) {
+    # sh_deflate() records the year whose prices the figures are in.
+    base <- if ("price_year" %in% names(original)) unique(stats::na.omit(original$price_year)) else character()
+    title <- paste0(title, if (length(base) == 1L) paste0(" (real terms, ", base, " prices)") else " (real terms)")
+  }
   if (identical(value, "per_person") && !is.null(title)) title <- paste(title, "per person")
   if (!is.null(from)) cli::cli_inform(c("i" = "Source: {from}"))
   credit <- chart_source(from)
