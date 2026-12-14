@@ -239,3 +239,29 @@ test_that("a chart in real terms says which year's prices", {
   long$price_year <- NULL
   expect_match(suppressMessages(sh_plot(long, value = "value_real"))$labels$title, "(real terms)", fixed = TRUE)
 })
+
+test_that("charts cite their source unless told not to", {
+  skip_if_not_installed("ggplot2")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs("council_stock"))
+  two <- unique(x$la_name)[1:2]
+  on <- suppressMessages(sh_plot(x, la = two))
+  expect_match(on$labels$caption, "Source: MHCLG", fixed = TRUE)
+  off <- suppressMessages(sh_plot(x, la = two, cite = FALSE))
+  expect_null(off$labels$caption)
+  # the user's own caption then stands alone
+  own <- off + ggplot2::labs(caption = "My caption")
+  expect_equal(own$labels$caption, "My caption")
+  expect_error(sh_plot(x, la = two, cite = "no"), class = "socialhousingR_bad_argument")
+  expect_true(isTRUE(formals(sh_plot)$cite) && isTRUE(formals(sh_map)$cite))
+})
+
+test_that("maps cite their source unless told not to", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084", "E06000001"))
+  on <- suppressMessages(sh_map(toy(), boundaries = shp))
+  expect_true(nzchar(on$labels$caption))
+  off <- suppressMessages(sh_map(toy(), boundaries = shp, cite = FALSE))
+  expect_null(off$labels$caption)
+})
