@@ -197,3 +197,31 @@ test_that("a map of change puts the middle colour at zero", {
   expect_null(map_midpoint(c(-50, 10, 150), c("navy", "gold")))
   expect_null(map_midpoint(c(NA_real_, NA_real_), three))
 })
+
+test_that("a chart still names its source after dplyr has dropped it", {
+  skip_if_not_installed("dplyr")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  x <- suppressMessages(sh_lahs("council_stock"))
+  bare <- as.data.frame(x)
+  attr(bare, "sh_source") <- NULL
+  attr(bare, "sh_notes") <- NULL
+  expect_equal(source_line(bare), "LAHS")
+  # Live tables are told by their code, sales and supply by their columns
+  live <- data.frame(la_code = "E09000012", code = "live_table_115", measure = "housing_association_stock",
+                     value = 1, stringsAsFactors = FALSE)
+  expect_equal(source_line(live), "Live Table 115")
+  expect_match(chart_source(source_line(live)), "Source: MHCLG, Live Table 115.", fixed = TRUE)
+  s <- as.data.frame(suppressMessages(sh_sales())); attr(s, "sh_source") <- NULL
+  expect_match(source_line(s), "sales and demolitions")
+  # A table of the user's own has no source to give
+  expect_null(source_line(data.frame(a = 1)))
+  # A grouped change, as in the README, keeps a source
+  g <- dplyr::ungroup(dplyr::mutate(dplyr::group_by(x, la_code), change = council_stock - council_stock[1]))
+  expect_equal(source_line(g), "LAHS")
+})
+
+test_that("a table joined from two files names both", {
+  x <- data.frame(a = 1)
+  attr(x, "sh_source") <- list(list(source = "Live Table 702"), list(source = "Live Table 704"))
+  expect_equal(source_line(x), "Live Table 702, Live Table 704")
+})
