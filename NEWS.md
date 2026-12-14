@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9009
+
+* A chart in real terms says which year's prices it is in, for example "TA gross (real terms, 2025-26 prices)".
+* The README chart of temporary accommodation spending is in real terms, with `sh_deflate()` in the code.
+
 # socialhousingR 0.0.0.9008
 
 * Charts and maps keep their source line after 'dplyr' has been used on a table. `group_by()` with `mutate()` drops what a table carries, so the source is then worked out from what the table holds. Tables joined from two files, such as `sh_rents()`, now name both.

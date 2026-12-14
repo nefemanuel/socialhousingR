@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9008). Function
+> **Experimental.** This is a development version (0.0.0.9009). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -239,7 +239,7 @@ ggplot(tenure, aes(period_end, value / 1e6, colour = tenure)) +
 
 <img src="man/figures/tenure-england.svg" alt="Line chart of homes in England by tenure, 1961 to 2025: owner occupied, private rented, council, housing association and other public sector" width="680">
 
-**Council and housing association rents.** `rents` has the average weekly rent in each district for both kinds of landlord, to 2022-23.
+**Council and housing association rents.** `rents` has the average weekly rent in each district for both kinds of landlord, to 2022-23, in the pounds of each year.
 
 ```r
 rents %>%
@@ -251,15 +251,17 @@ rents %>%
 #> Islington   housing_association   136.13
 ```
 
-**Spending on temporary accommodation.** `finance` has council housing spending, income and capital in thousands of pounds, with the measure named in the `measure` column. `unique(finance$measure)` lists them.
+**Spending on temporary accommodation, in real terms.** `finance` has council housing spending, income and capital in thousands of pounds, with the measure named in the `measure` column. `unique(finance$measure)` lists them. Money in the package is in cash terms, the pounds of the year it was spent. `sh_deflate()` adds a `value_real` column in the prices of the latest year, here 2025-26, using the GDP deflator. In cash terms this spending rose 3.7 times between 2008-09 and 2024-25. In real terms it rose 2.5 times.
 
 ```r
 ta <- sh_totals(finance, measure = "ta_gross") %>%
-  filter(year_start <= 2024)
-sh_plot(ta)
+  filter(year_start <= 2024) %>%
+  sh_deflate()
+
+sh_plot(ta, value = "value_real")
 ```
 
-<img src="man/figures/ta-spend-england.svg" alt="Line chart of gross spending on temporary accommodation by councils in England, 2008-09 to 2024-25, in thousands of pounds" width="680">
+<img src="man/figures/ta-spend-england.svg" alt="Line chart of gross spending on temporary accommodation by councils in England, 2008-09 to 2024-25, in thousands of pounds at 2025-26 prices" width="680">
 
 **One place, or everywhere but a few.**
 
