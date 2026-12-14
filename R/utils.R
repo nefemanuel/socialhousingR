@@ -59,8 +59,17 @@ set_provenance <- function(x, source, url, retrieved) {
 # A short name for where a table came from, with the publisher's codes of
 # the measures in it: "LAHS (a1a, cc1a)", "Live Table 115".
 source_line <- function(data, measures = NULL) {
-  src <- attr(data, "sh_source")$source
-  if (is.null(src)) return(NULL)
+  from <- attr(data, "sh_source")
+  # A table joined from several files carries a source for each.
+  src <- if (!is.null(from$source)) from$source else
+    unlist(lapply(from, function(s) if (is.list(s)) s$source), use.names = FALSE)
+  # 'dplyr' drops what a table carries when it is grouped and changed, so
+  # the source is then worked out from what the table holds.
+  if (is.null(src) || !length(src)) return(guess_source(data))
+  if (length(src) > 1L) {
+    return(paste(sub(" open data$", "", sub(" \\(MHCLG\\)$", "",
+      sub("^Local Authority Housing Statistics.*$", "LAHS", unique(src)))), collapse = ", "))
+  }
   short <- src
   if (grepl("Local Authority Housing Statistics", src)) short <- "LAHS"
   if (grepl("^Revenue outturn multi-year", src, ignore.case = TRUE)) short <- "Revenue outturn"
@@ -473,4 +482,33 @@ recoded <- function(code) {
     as.integer(n_parts[lk$current_code]) == 1L
   m <- match(code, lk$la_code[same])
   ifelse(is.na(m), code, lk$current_code[same][m])
+}
+
+# The source of a table that no longer says where it came from, told from
+# its contents: the code of a live table, the columns only one source has,
+# or the names of its measures in the catalogue.
+guess_source <- function(data) {
+  if (!is.data.frame(data)) return(NULL)
+  nm <- names(data)
+  if ("code" %in% nm) {
+    live <- unique(regmatches(as.character(data$code), regexpr("^live_table_[0-9]+", as.character(data$code))))
+    if (length(live)) return(paste(sub("^live_table_", "Live Table ", sort(live)), collapse = ", "))
+  }
+  if (all(c("disposal_scheme", "disposal_type") %in% nm)) return("Social housing sales and demolitions")
+  if (all(c("activity", "tenure") %in% nm)) return("Affordable housing supply open data")
+  cat <- sh_extdata("measures.csv")
+  held <- c(nm, if ("measure" %in% nm) unique(as.character(data$measure)))
+  hit <- unique(cat$source[cat$name %in% held])
+  hit <- hit[!is.na(hit)]
+  if (!length(hit)) return(NULL)
+  label <- c(lahs = "LAHS", rsh = "Regulator of Social Housing SDR",
+             finance = "Revenue outturn (RO4, RS) and capital outturn (COR)",
+             supply = "Affordable housing supply open data",
+             sales = "Social housing sales and demolitions", core = "CORE lettings")
+  out <- unname(label[intersect(names(label), hit)])
+  if ("live_table" %in% hit) {
+    codes <- unique(cat$code[cat$source == "live_table" & cat$name %in% held])
+    out <- c(out, sub("^live_table_", "Live Table ", codes))
+  }
+  if (length(out)) paste(out, collapse = ", ") else NULL
 }
