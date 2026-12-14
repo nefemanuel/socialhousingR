@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9010
+
+* New worksheet, from loading a table to fixed effects and multilevel models, with a task at the end of each part. `sh_worksheet()` gives its path or copies it to a folder.
+
 # socialhousingR 0.0.0.9009
 
 * A chart in real terms says which year's prices it is in, for example "TA gross (real terms, 2025-26 prices)".
