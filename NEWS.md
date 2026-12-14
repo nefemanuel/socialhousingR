@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9017
+
+* Worksheet: Scenario 1 prints the first 25 column names of `lahs`, since the table has more than 600.
+
 # socialhousingR 0.0.0.9016
 
 * Worksheet: Scenario 4 is called Plots, and Scenario 1 prints every column name of `lahs`.
