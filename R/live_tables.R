@@ -202,6 +202,10 @@ sh_live_table <- function(table = NULL, years = NULL,
     # that year the cell counts as none. Any other empty cell stays empty.
     no_sales <- if (id %in% c("691", "692")) rtb_no_sales(out) else NULL
     out <- live_to_current(out, no_sales)
+    n_assumed <- sum(out$flag %in% "[assumed zero]")
+    if (n_assumed) {
+      cli::cli_inform(c("i" = "{n_assumed} figure{?s} rest{?s/} on an empty cell counted as none because LAHS has no sales figure and records no council homes there, or fewer than {rtb_few_homes}. They are flagged {.val [assumed zero]}."))
+    }
     n_inc <- sum(out$flag %in% "[incomplete]")
     if (n_inc) {
       cli::cli_warn(c(
@@ -423,10 +427,15 @@ live_to_current <- function(out, no_sales = NULL) {
   i <- match(code, look$la_code)
   # An empty cell counts as none where LAHS records no Right to Buy sales
   # by that council in that year. Any other empty cell stays empty.
+  # Where LAHS has no sales figure at all and the council owned no homes,
+  # the cell is also counted as none, and flagged as an assumption.
+  assumed <- rep(FALSE, nrow(out))
   if (!is.null(no_sales) && nrow(no_sales)) {
-    none <- is.na(out$value) &
-      paste(code, out$year_start) %in% paste(no_sales$la_code, no_sales$year_start)
+    m <- match(paste(code, out$year_start), paste(no_sales$la_code, no_sales$year_start))
+    none <- is.na(out$value) & !is.na(m)
     out$value[none] <- 0
+    assumed <- none & (if ("assumed" %in% names(no_sales)) no_sales$assumed[m] %in% TRUE else FALSE)
+    out$flag[assumed] <- "[assumed zero]"
   }
   # The same goes for an empty cell in a year the authority did not exist,
   # however the table marks it: tables 691 and 692 use "..", not "[z]".
@@ -437,6 +446,7 @@ live_to_current <- function(out, no_sales = NULL) {
     out <- out[!absent, , drop = FALSE]
     code <- code[!absent]
     i <- i[!absent]
+    assumed <- assumed[!absent]
   }
   cur_code <- ifelse(is.na(i), code, look$current_code[i])
   cur_name <- ifelse(is.na(i), out$la_name, look$current_name[i])
@@ -453,13 +463,23 @@ live_to_current <- function(out, no_sales = NULL) {
   single <- n == 1L
   res$raw <- ifelse(single, res$raw, NA_character_)
   res$flag <- ifelse(single, res$flag, ifelse(is.na(total), "[incomplete]", "[aggregated]"))
+  # A total that rests on an assumed zero says so, whether or not it is merged.
+  rests <- as.integer(rowsum(as.integer(assumed), f, reorder = TRUE)) > 0L
+  res$flag[rests & !is.na(total)] <- "[assumed zero]"
   rownames(res) <- NULL
   res
 }
 
-# Council-years in which LAHS records no Right to Buy sales, for the
-# councils with an empty cell in a quarterly table. If LAHS cannot be
-# read the cells stay empty and the console says so.
+# A council with fewer homes than this and no sales figure in LAHS is
+# taken to have sold none. The councils concerned had transferred their
+# homes and kept none or a handful (the most is 51).
+rtb_few_homes <- 100
+
+# Council-years in which an empty cell in a quarterly table counts as
+# none. LAHS records no Right to Buy sales (`assumed` is FALSE), or LAHS
+# has no sales figure and records that the council owned no homes, or
+# fewer than `rtb_few_homes` (`assumed` is TRUE). If LAHS cannot be read the cells stay empty and
+# the console says so.
 rtb_no_sales <- function(out) {
   gap <- out[is.na(out$value) & !(out$flag %in% "[z]"), , drop = FALSE]
   if (!nrow(gap)) return(NULL)
@@ -468,13 +488,18 @@ rtb_no_sales <- function(out) {
   code[swap] <- unname(live_code_alias[code[swap]])
   lahs <- tryCatch(
     suppressWarnings(suppressMessages(
-      sh_lahs("rtb_sales", years = sort(unique(gap$year_start)), geography = "as_published"))),
+      sh_lahs(c("rtb_sales", "council_stock"), years = sort(unique(gap$year_start)),
+              geography = "as_published"))),
     error = function(e) NULL)
   if (is.null(lahs) || !all(c("la_code", "year_start", "rtb_sales") %in% names(lahs))) {
     cli::cli_inform(c("i" = "LAHS could not be read, so empty cells for councils that owned no homes are left as {.code NA}."))
     return(NULL)
   }
-  zero <- lahs[!is.na(lahs$rtb_sales) & lahs$rtb_sales == 0 & lahs$la_code %in% code,
-               c("la_code", "year_start"), drop = FALSE]
-  as.data.frame(zero)
+  lahs <- as.data.frame(lahs[lahs$la_code %in% code, , drop = FALSE])
+  stock <- if ("council_stock" %in% names(lahs)) lahs$council_stock else rep(NA_real_, nrow(lahs))
+  recorded <- !is.na(lahs$rtb_sales) & lahs$rtb_sales == 0
+  no_homes <- is.na(lahs$rtb_sales) & !is.na(stock) & stock < rtb_few_homes
+  zero <- lahs[recorded | no_homes, c("la_code", "year_start"), drop = FALSE]
+  zero$assumed <- no_homes[recorded | no_homes]
+  zero
 }

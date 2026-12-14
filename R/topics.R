@@ -178,15 +178,22 @@ topic_tables <- function(tables, landlord, years, geography, drop, refresh) {
 #' LAHS records no Right to Buy sales by that council in that year, as it
 #' does for councils that had transferred their homes. Any other empty
 #' cell stays empty, and the merged area is then `NA` and flagged
-#' `[incomplete]`. From 2008-09 England's total on latest boundaries
-#' equals the published one. For 2006-07 and 2007-08 LAHS has no figure
-#' for about 120 councils, so some merged areas are `NA` and the total
-#' falls short. Use `geography = "as_published"` for England in those
-#' two years.
+#' `[incomplete]`.
+#'
+#' In 2006-07 and 2007-08 LAHS has no Right to Buy figure for councils
+#' that had transferred their homes. For those, an empty cell is counted
+#' as none where LAHS has no sales figure and records a council stock of
+#' zero, or of fewer than 100 homes (the most is 51). This is an
+#' assumption, not a published figure, so the `flag` column says
+#' `[assumed zero]` on every figure that rests on one, and the console
+#' gives the count. With it, England's total on latest boundaries equals
+#' the published one in every year.
 #' @param years,geography,refresh Passed to [sh_live_table()].
 #' @return A tibble with one row per local authority and quarter:
 #'   `rtb_sales` (homes), `rtb_receipts` (thousands of pounds, `NA`
-#'   before 2012-13) and `rtb_receipt_per_sale` (pounds).
+#'   before 2012-13), `rtb_receipt_per_sale` (pounds) and `flag`, which
+#'   is `[assumed zero]` where the figure rests on an empty cell counted
+#'   as none by assumption and `NA` otherwise.
 #' @examplesIf interactive()
 #' # The higher discounts brought in in April 2012: sales by quarter
 #' q <- sh_rtb_quarterly(years = 2011:2013)
@@ -220,6 +227,10 @@ rtb_quarterly_join <- function(sales, receipts) {
   out$rtb_receipts <- if (is.null(receipts)) NA_real_ else receipts$value[match(key(sales), key(receipts))]
   out$rtb_receipt_per_sale <- ifelse(!is.na(out$rtb_sales) & out$rtb_sales > 0,
                                      round(1000 * out$rtb_receipts / out$rtb_sales), NA_real_)
+  # Say where a figure rests on an empty cell taken as none.
+  taken <- sales$flag %in% "[assumed zero]"
+  if (!is.null(receipts)) taken <- taken | receipts$flag[match(key(sales), key(receipts))] %in% "[assumed zero]"
+  out$flag <- ifelse(taken, "[assumed zero]", NA_character_)
   out <- out[!(is.na(out$rtb_sales) & is.na(out$rtb_receipts)), , drop = FALSE]
   if (inherits(out, "sh_tbl")) class(out) <- setdiff(class(out), "sh_tbl")
   tibble::as_tibble(out)

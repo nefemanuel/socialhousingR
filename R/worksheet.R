@@ -3,7 +3,7 @@
 #' A case study that goes from loading a table to fixed effects and
 #' multilevel models in about an hour. A research lead asks whether
 #' councils that build more social rent homes have shorter waiting lists,
-#' two analysts disagree, and each scene tests one of their ideas, states
+#' two analysts disagree, and each scenario tests one of their ideas, states
 #' what the model assumes and ends with a task. The tests and packages
 #' used are listed with references, and the answers are at the bottom.
 #'
