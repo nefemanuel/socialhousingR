@@ -23,7 +23,9 @@
 #' @param colours Colours for the scale, from the lowest value to the
 #'   highest, for example `c("blue", "red")` or
 #'   `c("navy", "gold")`. Left as `NULL`, the scale runs from blue for
-#'   the lowest value through white to red for the highest. Use
+#'   the lowest value through white to red for the highest. When the
+#'   values are a change, some below zero and some above, white is put at
+#'   zero, so blue is a fall and red a rise. Use
 #'   `colours = "viridis"` for a scale that is readable in greyscale and
 #'   by colour-blind readers.
 #'
@@ -150,7 +152,8 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
       ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
                                     option = "viridis", direction = -1)
     } else {
-      ggplot2::scale_fill_gradientn(colours = colours, labels = chart_labels(d$unit), na.value = "grey85")
+      ggplot2::scale_fill_gradientn(colours = colours, values = map_midpoint(shp$value, colours),
+                                    labels = chart_labels(d$unit), na.value = "grey85")
     }) +
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", fy_label(year)),
@@ -297,4 +300,14 @@ map_boundaries <- function(boundaries, refresh, codes, call = rlang::caller_env(
   key <- names(overlap)[which.max(overlap)]
   boundaries$la_code <- recoded(as.character(att[[key]]))
   boundaries
+}
+
+# Where each colour sits on the scale. A map of change has falls and
+# rises, and with three colours the middle one belongs at zero, so that
+# blue is a fall and red a rise. Otherwise the colours are spread evenly.
+map_midpoint <- function(value, colours) {
+  if (length(colours) != 3L || all(is.na(value))) return(NULL)
+  r <- range(value, na.rm = TRUE)
+  if ( !all(is.finite(r)) || r[1] >= 0 || r[2] <= 0) return(NULL)
+  c(0, (0 - r[1]) / (r[2] - r[1]), 1)
 }
