@@ -165,9 +165,9 @@ test_that("the help for sh_notes() says a join keeps only the first table's note
   expect_false("waiting_list" %in% suppressMessages(sh_notes(a))$name)
 })
 
-# 2b. An empty cell for a council that existed stays empty ---------------------
+# 2b. An empty cell counts as none only where LAHS records no sales ------------
 
-test_that("an empty cell for a council that existed is not counted as none", {
+test_that("an empty cell is none where LAHS records no Right to Buy sales, and NA otherwise", {
   row <- function(code, name, value) data.frame(
     nation = "England", la_code = code, la_name = name, year = "2019-20", year_start = 2019L,
     quarter = 1L, period_start = as.Date("2019-04-01"), period_end = as.Date("2019-06-30"),
@@ -175,16 +175,62 @@ test_that("an empty cell for a council that existed is not counted as none", {
     landlord = "local_authority", unit = "dwellings", value = value,
     raw = ifelse(is.na(value), "..", as.character(value)), flag = NA_character_,
     stringsAsFactors = FALSE)
-  # North Yorkshire began in 2023-24. Hambleton and Ryedale gave no figure:
-  # the return was not completed, so their sales are not known.
+  # North Yorkshire began in 2023-24. Hambleton and Ryedale had transferred
+  # their homes and the table leaves their cells empty.
   x <- rbind(row("E07000163", "Craven", 3), row("E07000164", "Hambleton", NA),
              row("E07000165", "Harrogate", 20), row("E07000166", "Richmondshire", 8),
              row("E07000167", "Ryedale", NA), row("E07000168", "Scarborough", 0),
              row("E07000169", "Selby", 16), row("E09000012", "Hackney", 9))
-  out <- live_to_current(x)
-  expect_true(is.na(out$value[out$la_code == "E06000065"]))
-  expect_equal(out$flag[out$la_code == "E06000065"], "[incomplete]")
-  expect_equal(out$value[out$la_code == "E09000012"], 9)
+  published <- sum(x$value, na.rm = TRUE)
+
+  # With nothing from LAHS, the area stays empty.
+  bare <- live_to_current(x)
+  expect_true(is.na(bare$value[bare$la_code == "E06000065"]))
+  expect_equal(bare$flag[bare$la_code == "E06000065"], "[incomplete]")
+
+  # LAHS records no sales for both: the area is complete, and England on
+  # today's boundaries equals the published total.
+  none <- data.frame(la_code = c("E07000164", "E07000167"), year_start = 2019L)
+  out <- live_to_current(x, none)
+  expect_equal(out$value[out$la_code == "E06000065"], 47)
+  expect_equal(out$flag[out$la_code == "E06000065"], "[aggregated]")
+  expect_equal(sum(out$value), published)
+
+  # LAHS covers only one of them: the other is still not known.
+  one <- live_to_current(x, none[1, ])
+  expect_true(is.na(one$value[one$la_code == "E06000065"]))
+  # A different year in LAHS does not count.
+  other_year <- live_to_current(x, transform(none, year_start = 2018L))
+  expect_true(is.na(other_year$value[other_year$la_code == "E06000065"]))
+
+  # The council-years come from LAHS: zero sales only, never a missing figure.
+  local_mocked_bindings(sh_lahs = function(...) data.frame(
+    la_code = c("E07000164", "E07000167", "E07000163"), year_start = 2019L,
+    rtb_sales = c(0, NA, 0), stringsAsFactors = FALSE))
+  expect_equal(rtb_no_sales(x)$la_code, "E07000164")
+  # If LAHS cannot be read, nothing is filled.
+  local_mocked_bindings(sh_lahs = function(...) stop("no connection"))
+  expect_message(got <- rtb_no_sales(x), "could not be read")
+  expect_null(got)
+})
+
+test_that("England's quarterly Right to Buy sales are the same on today's boundaries", {
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  have <- function(id) length(list.files(dir, pattern = paste0("^", id, "\\.(ods|xlsx|csv)$"))) > 0
+  skip_if(!have("live_table_691") || !have("lahs"), "Live table 691 and LAHS are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  pub <- suppressWarnings(sh_live_table(691, drop = "none"))
+  cur <- suppressWarnings(sh_live_table(691, drop = "none", geography = "latest"))
+  by_year <- function(d) tapply(d$value, d$year_start, sum, na.rm = TRUE)
+  expect_equal(by_year(cur)[["2019"]], by_year(pub)[["2019"]])
+  expect_equal(by_year(cur)[["2012"]], by_year(pub)[["2012"]])
+  # Every year from 2008-09. In 2006-07 and 2007-08 LAHS has no Right to
+  # Buy figure for about 120 councils, so their empty cells stay empty and
+  # the total on today's boundaries falls short. It must never exceed it.
+  from_2008 <- as.character(2008:2020)
+  expect_equal(by_year(cur)[from_2008], by_year(pub)[from_2008])
+  expect_true(all(by_year(cur)[c("2006", "2007")] <= by_year(pub)[c("2006", "2007")]))
 })
 
 test_that("the maintainer has a working address", {
