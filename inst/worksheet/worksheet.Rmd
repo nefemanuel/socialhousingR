@@ -68,7 +68,7 @@ Environment pane. Or use the lines below.
 
 ```{r}
 dim(lahs)
-names(lahs)
+names(lahs)[1:25]
 unique(supply$tenure)
 ```
 
