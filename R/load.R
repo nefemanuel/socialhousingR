@@ -126,11 +126,11 @@ load_tables <- function() {
       reads = "sh_lahs()",
       read = function(years, geography) sh_lahs(years = years, geography = geography)),
     finance = list(
-      holds = "Council housing finance: every headline measure, by council and year",
+      holds = "Council housing finance: every headline measure, for every authority and year",
       reads = "sh_housing_finance()",
       read = function(years, geography) {
         every <- sh_housing_finance()[[1]]
-        sh_housing_finance(every, years = years, geography = geography)
+        sh_housing_finance(every, authorities = "all", years = years, geography = geography)
       }),
     sales = list(
       holds = "Sales and demolitions of social housing by scheme",

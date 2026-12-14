@@ -141,6 +141,11 @@ chart_unit <- function(names, used, value) {
   if (length(names) != 1L) return(NULL)
   if (grepl("_rate$|_share$|percent|proportion", nm) || grepl("as a percentage|percentage of", text)) return("%")
   if (grepl("pounds per week|weekly|per week", text)) return("\u00a3 per week")
+  # The finance series and the LAHS totals of prices and discounts are in
+  # thousands of pounds, and the axis has to say so.
+  cat <- sh_extdata("measures.csv")
+  finance <- tolower(names) %in% tolower(cat$name[cat$source == "finance"])
+  if (finance || grepl("000's|thousands? of pounds|gbp thousands|\u00a3 ?000", text)) return("\u00a3 thousand")
   if (grepl("price|discount|arrears|spend|expenditure|income|receipts|pounds|gbp|rent roll|rents \\(gross\\)", text)) return("\u00a3")
   if (grepl("household|waiting list|register", text)) return("Households")
   if (grepl("dwelling|homes|stock|units|vacant|sold|sales|completed|started", text)) return("Homes")
@@ -150,6 +155,7 @@ chart_unit <- function(names, used, value) {
 # Numbers on an axis or legend, written for their unit.
 chart_labels <- function(unit) {
   if (identical(unit, "%")) return(function(x) ifelse(is.na(x), "", paste0(format(round(x, 1), nsmall = 1, trim = TRUE), "%")))
+  if (identical(unit, "\u00a3 thousand")) return(chart_number)
   if (!is.null(unit) && startsWith(unit, "\u00a3")) return(function(x) ifelse(is.na(x), "", paste0("\u00a3", chart_number(x))))
   chart_number
 }
