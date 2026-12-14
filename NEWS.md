@@ -1,3 +1,10 @@
+# socialhousingR 0.0.0.9005
+
+* The README starts from loaded tables: `sh_load(c("lahs", "supply", "sales"))`, then ordinary `dplyr` on `lahs`, `supply` and `sales`.
+* New `sh_rtb()` puts Right to Buy in one table, one row for each council and year: the annual LAHS figures with the quarterly sales and receipts (live tables 691 and 692) in columns beside them. `sh_rtb("quarterly")` gives the quarterly tables alone. `sh_load("rtb")` loads it, in place of `rtb_quarterly`.
+* `sh_totals()` has a `measure` argument, so the full LAHS table can be totalled: `sh_totals(lahs, measure = "rtb_sales")`.
+* `sh_load("supply")` now carries the landlord and both starts and completions.
+
 # socialhousingR 0.0.0.9004
 
 * New `sh_load()` puts some or all of the tables in your workspace to look through: `sh_load()` lists them, `sh_load(c("lahs", "sales"))` loads two and `sh_load("all")` loads every one. A table that cannot be read is skipped and named.
