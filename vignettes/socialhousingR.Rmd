@@ -170,7 +170,8 @@ lets[lets$year_start == 2018, c("year", "total")]
 ```
 
 Money is in `sh_housing_finance()`, which joins the annual finance
-returns into one series from 2000-01, and `sh_deflate()` puts it in
+returns into one series, capital from 2000-01 and spending from
+2007-08, and `sh_deflate()` puts it in
 today's prices. `?sh_worked_examples` reproduces eleven published
 figures, from official releases, charities and academic work.
 
