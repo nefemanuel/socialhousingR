@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9019). Function
+> **Experimental.** This is a development version (0.0.0.9020). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -285,7 +285,7 @@ rents %>%
 #> Islington   housing_association   136.13
 ```
 
-**Spending on temporary accommodation, in real terms.** `finance` has council housing spending, income and capital in thousands of pounds, with the measure named in the `measure` column. `unique(finance$measure)` lists them. Money in the package is in cash terms, the pounds of the year it was spent. `sh_deflate()` adds a `value_real` column in the prices of the latest year, here 2025-26, using the GDP deflator. In cash terms this spending rose 3.7 times between 2008-09 and 2024-25. In real terms it rose 2.5 times.
+**Spending on temporary accommodation, in real terms.** `finance` has council housing spending, income and capital in thousands of pounds, with the measure named in the `measure` column. `unique(finance$measure)` lists them. Money in the package is in cash terms, the pounds of the year it was spent. `sh_deflate()` adds a `value_real` column in the prices of the latest year, here 2025-26, using HM Treasury's [GDP deflator](https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp). Each cash figure is multiplied by the deflator index for 2025-26 and divided by the index for its own year. `sh_deflators()` shows the series and the release it came from. In cash terms this spending rose 3.7 times between 2008-09 and 2024-25. In real terms it rose 2.5 times.
 
 ```r
 ta <- sh_totals(finance, measure = "ta_gross") %>%
