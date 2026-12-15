@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9018). Function
+> **Experimental.** This is a development version (0.0.0.9019). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -52,7 +52,7 @@ The package reads the official published tables. Each has its own function, and 
 | Affordable housing supply | New affordable homes, 1991-92 onwards | `sh_supply()` |
 | Regulator of Social Housing returns | Housing association stock and rents, 2017 onwards | `sh_rsh("")` |
 | CORE lettings | New social lettings, England, 1995-96 onwards | `sh_core("")` |
-| Revenue and capital outturn | Council housing finance, 2000-01 onwards | `sh_housing_finance()` |
+| Revenue and capital outturn | Council housing finance: capital from 2000-01, spending from 2007-08, Housing Revenue Account from 2012-13 | `sh_housing_finance()` |
 
 An empty pair of quotes lists what a source holds: `sh_lahs("")` gives every LAHS measure, `sh_rsh("")` the Regulator's, and `sh_core("")` the CORE tables. `sh_live_table()` with nothing in the brackets lists the numbered tables, and `sh_sources()` lists every file with a link to its page on GOV.UK. Each result says where it came from when it is used, for example `Source: LAHS (cc1a)` or `Source: Live Table 115`, and `sh_cite()` gives the wording to cite.
 
@@ -63,6 +63,8 @@ The examples further down use LAHS for Right to Buy sales and waiting lists, the
 **1. Load the tables.** `sh_load()` puts whole tables in your workspace under plain names. In RStudio they show in the Environment pane and open with a click. The first call downloads each file and says so. Later calls read the copy kept on your computer and work offline.
 
 ```r
+library(socialhousingR)
+
 sh_load()                                   # lists the tables it can load
 sh_load(c("lahs", "supply", "sales"))       # loads these three as `lahs`, `supply` and `sales`
 sh_load("all")                              # or every table
@@ -322,7 +324,7 @@ More examples are on the [package page](https://nefemanuel.github.io/r-package/)
 | Housing association stock, rents, sales and empty homes | `sh_rsh()` | By area from 2017; by landlord from 2019-20 |
 | New affordable homes, completed and started | `sh_supply()` | By area, 1991-92 onwards |
 | Sales and demolitions by scheme | `sh_sales()` | By area, 1980-81 onwards |
-| Housing spending, income and capital | `sh_housing_finance()` | By council, 2000-01 onwards |
+| Housing spending, income and capital | `sh_housing_finance()` | By council: capital from 2000-01, spending from 2007-08, Housing Revenue Account from 2012-13 |
 | New lettings: who they went to, tenancy types, rents | `sh_core()` | England, 1995-96 onwards |
 | National series and official totals | `sh_live_table()` | Varies by table |
 | Shortcuts by topic | `sh_stock()`, `sh_ha_homes()`, `sh_hbt()`, `sh_rents()`, `sh_waiting_lists()`, `sh_rtb()` | |

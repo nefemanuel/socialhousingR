@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9019
+
+* README: the first `sh_load()` block starts with `library(socialhousingR)`.
+* README, DESCRIPTION and the introduction say where each part of the finance series starts: capital in 2000-01, spending in 2007-08, the Housing Revenue Account in 2012-13.
+
 # socialhousingR 0.0.0.9018
 
 * README: under each shortcut example, the same result worked out by hand from the loaded table with `dplyr` and `ggplot2`.

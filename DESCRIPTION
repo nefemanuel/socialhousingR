@@ -1,6 +1,6 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9018
+Version: 0.0.0.9019
 Date: 2026-12-15
 Authors@R:
     person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ac.uk",
@@ -15,7 +15,8 @@ Description: Downloads official statistics on social housing in England
     Tables carry a nation column, 'ONS' area codes, explicit reporting periods, a label saying whose housing
     each figure describes and the publisher's missing-value markers, and
     can be aggregated to current local authority boundaries. Includes a
-    joined housing finance series from 2000-01, a GDP deflator and a
+    joined housing finance series (capital from 2000-01, spending from
+    2007-08), a GDP deflator and a
     glossary giving the statutory basis of common terms.
 License: MIT + file LICENSE
 Encoding: UTF-8
