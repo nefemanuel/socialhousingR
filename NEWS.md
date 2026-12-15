@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9018
+
+* README: under each shortcut example, the same result worked out by hand from the loaded table with `dplyr` and `ggplot2`.
+
 # socialhousingR 0.0.0.9017
 
 * Worksheet: Scenario 1 prints the first 25 column names of `lahs`, since the table has more than 600.

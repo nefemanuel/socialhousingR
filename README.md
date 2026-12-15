@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9017). Function
+> **Experimental.** This is a development version (0.0.0.9018). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -138,6 +138,14 @@ sh_load(c("lahs", "supply", "rsh", "ha_homes", "hbt", "rents", "finance"))   # s
 ```r
 england <- sh_totals(lahs, measure = "rtb_sales")
 sh_plot(england)
+
+# or by hand from the loaded table
+lahs %>%
+  filter(year_start >= 1980) %>%
+  group_by(year_start) %>%
+  summarise(rtb_sales = sum(rtb_sales, na.rm = TRUE)) %>%
+  ggplot(aes(year_start, rtb_sales)) +
+  geom_line()
 ```
 
 <img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
@@ -164,6 +172,15 @@ england %>%
 ```r
 regions <- sh_totals(lahs, measure = "waiting_list", by = "region")
 sh_plot(regions)
+
+# or by hand from the loaded table, with each council's region looked up
+lahs %>%
+  filter(year_start >= 1986) %>%
+  left_join(select(sh_la_lookup(), la_code, region_name), by = "la_code") %>%
+  group_by(region_name, year_start) %>%
+  summarise(waiting_list = sum(waiting_list, na.rm = TRUE)) %>%
+  ggplot(aes(year_start, waiting_list, colour = region_name)) +
+  geom_line()
 ```
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
@@ -172,6 +189,12 @@ sh_plot(regions)
 
 ```r
 sh_map(rsh, measure = "ha_social_rent_net")     # council rents are in sh_rents()
+
+# or by hand from the loaded table, joined to the council boundaries
+sh_boundaries() %>%
+  left_join(filter(rsh, year == "2025-26"), by = "la_code") %>%
+  ggplot() +
+  geom_sf(aes(fill = ha_social_rent_net))
 ```
 
 <img src="man/figures/ha-rent-map.png" alt="Map of average weekly housing association net social rent by local authority, England, 2025-26" width="680">
@@ -268,6 +291,15 @@ ta <- sh_totals(finance, measure = "ta_gross") %>%
   sh_deflate()
 
 sh_plot(ta, value = "value_real")
+
+# or by hand from the loaded table
+finance %>%
+  filter(measure == "ta_gross", year_start <= 2024) %>%
+  group_by(year, year_start) %>%
+  summarise(value = sum(value, na.rm = TRUE)) %>%
+  sh_deflate() %>%
+  ggplot(aes(year_start, value_real)) +
+  geom_line()
 ```
 
 <img src="man/figures/ta-spend-england.svg" alt="Line chart of gross spending on temporary accommodation by councils in England, 2008-09 to 2024-25, in thousands of pounds at 2025-26 prices" width="680">
