@@ -1,3 +1,12 @@
+# socialhousingR 0.0.0.9030
+
+* `sh_plot()` draws one place with several variables in the same unit as one chart with a line for each variable. It used to draw a panel for each.
+* `sh_plot(smooth = TRUE)` draws each line as a smooth curve through its figures, without the points. The curve passes through every figure and does not overshoot between them.
+* A long legend is set in three columns so that it is not cut off.
+* The loaded `hbt` table has one row a year. For 1970-71, 1980-81 and 1990-91 the source has a December figure and a census figure the next April, and the later one is kept.
+* A chart or map that leaves places out names them in its caption, for example "Leaving out Hackney and Islington." The title and subtitle no longer say how many were left out.
+* README: the tenure example starts from `sh_plot()` and uses `year`.
+
 # socialhousingR 0.0.0.9029
 
 * `sh_map()` and `sh_plot()` have a `summarise` argument for several years at once: `"total"` adds them up and `"average"` gives the yearly average. `sh_map()` takes `years` for the period and shades each place by the one figure. `sh_plot()` draws a bar for each place. Councils that have since merged are counted together. A total needs a figure for every year, an average uses the years there are, and a rent or a rate can be averaged but not added.
