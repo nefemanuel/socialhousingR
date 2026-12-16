@@ -90,7 +90,7 @@
 #'
 #' # 2. The same in today's prices, for two boroughs
 #' real <- sh_deflate(sh_housing_finance(c("hra_repairs", "ta_net")))
-#' sh_plot(real, la = c("Hackney", "Islington"), measure = "ta_net")
+#' sh_plot(real, la = c("Hackney", "Islington"), variable = "ta_net")
 #'
 #' # 3. On today's boundaries, for every authority (not only those with housing)
 #' sh_housing_finance("gf_housing_net", authorities = "all", geography = "latest")

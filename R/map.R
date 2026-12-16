@@ -10,8 +10,9 @@
 #' @param county,combined_authority Counties or combined authorities to
 #'   show, for example `county = "Kent"` or
 #'   `combined_authority = "Greater Manchester"`. `sh_areas()` lists them.
-#' @param measure The measure to map. Needed when the table holds more
-#'   than one.
+#' @param variable The variable to map: the name of a column, such as
+#'   `"council_stock"`. Needed when the table holds more than one.
+#' @param measure The earlier name of `variable`. Still accepted.
 #' @param year The financial year to map, by starting year. The default
 #'   is the latest year in the table.
 #' @param boundaries Where the shapes come from. Leave as `NULL` to use
@@ -50,21 +51,23 @@
 #'
 #' # 1. Where in London is council housing concentrated, and where does most of
 #' # it stand empty?
-#' sh_map(x, measure = "council_stock", year = 2023, region = "London")
-#' sh_map(x, measure = "vacancy_rate", year = 2023, region = "London")
+#' sh_map(x, variable = "council_stock", year = 2023, region = "London")
+#' sh_map(x, variable = "vacancy_rate", year = 2023, region = "London")
 #'
 #' # 2. Waiting lists across a region, a county and a combined authority
-#' sh_map(x, measure = "waiting_list", year = 2024, region = "South East")
-#' sh_map(x, measure = "waiting_list", year = 2024, county = "Kent")
-#' sh_map(x, measure = "waiting_list", year = 2024, combined_authority = "Greater Manchester")
+#' sh_map(x, variable = "waiting_list", year = 2024, region = "South East")
+#' sh_map(x, variable = "waiting_list", year = 2024, county = "Kent")
+#' sh_map(x, variable = "waiting_list", year = 2024, combined_authority = "Greater Manchester")
 #'
 #' # 3. A few authorities, and a title of your own
-#' sh_map(x, measure = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
+#' sh_map(x, variable = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
 #'   ggplot2::labs(title = "Council homes in three boroughs")
 #' @export
-sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
+sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
-                   county = NULL, combined_authority = NULL, colours = NULL, cite = TRUE) {
+                   county = NULL, combined_authority = NULL, colours = NULL, cite = TRUE,
+                   measure = NULL) {
+  measure <- use_variable(variable, measure)
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
   check_flag(cite, "cite")
   if (is.null(colours)) colours <- c("#2166AC", "#F7F7F7", "#B2182B")
@@ -100,8 +103,8 @@ sh_map <- function(data, measure = NULL, year = NULL, la = NULL, region = NULL,
   x$la_code <- recoded(x$la_code)
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
-      "A map shows one measure.",
-      "i" = "Choose one with {.arg measure}: {.val {utils::head(unique(x$measure), 6)}}."
+      "A map shows one variable.",
+      "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
     ), class = "socialhousingR_bad_argument")
   }
   if (anyDuplicated(x$la_code)) {

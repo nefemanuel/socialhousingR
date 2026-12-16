@@ -12,9 +12,10 @@
 #' @param la Names or 'ONS' codes of the authorities to compare, as in
 #'   [sh_lahs()] and [sh_areas()]. Names are matched ignoring case; part
 #'   of a name is enough if it picks out one authority.
-#' @param measure The measure to compare: a column name for wide tables,
-#'   or a value of the `measure` column for long tables. Can be
-#'   left out when the table holds only one measure.
+#' @param variable The variable to compare: the name of a column, or for
+#'   a table with one figure to a row a value of its `measure` column.
+#'   Can be left out when the table holds only one.
+#' @param measure The earlier name of `variable`. Still accepted.
 #' @param years Optional financial years, by starting year.
 #' @param authorities The earlier name of `la`. Still accepted.
 #' @return A tibble with `year`, `year_start` and one column per
@@ -30,7 +31,9 @@
 #' fin <- sh_housing_finance("hra_repairs")
 #' sh_compare(fin, c("Islington", "Hackney"))
 #' @export
-sh_compare <- function(data, la, measure = NULL, years = NULL, authorities = NULL) {
+sh_compare <- function(data, la, variable = NULL, years = NULL, authorities = NULL,
+                       measure = NULL) {
+  measure <- use_variable(variable, measure)
   # The readers call this argument `la`; so does this function. The
   # earlier name still works.
   if (missing(la)) la <- authorities
@@ -66,7 +69,7 @@ sh_compare <- function(data, la, measure = NULL, years = NULL, authorities = NUL
     value <- data$value
   } else {
     if (is.null(variable) || length(variable) != 1L) {
-      cli::cli_abort("For a wide table, give one column name as {.arg measure}.")
+      cli::cli_abort("Say which column to compare with {.arg variable}.")
     }
     col <- names(data)[match(tolower(variable), tolower(names(data)))]
     if (is.na(col)) cli::cli_abort("Column {.val {variable}} is not in the table.")

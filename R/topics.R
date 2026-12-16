@@ -277,8 +277,8 @@ rtb_quarterly_join <- function(sales, receipts) {
 #' @examplesIf interactive()
 #' # England by year, then the quarters of 2012-13, when discounts rose
 #' rtb <- sh_rtb()
-#' sh_totals(rtb, measure = "rtb_sales")
-#' sh_totals(rtb[rtb$year_start == 2012, ], measure = paste0("rtb_sales_q", 1:4))
+#' sh_totals(rtb, variable = "rtb_sales")
+#' sh_totals(rtb[rtb$year_start == 2012, ], variable = paste0("rtb_sales_q", 1:4))
 #' @seealso [sh_sales()] for every kind of sale by scheme.
 #' @export
 sh_rtb <- function(frequency = c("annual", "quarterly"), years = NULL,

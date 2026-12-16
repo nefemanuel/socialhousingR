@@ -522,3 +522,12 @@ guess_source <- function(data) {
   out <- unique(c(out, wide))
   if (length(out)) paste(out, collapse = ", ") else NULL
 }
+
+# `measure` was the name of the `variable` argument of sh_plot(), sh_map(),
+# sh_totals() and sh_compare(). It still works, with a note.
+use_variable <- function(variable, measure) {
+  if (is.null(measure)) return(variable)
+  cli::cli_inform(c("i" = "{.arg measure} is now {.arg variable}."),
+                  .frequency = "once", .frequency_id = "socialhousingR_measure_variable")
+  if (is.null(variable)) measure else variable
+}

@@ -395,11 +395,12 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #'   `la_name` hold the code and name of the place, so the result can go
 #'   straight into [sh_plot()] and [sh_compare()]; `area_type` says what
 #'   kind of place it is and `authorities` how many were added.
-#' @param measure Which measures to total, when the table holds more
-#'   than you want: column names for a wide table, such as
-#'   `measure = "rtb_sales"` for the full LAHS table from [sh_load()], or
-#'   values of the `measure` column for a long one. `NULL` totals
+#' @param variable Which variables to total, when the table holds more
+#'   than you want: column names, such as `variable = "rtb_sales"` for
+#'   the full LAHS table from [sh_load()]. (For a reader's table with one
+#'   figure to a row, values of its `measure` column.) `NULL` totals
 #'   everything that can be added.
+#' @param measure The earlier name of `variable`. Still accepted.
 #' @seealso [sh_areas()] to keep the authorities in a place without
 #'   adding them.
 #' @examples
@@ -420,7 +421,7 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' # and 2014 (The Guardian).
 #' regions <- sh_totals(lists, by = "region")
 #' regions[regions$la_name == "London", c("la_name", "year", "waiting_list")]
-#' sh_plot(regions, measure = "waiting_list")
+#' sh_plot(regions, variable = "waiting_list")
 #'
 #' # 3. Social rent homes completed in each combined authority, 2024-25
 #' social <- sh_supply(tenure = "social rent", by = "none", years = 2024)
@@ -431,12 +432,13 @@ resolve_la <- function(la, data, call = rlang::caller_env()) {
 #' sh_totals(empty, by = "region")
 #' @export
 sh_totals <- function(data, by = c("england", "region", "county", "combined_authority", "la"),
-                      measure = NULL) {
+                      variable = NULL, measure = NULL) {
+  measure <- use_variable(variable, measure)
   check_frame(data)
   by <- arg_match(by)
   keep_attr <- attributes(data)[c("sh_source", "sh_notes", "title")]
   d <- as.data.frame(data, stringsAsFactors = FALSE)
-  if (!is.null(measure)) d <- totals_pick(d, measure_as_named(check_names(measure, "measure"), data))
+  if (!is.null(measure)) d <- totals_pick(d, measure_as_named(check_names(measure, "variable"), data))
   d <- d[!is.na(d$la_code), , drop = FALSE]
   if (!nrow(d)) {
     cli::cli_abort(c(

@@ -11,12 +11,13 @@
 #'   `sh_areas()` lists them.
 #' @param county,combined_authority Counties or combined authorities to
 #'   show; every authority in them gets a line. `sh_areas()` lists them.
-#' @param measure Which figures to plot: the name of a column, such as
+#' @param variable Which figures to plot: the name of a column, such as
 #'   `"waiting_list"`, or of several. Tables from [sh_load()] have a
 #'   column for each set of figures, and a table with many columns needs
 #'   this. (A reader's table with one figure to a row has a `measure`
 #'   column instead, and this picks from its values.) Several are drawn in
 #'   separate panels.
+#' @param measure The earlier name of `variable`. Still accepted.
 #' @param years Financial years to show, by starting year.
 #' @param value The column that holds the figures. Use `"value_real"`
 #'   after [sh_deflate()] or `"per_person"` after [sh_per_person()].
@@ -41,27 +42,28 @@
 #'
 #' # 1. Right to Buy in two boroughs: the 1980s peaks and the revival after the
 #' # higher discounts of April 2012
-#' sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales")
+#' sh_plot(x, la = c("Hackney", "Islington"), variable = "rtb_sales")
 #'
 #' # 2. Waiting lists either side of the Localism Act 2011
-#' sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
+#' sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), variable = "waiting_list",
 #'         years = 2005:2020)
 #'
 #' # 3. A region or county gives every authority in it a line
-#' sh_plot(x, region = "London", measure = "council_stock", years = 2010:2024)
-#' sh_plot(x, county = "Kent", measure = "waiting_list")
+#' sh_plot(x, region = "London", variable = "council_stock", years = 2010:2024)
+#' sh_plot(x, county = "Kent", variable = "waiting_list")
 #'
 #' # 4. Several measures get a panel each
-#' sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
+#' sh_plot(x, la = "Southwark", variable = c("council_stock", "rtb_sales"))
 #'
 #' # It is a ggplot, so change anything you like
-#' sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
+#' sh_plot(x, la = c("Hackney", "Islington"), variable = "vacancy_rate") +
 #'   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
 #'   ggplot2::theme(legend.position = "top")
 #' @export
-sh_plot <- function(data, la = NULL, region = NULL, measure = NULL,
+sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
                     years = NULL, value = "value", county = NULL,
-                    combined_authority = NULL, cite = TRUE) {
+                    combined_authority = NULL, cite = TRUE, measure = NULL) {
+  measure <- use_variable(variable, measure)
   rlang::check_installed("ggplot2", reason = "to draw plots.")
   check_frame(data)
   check_flag(cite, "cite")
@@ -247,7 +249,7 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     keys <- intersect(c("measure", "code"), names(data))
     if (!is.null(measure)) {
       if (!length(keys)) {
-        cli::cli_abort("This table has no {.field measure} column to choose {.arg measure} from.",
+        cli::cli_abort("This table has no {.field measure} column to choose {.arg variable} from.",
                        class = "socialhousingR_bad_argument", call = call)
       }
       hit <- Reduce(`|`, lapply(keys, function(k) tolower(data[[k]]) %in% tolower(measure)))
@@ -255,7 +257,7 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
         have <- unique(unlist(lapply(keys, function(k) data[[k]])))
         near <- near_matches(measure, have)
         cli::cli_abort(c(
-          "{.val {measure}} is not a measure in this table.",
+          "{.val {measure}} is not a variable in this table.",
           "i" = if (length(near)) "Did you mean {.val {near}}?" else
             "It holds {.val {utils::head(have, 6)}}."
         ), class = "socialhousingR_bad_argument", call = call)
@@ -285,9 +287,9 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
                 setdiff(have, c("council_stock", "waiting_list", "rtb_sales")))
       eg <- if (length(have)) have[1] else "council_stock"
       cli::cli_abort(c(
-        "Say which column to plot with {.arg measure}.",
+        "Say which column to plot with {.arg variable}.",
         "i" = if (length(have)) "This table has {length(have)} columns of figures, such as {.field {utils::head(have, 3)}}.",
-        "i" = "For example {.code measure = \"{eg}\"}. {.fn sh_find} searches the columns in plain words."
+        "i" = "For example {.code variable = \"{eg}\"}. {.fn sh_find} searches the columns in plain words."
       ), class = "socialhousingR_bad_argument", call = call)
     }
     cols <- names(data)[match(tolower(measure), tolower(names(data)))]
