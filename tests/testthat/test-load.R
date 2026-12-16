@@ -291,3 +291,24 @@ test_that("the loaded core table has no empty notes column", {
   expect_false("notes" %in% names(e$core))
   expect_false(is.null(attr(e$core, "sh_source")))
 })
+
+test_that("the loaded finance table gives each authority's class and names county councils", {
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  have <- function(id) length(list.files(dir, pattern = paste0("^", id, "\\.(ods|xlsx|csv)$"))) > 0
+  skip_if(!all(vapply(c("revenue", "capital"), have, logical(1))), "The files are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  e <- new.env()
+  sh_load("finance", geography = "latest", envir = e)
+  x <- e$finance
+  expect_equal(names(x)[match("la_name", names(x)) + 1:2], c("region", "class"))
+  expect_false(anyNA(x$class))
+  expect_setequal(unique(x$class[grepl("^E10", x$la_code)]), "Shire County")
+  expect_true(all(grepl("County Council$", x$la_name[x$class == "Shire County"])))
+  expect_equal(unique(x$la_name[x$la_code == "E06000066"]), "Somerset")
+  expect_equal(unique(x$la_name[x$la_code == "E10000027"]), "Somerset County Council")
+  # On latest boundaries no two bodies share a name.
+  pairs <- unique(x[c("la_code", "la_name")])
+  expect_false(any(duplicated(pairs$la_name)))
+  expect_equal(unique(x$class[x$la_name == "Hackney"]), "London Borough")
+})
