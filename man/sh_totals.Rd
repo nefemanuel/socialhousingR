@@ -7,6 +7,7 @@
 sh_totals(
   data,
   by = c("england", "region", "county", "combined_authority", "la"),
+  variable = NULL,
   measure = NULL
 )
 }
@@ -22,11 +23,13 @@ stock by landlord from \code{\link[=sh_rsh]{sh_rsh()}}. A table that already has
 for each authority and period comes back with its figures unchanged,
 averages and rates included.}
 
-\item{measure}{Which measures to total, when the table holds more
-than you want: column names for a wide table, such as
-\code{measure = "rtb_sales"} for the full LAHS table from \code{\link[=sh_load]{sh_load()}}, or
-values of the \code{measure} column for a long one. \code{NULL} totals
+\item{variable}{Which variables to total, when the table holds more
+than you want: column names, such as \code{variable = "rtb_sales"} for
+the full LAHS table from \code{\link[=sh_load]{sh_load()}}. (For a reader's table with one
+figure to a row, values of its \code{measure} column.) \code{NULL} totals
 everything that can be added.}
+
+\item{measure}{The earlier name of \code{variable}. Still accepted.}
 }
 \value{
 A tibble with one row per place and period. \code{la_code} and
@@ -79,7 +82,7 @@ sh_totals(lists)
 # and 2014 (The Guardian).
 regions <- sh_totals(lists, by = "region")
 regions[regions$la_name == "London", c("la_name", "year", "waiting_list")]
-sh_plot(regions, measure = "waiting_list")
+sh_plot(regions, variable = "waiting_list")
 
 # 3. Social rent homes completed in each combined authority, 2024-25
 social <- sh_supply(tenure = "social rent", by = "none", years = 2024)

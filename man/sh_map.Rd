@@ -6,7 +6,7 @@
 \usage{
 sh_map(
   data,
-  measure = NULL,
+  variable = NULL,
   year = NULL,
   la = NULL,
   region = NULL,
@@ -16,14 +16,15 @@ sh_map(
   county = NULL,
   combined_authority = NULL,
   colours = NULL,
-  cite = TRUE
+  cite = TRUE,
+  measure = NULL
 )
 }
 \arguments{
 \item{data}{A table returned by this package.}
 
-\item{measure}{The measure to map. Needed when the table holds more
-than one.}
+\item{variable}{The variable to map: the name of a column, such as
+\code{"council_stock"}. Needed when the table holds more than one.}
 
 \item{year}{The financial year to map, by starting year. The default
 is the latest year in the table.}
@@ -63,6 +64,8 @@ want to write your own with \code{+ ggplot2::labs(caption = ...)}. A map
 drawn on the package's boundaries must still credit the Office for
 National Statistics and Ordnance Survey when it is published.
 \code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
+
+\item{measure}{The earlier name of \code{variable}. Still accepted.}
 }
 \value{
 A \code{ggplot} object.
@@ -85,16 +88,16 @@ x <- sh_lahs(c("council stock", "vacancy rate", "waiting list"))
 
 # 1. Where in London is council housing concentrated, and where does most of
 # it stand empty?
-sh_map(x, measure = "council_stock", year = 2023, region = "London")
-sh_map(x, measure = "vacancy_rate", year = 2023, region = "London")
+sh_map(x, variable = "council_stock", year = 2023, region = "London")
+sh_map(x, variable = "vacancy_rate", year = 2023, region = "London")
 
 # 2. Waiting lists across a region, a county and a combined authority
-sh_map(x, measure = "waiting_list", year = 2024, region = "South East")
-sh_map(x, measure = "waiting_list", year = 2024, county = "Kent")
-sh_map(x, measure = "waiting_list", year = 2024, combined_authority = "Greater Manchester")
+sh_map(x, variable = "waiting_list", year = 2024, region = "South East")
+sh_map(x, variable = "waiting_list", year = 2024, county = "Kent")
+sh_map(x, variable = "waiting_list", year = 2024, combined_authority = "Greater Manchester")
 
 # 3. A few authorities, and a title of your own
-sh_map(x, measure = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
+sh_map(x, variable = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
   ggplot2::labs(title = "Council homes in three boroughs")
 \dontshow{\}) # examplesIf}
 }

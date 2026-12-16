@@ -8,12 +8,13 @@ sh_plot(
   data,
   la = NULL,
   region = NULL,
-  measure = NULL,
+  variable = NULL,
   years = NULL,
   value = "value",
   county = NULL,
   combined_authority = NULL,
-  cite = TRUE
+  cite = TRUE,
+  measure = NULL
 )
 }
 \arguments{
@@ -25,7 +26,7 @@ sign in front leaves them out: \code{la = -c("Hackney", "Islington")}.}
 \item{region}{Regions to show; every authority in them gets a line.
 \code{sh_areas()} lists them.}
 
-\item{measure}{Which figures to plot: the name of a column, such as
+\item{variable}{Which figures to plot: the name of a column, such as
 \code{"waiting_list"}, or of several. Tables from \code{\link[=sh_load]{sh_load()}} have a
 column for each set of figures, and a table with many columns needs
 this. (A reader's table with one figure to a row has a \code{measure}
@@ -44,6 +45,8 @@ show; every authority in them gets a line. \code{sh_areas()} lists them.}
 what the figure measures. \code{FALSE} leaves the caption off, for when
 you want to write your own with \code{+ ggplot2::labs(caption = ...)}.
 \code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
+
+\item{measure}{The earlier name of \code{variable}. Still accepted.}
 }
 \value{
 A \code{ggplot} object.
@@ -67,21 +70,21 @@ x <- sh_lahs(c("rtb sales", "council stock", "waiting list", "vacancy rate"))
 
 # 1. Right to Buy in two boroughs: the 1980s peaks and the revival after the
 # higher discounts of April 2012
-sh_plot(x, la = c("Hackney", "Islington"), measure = "rtb_sales")
+sh_plot(x, la = c("Hackney", "Islington"), variable = "rtb_sales")
 
 # 2. Waiting lists either side of the Localism Act 2011
-sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), measure = "waiting_list",
+sh_plot(x, la = c("Hammersmith and Fulham", "Islington"), variable = "waiting_list",
         years = 2005:2020)
 
 # 3. A region or county gives every authority in it a line
-sh_plot(x, region = "London", measure = "council_stock", years = 2010:2024)
-sh_plot(x, county = "Kent", measure = "waiting_list")
+sh_plot(x, region = "London", variable = "council_stock", years = 2010:2024)
+sh_plot(x, county = "Kent", variable = "waiting_list")
 
 # 4. Several measures get a panel each
-sh_plot(x, la = "Southwark", measure = c("council_stock", "rtb_sales"))
+sh_plot(x, la = "Southwark", variable = c("council_stock", "rtb_sales"))
 
 # It is a ggplot, so change anything you like
-sh_plot(x, la = c("Hackney", "Islington"), measure = "vacancy_rate") +
+sh_plot(x, la = c("Hackney", "Islington"), variable = "vacancy_rate") +
   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
   ggplot2::theme(legend.position = "top")
 \dontshow{\}) # examplesIf}

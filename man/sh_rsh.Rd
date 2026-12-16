@@ -122,8 +122,8 @@ two[, c("la_name", "year", "ha_social_stock", "ha_social_rent_net", "ha_vacancy_
 
 # 3. Regions against each other, then a chart and a map
 sh_rsh("rent net", level = "region", years = 2025)[, c("la_name", "ha_social_rent_net")]
-sh_plot(ha, la = c("Leeds", "Manchester"), measure = "ha_social_rent_net")
-sh_map(ha, measure = "ha_social_rent_net", year = 2025, region = "London")
+sh_plot(ha, la = c("Leeds", "Manchester"), variable = "ha_social_rent_net")
+sh_map(ha, variable = "ha_social_rent_net", year = 2025, region = "London")
 
 # What a measure covers, with the Regulator's own column name
 sh_notes(ha)
