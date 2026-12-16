@@ -13,7 +13,11 @@
 #'
 #' Every table has the same shape: a row for each place and period, and
 #' a column for each variable. The year is in `year`, `year_start` and
-#' `year_end`, never spread across columns. The readers for supply, sales,
+#' `year_end`, never spread across columns. Years are financial years,
+#' April to March: `year` is the label, such as `"2012-13"`, and
+#' `year_start` is the year it begins in as a number, so 2012 means
+#' 2012-13. Wherever a function takes years as numbers, such as
+#' `years = 2010:2024`, the same holds. The readers for supply, sales,
 #' finance and the live tables give one figure to a row, with what it is
 #' in other columns, and `sh_load()` turns those into columns:
 #'
