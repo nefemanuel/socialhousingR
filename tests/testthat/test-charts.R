@@ -301,3 +301,62 @@ test_that("variable names the column, and the earlier name measure still works",
   rlang::reset_message_verbosity("socialhousingR_measure_variable")
   expect_message(use_variable(NULL, "b"), "is now .variable")
 })
+
+test_that("a period is added up or averaged for each place", {
+  x <- toy()
+  tot <- summarise_period(x, "total")
+  expect_equal(tot$value[match(c("Hackney", "Leeds"), tot$la_name)], c(410 + 520 + 610, 900 + 950 + 990))
+  avg <- summarise_period(x, "average")
+  expect_equal(avg$value[match("Islington", avg$la_name)], mean(c(380, 450, 500)))
+  expect_equal(nrow(tot), 4L)
+  # a place missing a year has no total, but an average of the years it has
+  gap <- x[!(x$la_name == "Leeds" & x$year_start == 2001), ]
+  expect_true(is.na(summarise_period(gap, "total")$value[summarise_period(gap, "total")$la_name == "Leeds"]))
+  expect_equal(summarise_period(gap, "average")$value[summarise_period(gap, "average")$la_name == "Leeds"], mean(c(900, 990)))
+  # other words for the same thing
+  expect_equal(check_summarise("cumulative"), "total")
+  expect_equal(check_summarise("sum"), "total")
+  expect_equal(check_summarise("mean"), "average")
+  expect_null(check_summarise(NULL))
+  expect_error(check_summarise("median"), class = "socialhousingR_bad_argument")
+  # councils that merged are added together on the new code before the period is summed
+  old <- data.frame(la_code = c("E07000026", "E07000028", "E06000063"), la_name = c("Allerdale", "Carlisle", "Cumberland"),
+                    year_start = c(2022L, 2022L, 2023L), measure = "rtb_sales", value = c(10, 20, 40))
+  m <- summarise_period(old, "total")
+  expect_equal(m$value[m$la_code == "E06000063"], 70)
+})
+
+test_that("sh_map() and sh_plot() draw a total or an average over several years", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084"))
+  p <- suppressMessages(sh_map(toy(), years = 2000:2002, summarise = "total", boundaries = shp))
+  expect_equal(p$data$value[match("E09000012", p$data$la_code)], 1540)
+  expect_match(p$labels$subtitle, "total 2000-01 to 2002-03")
+  expect_match(p$labels$caption, "^Total of the 3 years 2000-01 to 2002-03\\.")
+  a <- suppressMessages(sh_map(toy(), years = 2000:2001, summarise = "average", boundaries = shp))
+  expect_equal(a$data$value[match("E08000035", a$data$la_code)], 925)
+  expect_match(a$labels$subtitle, "average 2000-01 to 2001-02")
+  expect_match(a$labels$caption, "^Yearly average over the 2 years 2000-01 to 2001-02\\.")
+  # several years with no word on what to do with them
+  err <- tryCatch(sh_map(toy(), years = 2000:2002, boundaries = shp), error = function(e) e)
+  expect_s3_class(err, "socialhousingR_bad_argument")
+  expect_match(paste(cli::ansi_strip(conditionMessage(err)), collapse = " "), "summarise")
+  # one year the old way still works, by either name
+  expect_equal(suppressMessages(sh_map(toy(), years = 2001, boundaries = shp))$data$value,
+               suppressMessages(sh_map(toy(), year = 2001, boundaries = shp))$data$value)
+  # a rent can be averaged over years but not added up
+  rent <- transform(toy(), measure = "ha_rent")
+  attr(rent, "sh_notes") <- data.frame(name = "ha_rent", code = NA, meaning = "Average weekly rent, in pounds per week.")
+  expect_false(period_addable("\u00a3 per week")); expect_false(period_addable("%")); expect_true(period_addable("Homes")); expect_true(period_addable(NULL))
+  expect_error(suppressMessages(sh_map(rent, years = 2000:2002, summarise = "total", boundaries = shp)), "cannot be added")
+  expect_s3_class(suppressMessages(sh_map(rent, years = 2000:2002, summarise = "average", boundaries = shp)), "ggplot")
+  b <- suppressMessages(sh_plot(toy(), years = 2000:2002, summarise = "total"))
+  expect_s3_class(b, "ggplot")
+  expect_equal(nrow(b$data), 4L)
+  expect_equal(b$data$value[b$data$la_name == "Hackney"], 1540)
+  expect_true(any(vapply(b$layers, function(l) inherits(l$geom, "GeomCol") || inherits(l$geom, "GeomBar"), logical(1))))
+  expect_match(b$labels$subtitle, "total 2000-01 to 2002-03")
+  expect_match(b$labels$caption, "^Total of the 3 years")
+  expect_no_match(suppressMessages(sh_map(toy(), year = 2001, boundaries = shp))$labels$caption, "Total|average")
+})
