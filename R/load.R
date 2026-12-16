@@ -46,6 +46,13 @@
 #' combined authority has the region of its districts, and so do county
 #' councils and districts that no longer exist.
 #'
+#' `finance` also has a `class` column saying what kind of authority each
+#' row is: `"London Borough"`, `"Metropolitan District"`, `"Shire
+#' District"`, `"Unitary Authority"`, `"Shire County"`, `"Combined
+#' Authority"` or `"Greater London Authority"`. County councils are named
+#' as such, for example "Somerset County Council", so that they are not
+#' taken for the unitary council of the same name.
+#'
 #' [sh_notes()] on a loaded table says what each column is. Flags and the
 #' published wording of each figure stay with the readers.
 #'
@@ -177,7 +184,8 @@ load_tables <- function() {
         # One 2015-16 return gives North Yorkshire county the code
         # E10000022, which no authority has; its own code is E10000023.
         x$la_code[!is.na(x$la_code) & x$la_code == "E10000022"] <- "E10000023"
-        load_wide(finance_spenders(x), x$measure[finance_spenders(x, rows = TRUE)], notes)
+        out <- load_wide(finance_spenders(x), x$measure[finance_spenders(x, rows = TRUE)], notes)
+        finance_class(out)
       }),
     sales = list(
       holds = "Sales and demolitions of social housing, a column for each landlord and scheme",
@@ -300,6 +308,29 @@ finance_spenders <- function(x, rows = FALSE) {
   spent <- unique(code[other & !is.na(x$value) & x$value != 0])
   keep <- housing | (other & code %in% spent)
   if (rows) keep else x[keep, , drop = FALSE]
+}
+
+# The kind of authority each row of the finance table is, in a `class`
+# column after the name, as the outturn files give one. It is read from
+# the code, since the files spell the classes more than one way. A county
+# council is named as one, so that it is not taken for the unitary council
+# of the same name that replaced it.
+finance_class <- function(x) {
+  kinds <- c(E06 = "Unitary Authority", E07 = "Shire District", E08 = "Metropolitan District",
+             E09 = "London Borough", E10 = "Shire County", E12 = "Greater London Authority",
+             E47 = "Combined Authority")
+  class <- unname(kinds[substr(x$la_code, 1, 3)])
+  county <- !is.na(class) & class == "Shire County" & !grepl("County Council$", x$la_name)
+  x$la_name[county] <- paste(x$la_name[county], "County Council")
+  keep <- attributes(x)[c("sh_source", "sh_notes", "class")]
+  out <- as.data.frame(x, stringsAsFactors = FALSE)
+  at <- match("la_name", names(out))
+  out <- tibble::as_tibble(cbind(out[seq_len(at)], class = class, out[-seq_len(at)],
+                                 stringsAsFactors = FALSE))
+  attr(out, "sh_source") <- keep$sh_source
+  attr(out, "sh_notes") <- keep$sh_notes
+  class(out) <- keep$class
+  out
 }
 
 # "Social Rent" -> "social_rent", for a column name.
