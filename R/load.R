@@ -28,6 +28,10 @@
 #' * `rents` has `council_rent` and `ha_rent`, `ha_homes` has `ha_homes`,
 #'   and `hbt` has a column for each tenure.
 #'
+#' Tables by local authority have a `region` column after `la_name`, so
+#' they can be grouped or filtered by region. It is empty for bodies that
+#' sit in no one region, such as combined authorities.
+#'
 #' [sh_notes()] on a loaded table says what each column is. Flags and the
 #' published wording of each figure stay with the readers.
 #'
@@ -111,6 +115,7 @@ sh_load <- function(tables = NULL, years = NULL, geography = "as_published",
     if (t == "rtb" && !"rtb_sales_q1" %in% names(got)) {
       cli::cli_inform(c("i" = "The quarterly Right to Buy tables could not be read, so {.field rtb} has the annual figures only."))
     }
+    got <- load_region(got)
     object <- paste0(prefix, t)
     assign(object, got, envir = envir)
     if (view && interactive()) utils::View(got, title = object)
@@ -291,6 +296,25 @@ load_rows <- function(wide, every) {
   for (cc in setdiff(names(wide), ids)) add[[cc]] <- 0
   out <- rbind(as.data.frame(wide, stringsAsFactors = FALSE), add[names(wide)])
   out <- tibble::as_tibble(out[order(out$la_name, out$year_start), , drop = FALSE])
+  attr(out, "sh_source") <- keep$sh_source
+  attr(out, "sh_notes") <- keep$sh_notes
+  class(out) <- keep$class
+  out
+}
+
+# Put each authority's region in a `region` column after its name. Tables
+# for England as a whole, and areas that sit in no one region, have none.
+load_region <- function(x) {
+  if (!all(c("la_code", "la_name") %in% names(x)) || "region" %in% names(x)) return(x)
+  lk <- sh_extdata("la_lookup.csv")
+  reg <- unique(lk[c("region_code", "region_name")])
+  region <- reg$region_name[match(region_of(x$la_code), reg$region_code)]
+  if (all(is.na(region))) return(x)
+  keep <- attributes(x)[c("sh_source", "sh_notes", "class")]
+  out <- as.data.frame(x, stringsAsFactors = FALSE)
+  at <- match("la_name", names(out))
+  out <- cbind(out[seq_len(at)], region = region, out[-seq_len(at)], stringsAsFactors = FALSE)
+  out <- tibble::as_tibble(out)
   attr(out, "sh_source") <- keep$sh_source
   attr(out, "sh_notes") <- keep$sh_notes
   class(out) <- keep$class

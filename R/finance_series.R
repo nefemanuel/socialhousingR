@@ -229,6 +229,7 @@ sh_housing_finance <- function(measures = NULL, annual_files = NULL, years = NUL
   })
   out <- do.call(rbind, parts)
   out <- out[!is.na(out$value), , drop = FALSE]
+  out$la_name <- finance_names(out$la_code, out$la_name)
   if (!is.null(years)) {
     check_years_found(years, out$year_start, "housing finance")
     out <- out[out$year_start %in% years, , drop = FALSE]
@@ -645,4 +646,25 @@ finance_regroup <- function(out, year = NULL) {
     source_item = out$source_item[first],
     source_file = out$source_file[first], stringsAsFactors = FALSE
   )
+}
+
+# One name for each area code. The workbooks spell an authority several
+# ways over the years ("Barking & Dagenham", "Barking and Dagenham"), and
+# some capital outturn workbooks give the area code, or a nought, where
+# the name should be. Use the name the lookup has for the code, or
+# failing that the most recent proper name the code carries in the series.
+finance_names <- function(la_code, la_name) {
+  bad <- is.na(la_name) | !nzchar(trimws(la_name)) | la_name == "0" |
+    grepl("^[EWSNK][0-9]{8}$", la_name)
+  coded <- !is.na(la_code) & grepl("^[EWSNK][0-9]{8}$", la_code)
+  lk <- sh_extdata("la_lookup.csv")
+  fix <- lk$la_name[match(la_code, lk$la_code)]
+  ok <- !bad & coded
+  last <- !duplicated(la_code[ok], fromLast = TRUE)
+  elsewhere <- la_name[ok][last][match(la_code, la_code[ok][last])]
+  fix <- ifelse(is.na(fix), elsewhere, fix)
+  out <- ifelse(coded & !is.na(fix), fix, la_name)
+  left <- is.na(out) | out == "0" | !nzchar(trimws(out))
+  out[left] <- la_code[left]
+  out
 }
