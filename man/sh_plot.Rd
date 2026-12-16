@@ -25,9 +25,12 @@ sign in front leaves them out: \code{la = -c("Hackney", "Islington")}.}
 \item{region}{Regions to show; every authority in them gets a line.
 \code{sh_areas()} lists them.}
 
-\item{measure}{Which measure to plot. For a long table, one or more
-values of its \code{measure} or \code{code} column. For a wide table, one or
-more column names. Several measures are drawn in separate panels.}
+\item{measure}{Which figures to plot: the name of a column, such as
+\code{"waiting_list"}, or of several. Tables from \code{\link[=sh_load]{sh_load()}} have a
+column for each set of figures, and a table with many columns needs
+this. (A reader's table with one figure to a row has a \code{measure}
+column instead, and this picks from its values.) Several are drawn in
+separate panels.}
 
 \item{years}{Financial years to show, by starting year.}
 
