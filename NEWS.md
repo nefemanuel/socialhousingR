@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9025
+
+* Tables from `sh_load()` by local authority have a `region` column after `la_name`.
+* `sh_housing_finance()` gives each area code one name. Capital outturn for 2015-16 to 2017-18 had the code, or a nought, where the name should be, and other years spelled some names differently. In the loaded `finance` table this had split 2,623 council-years across two rows; each now has one.
+
 # socialhousingR 0.0.0.9024
 
 * README: the chart of homes sold and built is drawn like the others, with points on the lines, and its figure uses the same typeface. The by-hand examples name the years to label on the axis.
