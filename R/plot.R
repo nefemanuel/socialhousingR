@@ -11,9 +11,12 @@
 #'   `sh_areas()` lists them.
 #' @param county,combined_authority Counties or combined authorities to
 #'   show; every authority in them gets a line. `sh_areas()` lists them.
-#' @param measure Which measure to plot. For a long table, one or more
-#'   values of its `measure` or `code` column. For a wide table, one or
-#'   more column names. Several measures are drawn in separate panels.
+#' @param measure Which figures to plot: the name of a column, such as
+#'   `"waiting_list"`, or of several. Tables from [sh_load()] have a
+#'   column for each set of figures, and a table with many columns needs
+#'   this. (A reader's table with one figure to a row has a `measure`
+#'   column instead, and this picks from its values.) Several are drawn in
+#'   separate panels.
 #' @param years Financial years to show, by starting year.
 #' @param value The column that holds the figures. Use `"value_real"`
 #'   after [sh_deflate()] or `"per_person"` after [sh_per_person()].
@@ -275,9 +278,16 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
     # Nor does one holding a few: each gets its own panel.
     if (is.null(measure) && length(known) >= 1L && length(known) <= 6L) measure <- known
     if (is.null(measure)) {
+      have <- intersect(attr(data, "sh_notes")$name, names(data))
+      have <- have[vapply(data[have], is.numeric, logical(1))]
+      # The familiar ones first, where the table has them.
+      have <- c(intersect(c("council_stock", "waiting_list", "rtb_sales"), have),
+                setdiff(have, c("council_stock", "waiting_list", "rtb_sales")))
+      eg <- if (length(have)) have[1] else "council_stock"
       cli::cli_abort(c(
-        "For a wide table, name the column or columns to use with {.arg measure}.",
-        "i" = "For example {.code measure = \"a1a\"}."
+        "Say which column to plot with {.arg measure}.",
+        "i" = if (length(have)) "This table has {length(have)} columns of figures, such as {.field {utils::head(have, 3)}}.",
+        "i" = "For example {.code measure = \"{eg}\"}. {.fn sh_find} searches the columns in plain words."
       ), class = "socialhousingR_bad_argument", call = call)
     }
     cols <- names(data)[match(tolower(measure), tolower(names(data)))]
