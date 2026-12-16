@@ -1,3 +1,12 @@
+# socialhousingR 0.0.0.9026
+
+* Every table from `sh_load()` now has one name for each area code and one row for each place and period. Two spellings of a council had split rows in `supply` (Bristol, Kingston upon Hull) and `rents` (Bournemouth, Christchurch and Poole), and `rsh` spelled one council two ways.
+* The loaded `finance` table keeps only the bodies that spend on housing. Police, fire, national park and waste bodies file the same returns with nothing under housing and are left out, as are the county councils and combined authorities that have never reported a housing figure. Totals are unchanged.
+* Loaded tables leave out a place and period with no figure at all, such as a council after it was abolished in `ha_homes`.
+* County councils and the Greater London Authority have a `region`.
+* The quarterly columns of `sh_rtb()` are described in `sh_notes()`.
+* A test runs the same checks on every loaded table, on published and latest boundaries.
+
 # socialhousingR 0.0.0.9025
 
 * Tables from `sh_load()` by local authority have a `region` column after `la_name`.
