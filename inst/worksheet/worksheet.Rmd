@@ -65,7 +65,10 @@ sh_load(c("lahs", "ha_homes", "supply"), years = 2010:2024, geography = "latest"
   homes completed by councils.
 
 All three have the same shape, a row for each council and year and a
-column for each variable.
+column for each variable. Years are financial years, April to March.
+`year` is the label, such as "2012-13", and `year_start` is the year it
+begins in as a number, so 2012 means 2012-13. The models below need the
+year as a number, so they use `year_start`.
 
 Open them before doing anything else. In RStudio, click a table in the
 Environment pane. Or use the lines below.
