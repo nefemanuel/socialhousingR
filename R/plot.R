@@ -21,6 +21,12 @@
 #' @param years Financial years to show, by starting year.
 #' @param value The column that holds the figures. Use `"value_real"`
 #'   after [sh_deflate()] or `"per_person"` after [sh_per_person()].
+#' @param summarise What to do with the years, when you want one figure
+#'   for each place and not a line over time: `"total"` adds the years
+#'   together and `"average"` gives the yearly average. The chart is then
+#'   a bar for each place. Councils that have since merged are counted
+#'   together. A total needs a figure for every year; an average uses the
+#'   years there are. A rent or a rate can be averaged but not added.
 #' @param cite `TRUE` (the default) puts the source under the chart, with
 #'   what the figure measures. `FALSE` leaves the caption off, for when
 #'   you want to write your own with `+ ggplot2::labs(caption = ...)`.
@@ -62,8 +68,10 @@
 #' @export
 sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
                     years = NULL, value = "value", county = NULL,
-                    combined_authority = NULL, cite = TRUE, measure = NULL) {
+                    combined_authority = NULL, cite = TRUE, measure = NULL,
+                    summarise = NULL) {
   measure <- use_variable(variable, measure)
+  summarise <- check_summarise(summarise)
   rlang::check_installed("ggplot2", reason = "to draw plots.")
   check_frame(data)
   check_flag(cite, "cite")
@@ -74,6 +82,7 @@ sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
   if (pl$left_out > 0L) d$where <- paste0(d$where, ", leaving out ", pl$left_out, if (pl$left_out == 1L) " authority" else " authorities")
   x <- d$data
+  if (!is.null(summarise)) return(plot_period(d, summarise, cite))
   n_la <- length(unique(x$la_name))
   many <- n_la > 12L
   what <- if ("area_type" %in% names(data) && !all(data$area_type == "la")) "areas" else "authorities"
@@ -368,4 +377,124 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
        ylab = if (is.null(unit)) title else unit,
        where = chart_where(la, region, county, combined_authority, out),
        caption = if (length(c(what, credit))) paste(c(what, credit), collapse = "\n"))
+}
+
+# What to do with several years: nothing, add them up or average them.
+check_summarise <- function(summarise, call = rlang::caller_env()) {
+  if (is.null(summarise)) return(NULL)
+  words <- c(total = "total", sum = "total", cumulative = "total", add = "total",
+             average = "average", mean = "average", avg = "average")
+  ok <- is.character(summarise) && length(summarise) == 1L && !is.na(summarise) &&
+    tolower(summarise) %in% names(words)
+  if (!ok) {
+    cli::cli_abort(c(
+      "{.arg summarise} must be {.val total} or {.val average}.",
+      "i" = "{.val total} adds the years together. {.val average} gives the yearly average."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  unname(words[tolower(summarise)])
+}
+
+# One figure for each place over the years in `x` (a table from
+# tidy_for_chart()): the total, or the yearly average. Councils that have
+# since merged are first added together on today's code, year by year,
+# unless `additive` is FALSE (a rent or a rate cannot be added). A total
+# needs a figure for every year, and an average uses the years there are.
+summarise_period <- function(x, how, additive = TRUE) {
+  cur <- current_codes(x$la_code, x$la_name)
+  if (additive) {
+    x$la_code <- cur$code; x$la_name <- cur$name
+  } else {
+    same <- recoded(x$la_code); swap <- same != x$la_code & !is.na(same)
+    x$la_name[swap] <- cur$name[swap]; x$la_code <- same
+  }
+  key <- ifelse(is.na(x$la_code), x$la_name, x$la_code)
+  cell <- paste(key, x$year_start, sep = "\r")
+  # merged councils, within a year: every part has to have a figure
+  by_year <- data.frame(key = key, la_code = x$la_code, la_name = x$la_name, year_start = x$year_start,
+                        stringsAsFactors = FALSE)[!duplicated(cell), ]
+  by_year$value <- as.numeric(tapply(x$value, cell, sum)[paste(by_year$key, by_year$year_start, sep = "\r")])
+  years <- sort(unique(by_year$year_start))
+  places <- by_year[!duplicated(by_year$key), c("key", "la_code", "la_name")]
+  have <- as.integer(tapply(!is.na(by_year$value), by_year$key, sum)[places$key])
+  total <- as.numeric(tapply(by_year$value, by_year$key, sum, na.rm = TRUE)[places$key])
+  places$years <- as.integer(have)
+  places$value <- if (how == "total") {
+    ifelse(have == length(years), as.numeric(total), NA_real_)
+  } else {
+    ifelse(have > 0L, as.numeric(total) / have, NA_real_)
+  }
+  places$key <- NULL
+  attr(places, "span") <- range(years)
+  attr(places, "n_years") <- length(years)
+  attr(places, "partial") <- sum(have > 0L & have < length(years))
+  rownames(places) <- NULL
+  places
+}
+
+# "total 2010-11 to 2024-25", for a subtitle.
+period_label <- function(how, span) {
+  if (span[1] == span[2]) return(fy_label(span[1]))
+  paste0(how, " ", fy_label(span[1]), " to ", fy_label(span[2]))
+}
+
+# "Total of the 15 years 2010-11 to 2024-25." for a caption.
+period_caption <- function(how, span, n) {
+  if (span[1] == span[2]) return(NULL)
+  years <- paste0(n, " years ", fy_label(span[1]), " to ", fy_label(span[2]))
+  if (how == "total") paste0("Total of the ", years, ".") else paste0("Yearly average over the ", years, ".")
+}
+
+# A rent or a rate cannot be added across councils or years.
+period_addable <- function(unit) is.null(unit) || !isTRUE(grepl("^%$|per week$", unit))
+
+# Tell the reader what a total or average rests on.
+period_notes <- function(s, how) {
+  partial <- attr(s, "partial")
+  if (partial > 0L && how == "total") {
+    cli::cli_inform(c("i" = "{partial} place{?s} {?has/have} no figure for one or more of the years, so {?it has/they have} no total."))
+  }
+  if (partial > 0L && how == "average") {
+    cli::cli_inform(c("i" = "{partial} place{?s} {?has/have} a figure for only some of the years; {?its/their} average is of the years {?it has/they have}."))
+  }
+}
+
+# sh_plot(summarise =): a bar for each place, longest first.
+plot_period <- function(d, how, cite) {
+  x <- d$data
+  if (length(unique(x$measure)) > 1L) {
+    cli::cli_abort(c(
+      "A total or average is drawn for one variable.",
+      "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
+    ), class = "socialhousingR_bad_argument")
+  }
+  if (how == "total" && !period_addable(d$unit)) {
+    cli::cli_abort(c(
+      "A rent or a rate cannot be added up over years.",
+      "i" = "Use {.code summarise = \"average\"}."
+    ), class = "socialhousingR_bad_argument")
+  }
+  s <- summarise_period(x, how, period_addable(d$unit))
+  period_notes(s, how)
+  s <- s[!is.na(s$value), , drop = FALSE]
+  if (!nrow(s)) cli::cli_abort("No place has a figure to show for these years.", class = "socialhousingR_no_data")
+  if (nrow(s) > 40L) cli::cli_inform(c("i" = "{nrow(s)} places make a long chart. A region or a list of places with {.arg la} is easier to read."))
+  s$la_name <- factor(s$la_name, levels = s$la_name[order(s$value)])
+  ggplot2::ggplot(s, ggplot2::aes(x = .data$value, y = .data$la_name)) +
+    ggplot2::geom_col(fill = chart_colours(1), width = 0.7) +
+    ggplot2::scale_x_continuous(labels = chart_labels(d$unit), expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
+                  subtitle = paste0(d$where, ", ", period_label(how, attr(s, "span"))),
+                  x = d$ylab, y = NULL,
+                  caption = if (cite) paste(c(period_caption(how, attr(s, "span"), attr(s, "n_years")), d$caption),
+                                            collapse = "\n")) +
+    ggplot2::theme_minimal(base_size = 12) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
+                   panel.grid.major.y = ggplot2::element_blank(),
+                   plot.title = ggplot2::element_text(face = "bold", size = 14),
+                   plot.title.position = "plot", plot.caption.position = "plot",
+                   plot.subtitle = ggplot2::element_text(colour = "#4D4D4D"),
+                   plot.background = ggplot2::element_rect(fill = "white", colour = NA),
+                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
+                                                        lineheight = 1.1))
 }

@@ -13,8 +13,14 @@
 #' @param variable The variable to map: the name of a column, such as
 #'   `"council_stock"`. Needed when the table holds more than one.
 #' @param measure The earlier name of `variable`. Still accepted.
-#' @param year The financial year to map, by starting year. The default
-#'   is the latest year in the table.
+#' @param year,years The financial year to map, by starting year. The
+#'   default is the latest year in the table. `years` can be several, such
+#'   as `2010:2024`, when `summarise` says what to do with them.
+#' @param summarise What to show for several `years`: `"total"` adds them
+#'   together and `"average"` gives the yearly average. Councils that have
+#'   since merged are counted together. A total needs a figure for every
+#'   year, and an average uses the years there are. A rent or a rate can
+#'   be averaged but not added.
 #' @param boundaries Where the shapes come from. Leave as `NULL` to use
 #'   [sh_boundaries()], which downloads current local authority
 #'   boundaries from the Office for National Statistics. Or give your own:
@@ -66,8 +72,21 @@
 sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
                    county = NULL, combined_authority = NULL, colours = NULL, cite = TRUE,
-                   measure = NULL) {
+                   measure = NULL, years = NULL, summarise = NULL) {
   measure <- use_variable(variable, measure)
+  summarise <- check_summarise(summarise)
+  # `years` is one year or, with `summarise`, several. `year` is the
+  # earlier name for one.
+  if (!is.null(years) && !is.null(year)) {
+    cli::cli_abort("Give {.arg year} or {.arg years}, not both.", class = "socialhousingR_bad_argument")
+  }
+  if (!is.null(years)) year <- years
+  if (is.null(summarise) && length(year) > 1L) {
+    cli::cli_abort(c(
+      "A map shows one figure for each place, and {length(year)} years were given.",
+      "i" = "Add {.code summarise = \"total\"} to add them up, or {.code summarise = \"average\"} for the yearly average."
+    ), class = "socialhousingR_bad_argument")
+  }
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
   check_flag(cite, "cite")
   if (is.null(colours)) colours <- c("#2166AC", "#F7F7F7", "#B2182B")
@@ -83,11 +102,8 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
     }
   }
   check_frame(data)
-  if (!is.null(year) && length(year) != 1L) {
-    cli::cli_abort("{.arg year} must be one financial year.", class = "socialhousingR_bad_argument")
-  }
-  year <- check_years(year, "year")
-  if (is.null(year)) {
+  year <- check_years(year, "years")
+  if (is.null(year) && is.null(summarise)) {
     v <- if (value %in% names(data)) data[[value]] else rep(1, nrow(data))
     year <- max(data$year_start[!is.na(v)], na.rm = TRUE)
   }
@@ -98,15 +114,31 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
   combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
   x <- d$data
-  # A place whose code was replaced without its area changing is matched
-  # to the shapes on its new code, whichever code the table uses.
-  x$la_code <- recoded(x$la_code)
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
       "A map shows one variable.",
       "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
     ), class = "socialhousingR_bad_argument")
   }
+  when <- NULL; told <- NULL
+  if (!is.null(summarise)) {
+    if (summarise == "total" && !period_addable(d$unit)) {
+      cli::cli_abort(c(
+        "A rent or a rate cannot be added up over years.",
+        "i" = "Use {.code summarise = \"average\"}."
+      ), class = "socialhousingR_bad_argument")
+    }
+    s <- summarise_period(x, summarise, period_addable(d$unit))
+    period_notes(s, summarise)
+    when <- period_label(summarise, attr(s, "span"))
+    told <- period_caption(summarise, attr(s, "span"), attr(s, "n_years"))
+    year <- attr(s, "span")[2]
+    x <- data.frame(la_code = s$la_code, la_name = s$la_name, value = s$value, measure = x$measure[1],
+                    stringsAsFactors = FALSE)
+  }
+  # A place whose code was replaced without its area changing is matched
+  # to the shapes on its new code, whichever code the table uses.
+  x$la_code <- recoded(x$la_code)
   if (anyDuplicated(x$la_code)) {
     tot <- tapply(x$value, x$la_code, sum)
     x <- x[!duplicated(x$la_code), , drop = FALSE]
@@ -151,8 +183,10 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
   }
 
   credit <- c(
+    told,
     d$caption,
-    if (anyNA(shp$value)) "Grey areas have no figure for this year.",
+    if (anyNA(shp$value)) if (is.null(when)) "Grey areas have no figure for this year." else
+      if (identical(summarise, "total")) "Grey areas have no figure for one or more of the years." else "Grey areas have no figure for these years.",
     if (!own) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
   )
   ggplot2::ggplot(shp) +
@@ -166,7 +200,7 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
                                     labels = chart_labels(d$unit), na.value = "grey85")
     }) +
     ggplot2::coord_sf(datum = NA) +
-    ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", fy_label(year)),
+    ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", if (is.null(when)) fy_label(year) else when),
                   fill = d$unit, caption = if (cite) paste(credit, collapse = "\n")) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),
