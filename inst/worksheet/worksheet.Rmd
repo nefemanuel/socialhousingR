@@ -57,11 +57,15 @@ library(ggplot2)
 sh_load(c("lahs", "ha_homes", "supply"), years = 2010:2024, geography = "latest")
 ```
 
-- `lahs` is the Local Authority Housing Statistics return, one row for
-  each council and year and a column for each measure.
+- `lahs` is the Local Authority Housing Statistics return.
 - `ha_homes` is the number of housing association homes in each
   district.
-- `supply` is new affordable homes, by tenure and landlord.
+- `supply` is new affordable homes. Its columns are named by activity,
+  landlord and tenure, so `completions_la_social_rent` is social rent
+  homes completed by councils.
+
+All three have the same shape, a row for each council and year and a
+column for each variable.
 
 Open them before doing anything else. In RStudio, click a table in the
 Environment pane. Or use the lines below.
@@ -69,7 +73,8 @@ Environment pane. Or use the lines below.
 ```{r}
 dim(lahs)
 names(lahs)[1:25]
-unique(supply$tenure)
+names(ha_homes)
+names(supply)[1:15]
 ```
 
 `lahs` has more than 600 columns. `sh_find()` searches them in plain
@@ -89,26 +94,26 @@ have to become one, with a row for each council and year.
 
 Council homes and the waiting list are columns of `lahs`. Housing
 association homes are in `ha_homes`. Social rent homes built have to be
-added up from `supply`, where each row is a tenure and landlord.
+added up from `supply`, which has a column for each kind of landlord.
 
 ```{r}
 built <- supply %>%
-  filter(tenure == "Social Rent", activity == "completions", !is.na(la_code)) %>%
-  group_by(la_code, year_start) %>%
-  summarise(built = sum(value), .groups = "drop")
+  filter(!is.na(la_code)) %>%
+  mutate(built = rowSums(across(matches("^completions_.*_social_rent$")))) %>%
+  select(la_code, year_start, built)
 
 panel <- lahs %>%
   select(la_code, la_name, year, year_start, council_stock, waiting_list) %>%
-  left_join(select(ha_homes, la_code, year_start, ha_homes = value),
+  left_join(select(ha_homes, la_code, year_start, ha_homes),
             by = c("la_code", "year_start")) %>%
-  left_join(built, by = c("la_code", "year_start")) %>%
-  mutate(built = coalesce(built, 0))
+  left_join(built, by = c("la_code", "year_start"))
 ```
 
-The last line matters. `supply` has a row only where something was
-built, so a council that built no social rent homes in a year has no row
-and would come through the join as missing. `coalesce(built, 0)` turns
-those into zeros.
+`matches()` picks the four columns of social rent completions, one for
+each kind of landlord, and `rowSums()` adds them. The published file
+lists only what was built. The loaded table fills that in, so a council
+that built nothing in a year has a row of zeros and nothing goes missing
+in the join.
 
 > **Shortcut.** Each table has a function that fetches just what you
 > ask for. This one line gives the same `built` figures, zeros included.
