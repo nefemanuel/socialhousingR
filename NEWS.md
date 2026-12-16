@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9027
+
+* `sh_plot()` and `sh_map()` on a table of many columns, with no `measure`, now say plainly to name the column to plot, give examples from the table and point to `sh_find()`.
+* README: the by-hand examples carry the same caption as the shortcut, and the example of choosing places plots London without two boroughs.
+
 # socialhousingR 0.0.0.9026
 
 * Every table from `sh_load()` now has one name for each area code and one row for each place and period. Two spellings of a council had split rows in `supply` (Bristol, Kingston upon Hull) and `rents` (Bournemouth, Christchurch and Poole), and `rsh` spelled one council two ways.

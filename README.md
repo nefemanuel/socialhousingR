@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9026). Function
+> **Experimental.** This is a development version (0.0.0.9027). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -153,7 +153,7 @@ lahs %>%
                               "2005-06", "2010-11", "2015-16", "2020-21")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "RTB sales", x = "Financial year", y = "Homes",
-       caption = "Source: MHCLG, Local Authority Housing Statistics (b2aa).") +
+       caption = "Right to Buy dwellings sold.\nSource: MHCLG, Local Authority Housing Statistics (b2aa).") +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold", size = 14),
@@ -201,7 +201,7 @@ lahs %>%
                               "2006-07", "2011-12", "2016-17", "2021-22")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "Waiting list", x = "Financial year", y = "Households", colour = NULL,
-       caption = "Source: MHCLG, Local Authority Housing Statistics (cc1a).") +
+       caption = "Households on housing register (or waiting list).\nSource: MHCLG, Local Authority Housing Statistics (cc1a).") +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold", size = 14),
@@ -226,7 +226,10 @@ sh_boundaries() %>%
                        labels = scales::label_currency(prefix = "£")) +
   labs(title = "Housing association social rent, net", subtitle = "England, 2025-26",
        fill = "£ per week",
-       caption = "Source: Regulator of Social Housing, Statistical Data Return.") +
+       caption = paste("General needs social rent: average weekly net rent, at 31 March.",
+                       "Source: Regulator of Social Housing, Statistical Data Return.",
+                       "Boundaries: Office for National Statistics. Contains OS data © Crown copyright and database right.",
+                       sep = "\n")) +
   theme_void(base_size = 12) +
   theme(plot.background = element_rect(fill = "white", colour = NA),
         plot.title = element_text(face = "bold", size = 14),
@@ -341,7 +344,7 @@ finance %>%
                               "2018-19", "2020-21", "2022-23", "2024-25")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "TA gross (real terms, 2025-26 prices)", x = "Financial year", y = "£ thousand",
-       caption = "Source: MHCLG, Revenue outturn (RO4, RS) and capital outturn (COR).") +
+       caption = "Temporary accommodation: total (gross) expenditure.\nSource: MHCLG, Revenue outturn (RO4, RS) and capital outturn (COR).") +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold", size = 14),
@@ -352,11 +355,12 @@ finance %>%
 
 <img src="man/figures/ta-spend-england.svg" alt="Line chart of gross spending on temporary accommodation by councils in England, 2008-09 to 2024-25, in thousands of pounds at 2025-26 prices" width="680">
 
-**One place, or everywhere but a few.**
+**One place, or everywhere but a few.** `measure` is the name of the column to plot, and a table with many columns needs it.
 
 ```r
 sh_plot(lahs, measure = "waiting_list", la = c("Hackney", "Islington"))   # two councils
-sh_areas(lahs, region = "London", la = -c("Hackney", "Islington"))        # London without them
+sh_plot(lahs, measure = "waiting_list", region = "London",
+        la = -c("Hackney", "Islington"))                                  # London without them
 ```
 
 More examples are on the [package page](https://nefemanuel.github.io/r-package/).
