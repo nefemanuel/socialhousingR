@@ -86,7 +86,7 @@ aggregate(vacant_council_total ~ year, empty[empty$year_start %in% c(2014, 2019,
 # ranked. sh_checks(empty) lists the rates with a very small base.
 latest <- empty[empty$year_start == 2024 & !is.na(empty$vacancy_rate) & empty$council_stock >= 500, ]
 head(latest[order(-latest$vacancy_rate), c("la_name", "council_stock", "vacant_council_total", "vacancy_rate")], 10)
-sh_plot(empty, la = c("Hackney", "Islington"), measure = "vacancy_rate", years = 2010:2024)
+sh_plot(empty, la = c("Hackney", "Islington"), variable = "vacancy_rate", years = 2010:2024)
 
 # 6. Housing association rents, 2017 to 2026 (Regulator of Social Housing) ----
 # The Regulator's trend tool gives England's average general needs net rent as
