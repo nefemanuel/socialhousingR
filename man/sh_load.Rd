@@ -68,6 +68,10 @@ is 0.
 and \code{hbt} has a column for each tenure.
 }
 
+Tables by local authority have a \code{region} column after \code{la_name}, so
+they can be grouped or filtered by region. It is empty for bodies that
+sit in no one region, such as combined authorities.
+
 \code{\link[=sh_notes]{sh_notes()}} on a loaded table says what each column is. Flags and the
 published wording of each figure stay with the readers.
 
