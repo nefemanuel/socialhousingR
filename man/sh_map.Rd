@@ -17,7 +17,9 @@ sh_map(
   combined_authority = NULL,
   colours = NULL,
   cite = TRUE,
-  measure = NULL
+  measure = NULL,
+  years = NULL,
+  summarise = NULL
 )
 }
 \arguments{
@@ -26,8 +28,9 @@ sh_map(
 \item{variable}{The variable to map: the name of a column, such as
 \code{"council_stock"}. Needed when the table holds more than one.}
 
-\item{year}{The financial year to map, by starting year. The default
-is the latest year in the table.}
+\item{year, years}{The financial year to map, by starting year. The
+default is the latest year in the table. \code{years} can be several, such
+as \code{2010:2024}, when \code{summarise} says what to do with them.}
 
 \item{la}{Local authorities to show. Leave out to show every authority.
 A minus sign in front leaves them out: \code{la = -c("Hackney")}.}
@@ -66,6 +69,12 @@ National Statistics and Ordnance Survey when it is published.
 \code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
 
 \item{measure}{The earlier name of \code{variable}. Still accepted.}
+
+\item{summarise}{What to show for several \code{years}: \code{"total"} adds them
+together and \code{"average"} gives the yearly average. Councils that have
+since merged are counted together. A total needs a figure for every
+year, and an average uses the years there are. A rent or a rate can
+be averaged but not added.}
 }
 \value{
 A \code{ggplot} object.

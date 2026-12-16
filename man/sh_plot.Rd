@@ -14,7 +14,8 @@ sh_plot(
   county = NULL,
   combined_authority = NULL,
   cite = TRUE,
-  measure = NULL
+  measure = NULL,
+  summarise = NULL
 )
 }
 \arguments{
@@ -47,6 +48,13 @@ you want to write your own with \code{+ ggplot2::labs(caption = ...)}.
 \code{\link[=sh_cite]{sh_cite()}} gives the wording for the source.}
 
 \item{measure}{The earlier name of \code{variable}. Still accepted.}
+
+\item{summarise}{What to do with the years, when you want one figure
+for each place and not a line over time: \code{"total"} adds the years
+together and \code{"average"} gives the yearly average. The chart is then
+a bar for each place. Councils that have since merged are counted
+together. A total needs a figure for every year; an average uses the
+years there are. A rent or a rate can be averaged but not added.}
 }
 \value{
 A \code{ggplot} object.
