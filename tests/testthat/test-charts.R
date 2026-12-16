@@ -265,3 +265,18 @@ test_that("maps cite their source unless told not to", {
   off <- suppressMessages(sh_map(toy(), boundaries = shp, cite = FALSE))
   expect_null(off$labels$caption)
 })
+
+test_that("a table of many columns asks which one to plot, in plain words", {
+  skip_if_not_installed("ggplot2")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  e <- new.env()
+  suppressMessages(sh_load("lahs", envir = e))
+  err <- tryCatch(sh_plot(e$lahs, region = "London", la = -c("Hackney", "Islington")), error = function(e) e)
+  expect_s3_class(err, "socialhousingR_bad_argument")
+  msg <- paste(cli::ansi_strip(conditionMessage(err)), collapse = " ")
+  expect_match(msg, "Say which column to plot with")
+  expect_match(msg, "columns of figures")
+  expect_no_match(msg, "wide table|a1a")
+  expect_s3_class(suppressMessages(sh_plot(e$lahs, measure = "council_stock", region = "London",
+                                           la = -c("Hackney", "Islington"))), "ggplot")
+})
