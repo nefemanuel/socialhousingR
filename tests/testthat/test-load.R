@@ -70,12 +70,11 @@ test_that("a table of one figure to a row becomes one of a column to a variable"
     period_start = as.Date(c("2020-04-01", "2020-04-01", "2021-04-01", "2020-04-01", "2020-04-01")),
     kind = c("x", "y", "x", "y", "x"), value = c(1, 2, 3, NA, 10))
   w <- load_wide(long, long$kind, load_notes(long$kind, paste("About", long$kind)))
-  expect_equal(nrow(w), 3L)
+  expect_equal(nrow(w), 2L)                                     # B has no figure at all, so no row
   expect_equal(names(w)[7:8], c("x", "y"))
   a20 <- w[w$la_name == "A" & w$year_start == 2020L, ]
   expect_equal(c(a20$x, a20$y), c(11, 2))                       # the two x figures are added
   expect_true(is.na(w$y[w$la_name == "A" & w$year_start == 2021L]))   # absent stays empty
-  expect_true(is.na(w$y[w$la_name == "B"]))                     # an empty figure stays empty
   z <- load_wide(long, long$kind, load_notes(long$kind, paste("About", long$kind)), fill = 0)
   expect_equal(z$y[z$la_name == "A" & z$year_start == 2021L], 0)
   expect_equal(sh_notes(w)$name, c("x", "y"))
@@ -108,6 +107,9 @@ test_that("the loaded finance, rent and tenure tables have a column to a variabl
   expect_true(all(c("owner_occupied", "local_authority") %in% names(e$hbt)))
   f <- suppressWarnings(sh_housing_finance("ta_gross", authorities = "all"))
   expect_equal(sum(e$finance$ta_gross, na.rm = TRUE), sum(f$value, na.rm = TRUE))
+  # councils, the GLA and combined authorities only: no police, fire, park or waste bodies
+  expect_true(all(grepl("^E(06|07|08|09|10|12|47)[0-9]{6}$", e$finance$la_code)))
+  expect_false(any(grepl("Police|Fire|National Park|Waste", e$finance$la_name)))
   expect_equal(sum(e$ha_homes$ha_homes, na.rm = TRUE), sum(suppressWarnings(sh_ha_homes())$value, na.rm = TRUE))
   expect_equal(sum(e$rents$ha_rent, na.rm = TRUE), sum(suppressWarnings(sh_live_table(704))$value, na.rm = TRUE))
   p <- sh_plot(sh_totals(e$finance, measure = "ta_gross"))
@@ -192,4 +194,69 @@ test_that("loaded tables by local authority have the region after the name", {
   tot <- suppressMessages(sh_totals(e$lahs, measure = "council_stock", by = "region"))
   one <- tot[!is.na(tot$council_stock), ][1, ]
   expect_equal(unname(by_hand[one$la_name, one$year]), one$council_stock)
+})
+
+# The checks every loaded table has to pass, whatever it holds.
+table_faults <- function(x) {
+  out <- character()
+  if (!all(c("la_code", "la_name") %in% names(x))) return(out)
+  nm <- x$la_name; cd <- x$la_code
+  if (any(is.na(nm) | !nzchar(trimws(nm)) | grepl("^[0-9]+$", nm) | grepl("^[EWSNK][0-9]{8}$", nm))) out <- c(out, "a name that is empty, a number or a code")
+  real <- !is.na(cd) & grepl("^[EWSNK][0-9]{8}$", cd)
+  pairs <- unique(x[real, c("la_code", "la_name")])
+  if (anyDuplicated(pairs$la_code)) out <- c(out, "a code with two names")
+  key <- do.call(paste, x[real, intersect(c("la_code", "period_start", "quarter"), names(x))])
+  if (anyDuplicated(key)) out <- c(out, "two rows for one place and period")
+  if ("region" %in% names(x)) {
+    pr <- unique(x[real & !is.na(x$region), c("la_code", "region")])
+    if (anyDuplicated(pr$la_code)) out <- c(out, "a code in two regions")
+  }
+  out
+}
+
+test_that("the checks on a loaded table catch a code for a name, two spellings and split rows", {
+  ok <- data.frame(la_code = c("E06000023", "E06000023"), la_name = "Bristol, City of",
+                   period_start = as.Date(c("2020-04-01", "2021-04-01")))
+  expect_length(table_faults(ok), 0L)
+  expect_match(table_faults(transform(ok, la_name = c("Bristol, City of", "0"))), "empty, a number or a code", all = FALSE)
+  expect_match(table_faults(transform(ok, la_name = c("Bristol, City of", "Bristol, City Of"))), "two names", all = FALSE)
+  expect_match(table_faults(transform(ok, period_start = period_start[1])), "two rows", all = FALSE)
+})
+
+test_that("a council spelled two ways comes out as one row with one name", {
+  long <- tibble::tibble(
+    nation = "England", la_code = "E06000058",
+    la_name = c("Bournemouth, Christchurch & Poole", "Bournemouth, Christchurch and Poole"),
+    year = "2020-21", year_start = 2020L, period_start = as.Date("2020-04-01"),
+    kind = c("x", "y"), value = c(1, 2))
+  w <- load_wide(long, long$kind, load_notes(long$kind, long$kind))
+  expect_equal(nrow(w), 1L)
+  expect_equal(c(w$x, w$y), c(1, 2))
+  # a place with no figure at all is left out
+  gone <- rbind(long, transform(long[1, ], la_code = "E06000001", la_name = "Hartlepool", value = NA_real_))
+  expect_equal(nrow(load_wide(gone, gone$kind, load_notes(gone$kind, gone$kind))), 1L)
+})
+
+test_that("every loaded table passes the checks, on both sets of boundaries", {
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  have <- function(id) length(list.files(dir, pattern = paste0("^", id, "\\.(ods|xlsx|csv)$"))) > 0
+  skip_if(!all(vapply(c("lahs", "revenue", "capital", "rsh", "live_table_115", "live_table_702",
+                        "live_table_704"), have, logical(1))), "The files are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  for (geo in c("as_published", "latest")) {
+    e <- new.env()
+    suppressWarnings(sh_load(c("lahs", "finance", "sales", "supply", "rtb", "rsh", "ha_homes", "rents"),
+                             geography = geo, envir = e))
+    for (t in ls(e)) expect_equal(table_faults(e[[t]]), character(), info = paste(t, geo))
+  }
+})
+
+test_that("only bodies that spend on housing are kept in the finance table", {
+  x <- data.frame(
+    la_code = c("E07000223", "E07000223", "E10000002", "E10000099", "E47000001", "E47000099",
+                "E23000001", "E31000001", "n/a", "E12000007"),
+    value = c(0, 0, 5, 0, 12, NA, 4976, 10, 0, 3), stringsAsFactors = FALSE)
+  kept <- unique(finance_spenders(x)$la_code)
+  expect_setequal(kept, c("E07000223", "E10000002", "E47000001", "E12000007"))
 })
