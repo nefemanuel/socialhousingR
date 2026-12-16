@@ -81,9 +81,9 @@ census figure the next April; the later one is kept.)
 }
 
 Tables by local authority have a \code{region} column after \code{la_name}, so
-they can be grouped or filtered by region. It is empty for bodies that
-sit in no one region, such as combined authorities. A county council
-has the region of its districts.
+they can be grouped or filtered by region. A county council or a
+combined authority has the region of its districts, and so do county
+councils and districts that no longer exist.
 
 \code{\link[=sh_notes]{sh_notes()}} on a loaded table says what each column is. Flags and the
 published wording of each figure stay with the readers.
