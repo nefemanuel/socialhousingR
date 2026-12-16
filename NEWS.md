@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9028
+
+* The argument that names what to plot, map, total or compare is now `variable`, in `sh_plot()`, `sh_map()`, `sh_totals()` and `sh_compare()`. It was `measure`. The old name still works and says once that it has changed.
+* Examples in the README, vignettes, worksheet and help pages use `variable`.
+
 # socialhousingR 0.0.0.9027
 
 * `sh_plot()` and `sh_map()` on a table of many columns, with no `measure`, now say plainly to name the column to plot, give examples from the table and point to `sh_find()`.
