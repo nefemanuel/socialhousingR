@@ -1,6 +1,6 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9021
+Version: 0.0.0.9022
 Date: 2026-12-16
 Authors@R:
     person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ac.uk",

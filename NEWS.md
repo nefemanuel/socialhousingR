@@ -1,3 +1,11 @@
+# socialhousingR 0.0.0.9022
+
+* `sh_load()` now gives every table the same shape: a row for each place and period and a column for each variable. `finance`, `supply`, `sales`, `ha_homes`, `hbt` and `rents` used to have one figure to a row. `finance` has a column for each measure, `supply` for each activity, landlord and tenure (`completions_la_social_rent`), `sales` for each landlord and scheme (`la_rtb_sales`), `rents` has `council_rent` and `ha_rent`, `ha_homes` has `ha_homes` and `hbt` a column for each tenure. The readers (`sh_supply()` and the rest) are unchanged.
+* The loaded `supply` table has a row for every council and year, with 0 where nothing was built.
+* A loaded table still names its source on a chart or map after `dplyr` has dropped what it carries.
+* `sh_plot(value = "value_real")` on a table from `sh_totals()` is titled after the measure.
+* README and worksheet examples use the new columns.
+
 # socialhousingR 0.0.0.9021
 
 * README: the by-hand version of each example now draws the same chart or map as the shortcut, with the same colours, labels and source line.
