@@ -191,10 +191,10 @@ The latest year on its own is used several times from here on.
 latest <- filter(panel, year == "2024-25")
 ```
 
-`sh_totals()` adds councils up to regions. Give it the measures you want.
+`sh_totals()` adds councils up to regions. Give it the variables you want.
 
 ```{r}
-sh_totals(panel, measure = c("waiting_list", "social_homes"), by = "region") %>%
+sh_totals(panel, variable = c("waiting_list", "social_homes"), by = "region") %>%
   filter(year == "2024-25") %>%
   mutate(waiting_per_100 = 100 * waiting_list / social_homes) %>%
   select(region = la_name, waiting_list, social_homes, waiting_per_100) %>%
@@ -215,15 +215,15 @@ ggplot(panel, aes(waiting_per_100)) +
   theme_minimal()
 ```
 
-`sh_plot()` draws a measure over time for the places you name, with the
+`sh_plot()` draws a variable over time for the places you name, with the
 source underneath. `sh_map()` maps one year.
 
 ```{r}
-sh_plot(lahs, measure = "waiting_list", la = c("Hackney", "Islington", "Newham"))
+sh_plot(lahs, variable = "waiting_list", la = c("Hackney", "Islington", "Newham"))
 ```
 
 ```{r}
-sh_map(lahs, measure = "waiting_list", year = 2024, region = "London")
+sh_map(lahs, variable = "waiting_list", year = 2024, region = "London")
 ```
 
 Bob wants the plot that settles it, building against waiting lists.
@@ -618,7 +618,7 @@ latest %>% slice_max(waiting_per_100, n = 5) %>%
   select(la_name, waiting_list, social_homes, waiting_per_100)
 
 # 4, with your own councils
-sh_plot(lahs, measure = "waiting_list", la = c("Leeds", "Bradford", "Wakefield"))
+sh_plot(lahs, variable = "waiting_list", la = c("Leeds", "Bradford", "Wakefield"))
 
 # 5: the slope is -0.02 and not different from zero. Without the years
 # when lists and building both fell, the association is gone.
