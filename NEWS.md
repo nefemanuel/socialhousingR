@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9029
+
+* `sh_map()` and `sh_plot()` have a `summarise` argument for several years at once: `"total"` adds them up and `"average"` gives the yearly average. `sh_map()` takes `years` for the period and shades each place by the one figure. `sh_plot()` draws a bar for each place. Councils that have since merged are counted together. A total needs a figure for every year, an average uses the years there are, and a rent or a rate can be averaged but not added.
+
 # socialhousingR 0.0.0.9028
 
 * The argument that names what to plot, map, total or compare is now `variable`, in `sh_plot()`, `sh_map()`, `sh_totals()` and `sh_compare()`. It was `measure`. The old name still works and says once that it has changed.

@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9028). Function
+> **Experimental.** This is a development version (0.0.0.9029). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -257,6 +257,16 @@ sh_map(change, value = "change", region = "London") +
 ```
 
 <img src="man/figures/ha-homes-change-london.png" alt="Map of London boroughs shaded by the percentage change in housing association homes between 1 April 2010 and 1 April 2025" width="620">
+
+**A total or an average over several years.** Give `years` a run of years and `summarise` says what to do with them. `"total"` adds them up and `"average"` gives the yearly average. On a map each place is shaded by that one figure. On a chart each place gets a bar. Councils that have since merged are counted together, so the figures sit on today's boundaries. A rent or a rate can be averaged but not added. County Durham averaged 11,403 households on its list over these years and Darlington 1,625.
+
+```r
+sh_map(lahs, variable = "waiting_list", region = "North East", years = 2010:2024, summarise = "average")
+sh_map(lahs, variable = "rtb_sales", region = "North East", years = 2010:2024, summarise = "total")
+sh_plot(lahs, variable = "rtb_sales", region = "North East", years = 2010:2024, summarise = "total")   # a bar for each council
+```
+
+<img src="man/figures/waiting-list-average-north-east.svg" alt="Map of the North East shaded by the average number of households on council waiting lists, 2010-11 to 2024-25" width="560">
 
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 
