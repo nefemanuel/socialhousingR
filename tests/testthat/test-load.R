@@ -260,3 +260,34 @@ test_that("only bodies that spend on housing are kept in the finance table", {
   kept <- unique(finance_spenders(x)$la_code)
   expect_setequal(kept, c("E07000223", "E10000002", "E47000001", "E12000007"))
 })
+
+test_that("loaded tables have a region on every row and no placeholder rows", {
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  have <- function(id) length(list.files(dir, pattern = paste0("^", id, "\\.(ods|xlsx|csv)$"))) > 0
+  skip_if(!all(vapply(c("lahs", "revenue", "capital", "supply", "live_table_702", "live_table_704"),
+                      have, logical(1))), "The files are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  e <- new.env()
+  sh_load(c("finance", "supply", "rents", "rtb"), envir = e)
+  for (t in c("finance", "supply", "rents", "rtb")) expect_false(anyNA(e[[t]]$region), info = t)
+  # A rent of nought is a blank, so the Isles of Scilly have one row a year.
+  expect_false(any(e$rents$council_rent == 0 | e$rents$ha_rent == 0, na.rm = TRUE))
+  scilly <- e$rents[e$rents$la_name == "Isles of Scilly", ]
+  expect_false(any(duplicated(scilly$year)))
+  expect_false(any(duplicated(e$rents[c("la_name", "year")])))
+  # Right to Buy begins in 1980-81.
+  expect_equal(min(e$rtb$year_start), 1980)
+  # The miscoded North Yorkshire return sits under the county's own code.
+  expect_false("E10000022" %in% e$finance$la_code)
+})
+
+test_that("the loaded core table has no empty notes column", {
+  skip_on_cran()
+  skip_if(!length(list.files(sh_cache_dir(), pattern = "^core_")), "The files are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  e <- new.env()
+  sh_load("core", envir = e)
+  expect_false("notes" %in% names(e$core))
+  expect_false(is.null(attr(e$core, "sh_source")))
+})
