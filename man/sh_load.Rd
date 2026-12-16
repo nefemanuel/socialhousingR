@@ -56,7 +56,13 @@ a column for each variable. The year is in \code{year}, \code{year_start} and
 finance and the live tables give one figure to a row, with what it is
 in other columns, and \code{sh_load()} turns those into columns:
 \itemize{
-\item \code{finance} has a column for each measure, such as \code{ta_gross}.
+\item \code{finance} has a column for each measure, such as \code{ta_gross}. It
+covers the bodies that spend on housing: every housing authority,
+and the county councils, combined authorities and Greater London
+Authority that have reported housing spending. Police, fire,
+national park and waste bodies file the same returns with nothing
+under housing and are left out, as is a county or combined authority
+that has never reported any. \code{sh_housing_finance(authorities = "all")} has them all.
 \item \code{supply} has a column for each activity, landlord and tenure, such as
 \code{completions_la_social_rent}. Landlords are \code{la}, \code{ha},
 \code{non_registered} and \code{unknown}. The published file lists only what
@@ -70,7 +76,8 @@ and \code{hbt} has a column for each tenure.
 
 Tables by local authority have a \code{region} column after \code{la_name}, so
 they can be grouped or filtered by region. It is empty for bodies that
-sit in no one region, such as combined authorities.
+sit in no one region, such as combined authorities. A county council
+has the region of its districts.
 
 \code{\link[=sh_notes]{sh_notes()}} on a loaded table says what each column is. Flags and the
 published wording of each figure stay with the readers.
