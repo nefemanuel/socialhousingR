@@ -71,7 +71,9 @@ is 0.
 \item \code{sales} has a column for each landlord and scheme, such as
 \code{la_rtb_sales} and \code{ha_demolitions}.
 \item \code{rents} has \code{council_rent} and \code{ha_rent}, \code{ha_homes} has \code{ha_homes},
-and \code{hbt} has a column for each tenure.
+and \code{hbt} has a column for each tenure and one row a year. (For
+1970-71, 1980-81 and 1990-91 the source has a December figure and a
+census figure the next April; the later one is kept.)
 }
 
 Tables by local authority have a \code{region} column after \code{la_name}, so

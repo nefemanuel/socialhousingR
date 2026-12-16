@@ -15,7 +15,8 @@ sh_plot(
   combined_authority = NULL,
   cite = TRUE,
   measure = NULL,
-  summarise = NULL
+  summarise = NULL,
+  smooth = FALSE
 )
 }
 \arguments{
@@ -55,6 +56,10 @@ together and \code{"average"} gives the yearly average. The chart is then
 a bar for each place. Councils that have since merged are counted
 together. A total needs a figure for every year; an average uses the
 years there are. A rent or a rate can be averaged but not added.}
+
+\item{smooth}{\code{TRUE} draws each line as a smooth curve through its
+figures, without the points. The curve passes through every figure
+and does not overshoot between them.}
 }
 \value{
 A \code{ggplot} object.
