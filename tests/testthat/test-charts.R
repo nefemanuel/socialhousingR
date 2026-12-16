@@ -360,3 +360,68 @@ test_that("sh_map() and sh_plot() draw a total or an average over several years"
   expect_match(b$labels$caption, "^Total of the 3 years")
   expect_no_match(suppressMessages(sh_map(toy(), year = 2001, boundaries = shp))$labels$caption, "Total|average")
 })
+
+test_that("one place with several variables in one unit is one chart, a line for each", {
+  skip_if_not_installed("ggplot2")
+  x <- data.frame(la_code = "E92000001", la_name = "England", year_start = rep(2000:2004, 2),
+                  measure = rep(c("council_stock", "ha_homes"), each = 5), value = c(50, 48, 47, 45, 44, 20, 22, 23, 25, 27))
+  attr(x, "sh_notes") <- data.frame(name = c("council_stock", "ha_homes"), code = NA,
+                                    meaning = c("Council homes.", "Housing association homes."))
+  p <- suppressMessages(sh_plot(x))
+  expect_null(p$facet$params$facets)
+  expect_setequal(unique(p$data$series), c("Council stock", "Housing association homes"))
+  expect_equal(p$labels$y, "Homes")
+  # two places still get a panel for each variable
+  two <- rbind(x, transform(x, la_code = "E09000012", la_name = "Hackney"))
+  attr(two, "sh_notes") <- attr(x, "sh_notes")
+  expect_false(is.null(suppressMessages(sh_plot(two))$facet$params$facets))
+})
+
+test_that("smooth draws a curve through every figure and leaves the points off", {
+  skip_if_not_installed("ggplot2")
+  p <- suppressMessages(sh_plot(toy(), la = "Hackney"))
+  s <- suppressMessages(sh_plot(toy(), la = "Hackney", smooth = TRUE))
+  geoms <- function(q) vapply(q$layers, function(l) class(l$geom)[1], character(1))
+  expect_true("GeomPoint" %in% geoms(p)); expect_false("GeomPoint" %in% geoms(s))
+  x <- transform(toy()[1:3, ], series = la_name, x = year_start)
+  x <- rbind(x, transform(x, year_start = year_start + 3L, x = x + 3L, value = c(100, 700, 650)))
+  cv <- smooth_series(x)
+  expect_gt(nrow(cv), nrow(x))
+  at <- function(v) cv$value[which.min(abs(cv$x - v))]
+  expect_equal(vapply(x$x, at, numeric(1)), x$value, tolerance = 0.03)   # through every figure
+  expect_true(min(cv$value) >= min(x$value) - 1e-8 && max(cv$value) <= max(x$value) + 1e-8)   # no overshoot
+  expect_error(sh_plot(toy(), smooth = "yes"), class = "socialhousingR_bad_argument")
+})
+
+test_that("the loaded tenure table has one row a year", {
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  skip_if(!length(list.files(dir, pattern = "^live_table_104\\.(ods|xlsx)$")), "Live table 104 is not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  e <- new.env()
+  suppressWarnings(sh_load("hbt", envir = e))
+  expect_false(anyDuplicated(e$hbt$year) > 0L)
+  expect_equal(e$hbt$local_authority[e$hbt$year == "1980-81"], 5118000)   # the April 1981 census figure
+  p <- sh_plot(e$hbt, variable = c("owner_occupied", "local_authority"), years = 1969:2024)
+  expect_null(p$facet$params$facets)
+  expect_equal(p$labels$y, "Homes")
+})
+
+test_that("a chart or map that leaves places out names them in its caption", {
+  skip_if_not_installed("ggplot2")
+  expect_equal(left_caption(c("Hackney", "Islington")), "Leaving out Hackney and Islington.")
+  expect_equal(left_caption("Leeds"), "Leaving out Leeds.")
+  expect_null(left_caption(character()))
+  expect_match(gsub("\n", " ", left_caption(LETTERS[1:12])), "Leaving out A, B, C, D, E, F and 6 more\\.")
+  p <- suppressMessages(sh_plot(toy(), region = "London", la = -"Hackney"))
+  expect_match(p$labels$caption, "Leaving out Hackney\\.")
+  expect_no_match(paste(p$labels$title, p$labels$subtitle), "leaving out|Leaving out")
+  expect_equal(unique(p$data$la_name), "Islington")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084"))
+  m <- suppressMessages(sh_map(toy(), year = 2001, la = -c("Leeds", "Hackney"), boundaries = shp))
+  expect_match(m$labels$caption, "Leaving out Hackney and Leeds\\.")
+  b <- suppressMessages(sh_plot(toy(), la = -"Leeds", years = 2000:2002, summarise = "total"))
+  expect_match(b$labels$caption, "Leaving out Leeds\\.")
+  expect_no_match(paste(suppressMessages(sh_plot(toy(), region = "London"))$labels$caption, ""), "Leaving out")
+})

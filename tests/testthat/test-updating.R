@@ -176,7 +176,8 @@ test_that("a minus sign leaves places out", {
   expect_false("Hackney" %in% p$data$la_name)
   expect_true("Camden" %in% p$data$la_name)
   many <- suppressMessages(sh_plot(all_years, la = -c("Hackney", "Islington")))
-  expect_match(many$labels$subtitle, "leaving out 2 authorities")
+  expect_no_match(paste(many$labels$subtitle, many$labels$title), "leaving out")
+  expect_match(many$labels$caption, "Leaving out [A-Z][^.]* and [A-Z][^.]*\\.")
 })
 
 test_that("totals by local authority keep averages when nothing is added", {
