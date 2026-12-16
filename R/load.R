@@ -42,9 +42,9 @@
 #'   census figure the next April; the later one is kept.)
 #'
 #' Tables by local authority have a `region` column after `la_name`, so
-#' they can be grouped or filtered by region. It is empty for bodies that
-#' sit in no one region, such as combined authorities. A county council
-#' has the region of its districts.
+#' they can be grouped or filtered by region. A county council or a
+#' combined authority has the region of its districts, and so do county
+#' councils and districts that no longer exist.
 #'
 #' [sh_notes()] on a loaded table says what each column is. Flags and the
 #' published wording of each figure stay with the readers.
@@ -174,6 +174,9 @@ load_tables <- function() {
         every <- sh_housing_finance()[[1]]
         x <- sh_housing_finance(every, authorities = "all", years = years, geography = geography)
         notes <- attr(x, "sh_notes")
+        # One 2015-16 return gives North Yorkshire county the code
+        # E10000022, which no authority has; its own code is E10000023.
+        x$la_code[!is.na(x$la_code) & x$la_code == "E10000022"] <- "E10000023"
         load_wide(finance_spenders(x), x$measure[finance_spenders(x, rows = TRUE)], notes)
       }),
     sales = list(
@@ -215,7 +218,17 @@ load_tables <- function() {
     rtb = list(
       holds = "Right to Buy by council and year: annual figures with the quarters beside them",
       reads = "sh_rtb()",
-      read = function(years, geography) sh_rtb(years = years, geography = geography)),
+      read = function(years, geography) {
+        x <- sh_rtb(years = years, geography = geography)
+        # LAHS begins in 1978-79 and Right to Buy in 1980-81, so the first
+        # two years have no figure and are left out.
+        figures <- grep("^rtb_", names(x), value = TRUE)
+        keep <- rowSums(!is.na(as.data.frame(x)[figures])) > 0L
+        at <- attributes(x)[c("sh_source", "sh_notes", "class")]
+        x <- x[keep, , drop = FALSE]
+        for (a in names(at)) if (!is.null(at[[a]])) attr(x, a) <- at[[a]]
+        x
+      }),
     rsh = list(
       holds = "Regulator of Social Housing: housing association stock and rents by area",
       reads = "sh_rsh()",
@@ -245,6 +258,16 @@ load_tables <- function() {
       reads = "sh_rents()",
       read = function(years, geography) {
         x <- sh_rents(years = years)
+        # A rent of nought is a blank in the table, not a rent: the Isles of
+        # Scilly carry one under their present code for years before 2009.
+        x <- x[is.na(x$value) | x$value != 0, , drop = FALSE]
+        # Where a council is listed twice in a year, under its old code and
+        # its new one, keep the code it had that year.
+        lk <- sh_extdata("la_lookup.csv")
+        at <- match(x$la_code, lk$la_code)
+        in_life <- is.na(at) | (x$year_start >= lk$first_year[at] & x$year_start <= lk$last_year[at])
+        key <- paste(x$la_name, x$year_start, x$landlord)
+        x <- x[in_life | !key %in% key[in_life], , drop = FALSE]
         col <- c(local_authority = "council_rent", housing_association = "ha_rent")[x$landlord]
         meaning <- c(council_rent = "Average weekly rent, council homes, in pounds per week.",
                      ha_rent = "Average weekly rent, housing association homes, in pounds per week.")[col]
@@ -256,6 +279,8 @@ load_tables <- function() {
       read = function(years, geography) {
         x <- sh_core("1a")
         if (!is.null(years) && "year_start" %in% names(x)) x <- x[x$year_start %in% years, , drop = FALSE]
+        # The published table has a notes column with nothing in it.
+        if ("notes" %in% names(x) && all(is.na(x$notes))) x$notes <- NULL
         x
       })
   )
@@ -360,6 +385,7 @@ load_region <- function(x) {
   by_county <- lk$region_name[match(x$la_code, lk$county_code)]
   region <- ifelse(is.na(region), by_county, region)
   region <- ifelse(is.na(region), reg$region_name[match(x$la_code, reg$region_code)], region)
+  region <- ifelse(is.na(region), unname(region_others()[x$la_code]), region)
   if (all(is.na(region))) return(x)
   keep <- attributes(x)[c("sh_source", "sh_notes", "class")]
   out <- as.data.frame(x, stringsAsFactors = FALSE)
@@ -370,4 +396,26 @@ load_region <- function(x) {
   attr(out, "sh_notes") <- keep$sh_notes
   class(out) <- keep$class
   out
+}
+
+# Regions of bodies the lookup does not hold: county councils that have
+# been abolished, combined authorities, and districts abolished in the
+# 1990s that the supply file gives under codes of its own.
+region_others <- function() {
+  c(E10000002 = "South East", E10000006 = "North West", E10000009 = "South West",
+    E10000023 = "Yorkshire and The Humber", E10000027 = "South West",
+    E47000001 = "North West", E47000002 = "Yorkshire and The Humber",
+    E47000004 = "North West", E47000006 = "North East", E47000007 = "West Midlands",
+    E47000008 = "East of England", E47000009 = "South West",
+    E47000012 = "Yorkshire and The Humber", E47000013 = "East Midlands",
+    E47000015 = "South West", E47000016 = "Yorkshire and The Humber",
+    E07AHS255 = "South East", E07AHS258 = "South East", E07AHS265 = "South East",
+    E07AHS268 = "South East", E07AHS292 = "South East", E07AHS293 = "South East",
+    E07AHS435 = "South West", E07AHS437 = "South West", E07AHS438 = "South West",
+    E07AHS439 = "South West", E07AHS440 = "South West", E07AHS502 = "West Midlands",
+    E07AHS503 = "West Midlands", E07AHS506 = "West Midlands",
+    E07AHS568 = "Yorkshire and The Humber", E07AHS569 = "Yorkshire and The Humber",
+    E07AHS570 = "Yorkshire and The Humber", E07AHS571 = "Yorkshire and The Humber",
+    E07AHS572 = "Yorkshire and The Humber", E07AHS573 = "Yorkshire and The Humber",
+    E07AHS575 = "Yorkshire and The Humber", E07AHS576 = "Yorkshire and The Humber")
 }
