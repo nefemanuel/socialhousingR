@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9032
+
+* README says how much `sh_load("all")` downloads (approximately 99 MB) and where the files are kept.
+* README says why Right to Buy is in two places: LAHS has the sales by year, and live tables 691 and 692 add the quarters and the receipts.
+
 # socialhousingR 0.0.0.9031
 
 * README, worksheet and `?sh_load` say what a year given as a number means: the year the financial year begins in, so 2012 is 2012-13.
