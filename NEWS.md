@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9035
+
+* The loaded `finance` table has a `class` column after `region` saying what kind of authority each row is: London Borough, Metropolitan District, Shire District, Unitary Authority, Shire County, Combined Authority or Greater London Authority. It is read from the code, since the outturn files spell the classes more than one way.
+* County councils in the loaded `finance` table are named as such, for example "Somerset County Council", so that they are not taken for the unitary council of the same name.
+
 # socialhousingR 0.0.0.9034
 
 * README: worked examples 1 and 5 quote the line of the source they are matched to.

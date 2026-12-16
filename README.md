@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9034). Function
+> **Experimental.** This is a development version (0.0.0.9035). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -60,7 +60,7 @@ The examples further down use LAHS for Right to Buy sales and waiting lists, the
 
 ## Five minutes to a first result
 
-**1. Load the tables.** `sh_load()` puts whole tables in your workspace under plain names. In RStudio they show in the Environment pane and open with a click. Loading all of them is a download of approximately 99 MB. The files are kept in the package's cache folder, on Windows `C:\Users\<your name>\AppData\Local\R\cache\R\socialhousingR`, and `sh_cache_dir()` gives the folder on your computer. Every loaded table has the same shape, a row for each place and year and a column for each variable. Tables by local authority give each one's region in a `region` column after its name. Years are financial years, April to March. `year` is the label, such as `"2012-13"`. `year_start` is the same year as a number, the year it begins in, so 2012 means 2012-13. The same goes wherever a function takes years as numbers: `years = 2010:2024` is 2010-11 to 2024-25. In `supply` the columns are named by activity, landlord and tenure, for example `completions_la_social_rent`, and in `sales` by landlord and scheme, for example `la_rtb_sales`. The first call downloads each file and says so. Later calls read the copy kept on your computer and work offline.
+**1. Load the tables.** `sh_load()` puts whole tables in your workspace under plain names. In RStudio they show in the Environment pane and open with a click. Loading all of them is a download of approximately 99 MB. The files are kept in the package's cache folder, on Windows `C:\Users\<your name>\AppData\Local\R\cache\R\socialhousingR`, and `sh_cache_dir()` gives the folder on your computer. Every loaded table has the same shape, a row for each place and year and a column for each variable. Tables by local authority give each one's region in a `region` column after its name. `finance` also says what kind of authority each row is in a `class` column, such as London Borough, Shire District or Shire County, and names county councils as such ("Somerset County Council"). Years are financial years, April to March. `year` is the label, such as `"2012-13"`. `year_start` is the same year as a number, the year it begins in, so 2012 means 2012-13. The same goes wherever a function takes years as numbers: `years = 2010:2024` is 2010-11 to 2024-25. In `supply` the columns are named by activity, landlord and tenure, for example `completions_la_social_rent`, and in `sales` by landlord and scheme, for example `la_rtb_sales`. The first call downloads each file and says so. Later calls read the copy kept on your computer and work offline.
 
 ```r
 library(socialhousingR)
