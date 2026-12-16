@@ -50,6 +50,27 @@ brackets lists the tables, \code{sh_load("all")} loads every one of them and
 read (no connection, say) is skipped and named in the console, and the
 rest are still loaded.
 
+Every table has the same shape: a row for each place and period, and
+a column for each variable. The year is in \code{year}, \code{year_start} and
+\code{year_end}, never spread across columns. The readers for supply, sales,
+finance and the live tables give one figure to a row, with what it is
+in other columns, and \code{sh_load()} turns those into columns:
+\itemize{
+\item \code{finance} has a column for each measure, such as \code{ta_gross}.
+\item \code{supply} has a column for each activity, landlord and tenure, such as
+\code{completions_la_social_rent}. Landlords are \code{la}, \code{ha},
+\code{non_registered} and \code{unknown}. The published file lists only what
+was built, so every council and year has a row and a missing figure
+is 0.
+\item \code{sales} has a column for each landlord and scheme, such as
+\code{la_rtb_sales} and \code{ha_demolitions}.
+\item \code{rents} has \code{council_rent} and \code{ha_rent}, \code{ha_homes} has \code{ha_homes},
+and \code{hbt} has a column for each tenure.
+}
+
+\code{\link[=sh_notes]{sh_notes()}} on a loaded table says what each column is. Flags and the
+published wording of each figure stay with the readers.
+
 The first use downloads each file, as the readers do. Everything
 together is about 60 MB on disk, and the full LAHS table has more than
 600 columns. For analysis, ask for the measures you need with the
