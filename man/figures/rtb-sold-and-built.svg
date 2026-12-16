@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' width='576.00pt' height='360.00pt' viewBox='0 0 576.00 360.00'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' width='540.00pt' height='374.40pt' viewBox='0 0 540.00 374.40'>
 <defs>
   <style type='text/css'><![CDATA[
     .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
@@ -16,53 +16,52 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1NzYuMDB8MC4wMHwzNjAuMDA='>
-    <rect x='0.00' y='0.00' width='576.00' height='360.00' />
+  <clipPath id='cpMC4wMHw1NDAuMDB8MC4wMHwzNzQuNDA='>
+    <rect x='0.00' y='0.00' width='540.00' height='374.40' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMHwzNjAuMDA=)'>
+<g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHwzNzQuNDA=)'>
+<rect x='0.00' y='0.00' width='540.00' height='374.40' style='stroke-width: 1.16; stroke: none; fill: #FFFFFF;' />
 </g>
 <defs>
-  <clipPath id='cpMzQuNzd8NTcwLjUyfDIzLjQxfDI3NS4xOQ=='>
-    <rect x='34.77' y='23.41' width='535.76' height='251.78' />
+  <clipPath id='cpMzcuOTN8NTM0LjAyfDI1LjE3fDI4NC40OQ=='>
+    <rect x='37.93' y='25.17' width='496.10' height='259.32' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMzQuNzd8NTcwLjUyfDIzLjQxfDI3NS4xOQ==)'>
-<polyline points='34.77,231.01 570.52,231.01 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,165.16 570.52,165.16 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,99.31 570.52,99.31 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,33.46 570.52,33.46 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='118.15,275.19 118.15,23.41 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='265.75,275.19 265.75,23.41 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='413.34,275.19 413.34,23.41 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='560.93,275.19 560.93,23.41 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,263.93 570.52,263.93 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,198.08 570.52,198.08 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,132.23 570.52,132.23 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='34.77,66.38 570.52,66.38 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='44.36,275.19 44.36,23.41 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='191.95,275.19 191.95,23.41 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='339.54,275.19 339.54,23.41 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='487.13,275.19 487.13,23.41 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='59.12,240.51 73.88,255.44 88.64,259.16 103.39,261.12 118.15,261.44 132.91,262.45 147.67,262.87 162.43,263.35 177.19,263.74 191.95,263.34 206.71,263.73 221.47,263.28 236.23,263.30 250.99,263.60 265.75,262.95 280.50,263.13 295.26,262.90 310.02,262.31 324.78,262.77 339.54,255.42 354.30,254.88 369.06,260.83 383.82,258.70 398.58,243.44 413.34,248.32 428.10,245.79 442.85,244.90 457.61,242.46 472.37,239.33 487.13,241.56 501.89,238.87 516.65,234.99 531.41,232.96 546.17,229.12 ' style='stroke-width: 2.13; stroke: #0072B2; stroke-linecap: butt;' />
-<polyline points='59.12,104.94 73.88,139.85 88.64,116.83 103.39,121.25 118.15,160.18 132.91,154.60 147.67,127.86 162.43,131.34 177.19,85.31 191.95,91.47 206.71,92.83 221.47,55.21 236.23,34.85 250.99,99.37 265.75,176.17 280.50,205.47 295.26,223.73 310.02,254.43 324.78,256.23 339.54,254.87 354.30,255.33 369.06,244.38 383.82,226.86 398.58,223.66 413.34,223.70 428.10,219.71 442.85,221.95 457.61,227.96 472.37,229.14 487.13,241.16 501.89,227.82 516.65,226.98 531.41,240.66 546.17,238.85 ' style='stroke-width: 2.13; stroke: #D55E00; stroke-linecap: butt;' />
+<g clip-path='url(#cpMzcuOTN8NTM0LjAyfDI1LjE3fDI4NC40OQ==)'>
+<polyline points='37.93,272.90 534.02,272.90 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='37.93,205.08 534.02,205.08 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='37.93,137.25 534.02,137.25 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='37.93,69.43 534.02,69.43 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='46.63,284.49 46.63,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='119.16,284.49 119.16,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='191.69,284.49 191.69,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='264.22,284.49 264.22,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='336.74,284.49 336.74,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='409.27,284.49 409.27,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='481.80,284.49 481.80,25.17 ' style='stroke-width: 1.16; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='46.63,248.78 61.14,264.15 75.64,267.98 90.15,270.01 104.65,270.33 119.16,271.37 133.66,271.80 148.17,272.29 162.68,272.70 177.18,272.29 191.69,272.68 206.19,272.22 220.70,272.25 235.20,272.56 249.71,271.88 264.22,272.07 278.72,271.83 293.23,271.23 307.73,271.70 322.24,264.13 336.74,263.57 351.25,269.71 365.76,267.51 380.26,251.69 394.77,256.76 409.27,254.21 423.78,253.29 438.28,250.78 452.79,247.55 467.30,249.35 481.80,247.08 496.31,243.08 510.81,241.00 525.32,237.05 ' style='stroke-width: 2.13; stroke: #0072B2; stroke-linecap: butt;' />
+<polyline points='46.63,109.14 61.14,145.10 75.64,121.39 90.15,125.94 104.65,166.04 119.16,160.29 133.66,132.75 148.17,136.33 162.68,88.93 177.18,95.27 191.69,96.67 206.19,57.92 220.70,36.95 235.20,103.40 249.71,182.50 264.22,212.69 278.72,231.49 293.23,263.12 307.73,264.96 322.24,263.57 336.74,264.04 351.25,252.76 365.76,234.71 380.26,231.42 394.77,231.46 409.27,227.35 423.78,229.66 438.28,235.85 452.79,237.06 467.30,249.44 481.80,235.70 496.31,234.84 510.81,248.93 525.32,247.07 ' style='stroke-width: 2.13; stroke: #D55E00; stroke-linecap: butt;' />
 </g>
-<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='29.83' y='267.13' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>0</text>
-<text x='29.83' y='201.28' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>20</text>
-<text x='29.83' y='135.43' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>40</text>
-<text x='29.83' y='69.58' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>60</text>
-<text x='44.36' y='286.52' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>1990</text>
-<text x='191.95' y='286.52' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2000</text>
-<text x='339.54' y='286.52' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2010</text>
-<text x='487.13' y='286.52' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: Arial, Helvetica, sans-serif;'>2020</text>
-<text x='302.64' y='299.17' text-anchor='middle' style='font-size: 11.00px; font-family: Arial, Helvetica, sans-serif;'>Financial year starting</text>
-<text transform='translate(13.49,149.30) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: Arial, Helvetica, sans-serif;'>Thousand homes a year</text>
-<line x1='184.99' y1='326.62' x2='198.81' y2='326.62' style='stroke-width: 2.13; stroke: #0072B2; stroke-linecap: butt;' />
-<line x1='308.59' y1='326.62' x2='322.41' y2='326.62' style='stroke-width: 2.13; stroke: #D55E00; stroke-linecap: butt;' />
-<text x='206.02' y='329.82' style='font-size: 8.80px; font-family: Arial, Helvetica, sans-serif;'>Completed by councils</text>
-<text x='329.62' y='329.82' style='font-size: 8.80px; font-family: Arial, Helvetica, sans-serif;'>Sold under Right to Buy</text>
-<text x='34.77' y='15.08' style='font-size: 13.20px; font-family: Arial, Helvetica, sans-serif;'>Council homes sold and council homes built, England</text>
-<text x='570.52' y='352.62' text-anchor='end' style='font-size: 8.80px; font-family: Arial, Helvetica, sans-serif;'>Source: MHCLG, Local Authority Housing Statistics and affordable housing supply.</text>
+<g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHwzNzQuNDA=)'>
+<text x='32.55' y='276.39' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='6.06px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='32.55' y='208.56' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='11.91px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='32.55' y='140.74' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.25px' lengthAdjust='spacingAndGlyphs'>40</text>
+<text x='32.55' y='72.92' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.00px' lengthAdjust='spacingAndGlyphs'>60</text>
+<text x='46.63' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='35.91px' lengthAdjust='spacingAndGlyphs'>1991-92</text>
+<text x='119.16' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='37.53px' lengthAdjust='spacingAndGlyphs'>1996-97</text>
+<text x='191.69' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='38.19px' lengthAdjust='spacingAndGlyphs'>2001-02</text>
+<text x='264.22' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='39.81px' lengthAdjust='spacingAndGlyphs'>2006-07</text>
+<text x='336.74' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='33.88px' lengthAdjust='spacingAndGlyphs'>2011-12</text>
+<text x='409.27' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='35.50px' lengthAdjust='spacingAndGlyphs'>2016-17</text>
+<text x='481.80' y='296.85' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='37.79px' lengthAdjust='spacingAndGlyphs'>2021-22</text>
+<text x='285.97' y='310.64' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='78.70px' lengthAdjust='spacingAndGlyphs'>Financial year</text>
+<text transform='translate(14.71,154.83) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='136.66px' lengthAdjust='spacingAndGlyphs'>Thousand homes a year</text>
+<line x1='159.06' y1='339.81' x2='172.89' y2='339.81' style='stroke-width: 2.13; stroke: #0072B2; stroke-linecap: butt;' />
+<line x1='292.29' y1='339.81' x2='306.12' y2='339.81' style='stroke-width: 2.13; stroke: #D55E00; stroke-linecap: butt;' />
+<text x='180.59' y='343.29' style='font-size: 9.60px; font-family: "Liberation Sans";' textLength='104.00px' lengthAdjust='spacingAndGlyphs'>Completed by councils</text>
+<text x='313.82' y='343.29' style='font-size: 9.60px; font-family: "Liberation Sans";' textLength='106.77px' lengthAdjust='spacingAndGlyphs'>Sold under Right to Buy</text>
+<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold; font-family: "Liberation Sans";' textLength='363.17px' lengthAdjust='spacingAndGlyphs'>Council homes sold and council homes built, England</text>
+<text x='5.98' y='366.59' style='font-size: 8.50px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='331.96px' lengthAdjust='spacingAndGlyphs'>Source: MHCLG, Local Authority Housing Statistics and affordable housing supply.</text>
 </g>
 </svg>
