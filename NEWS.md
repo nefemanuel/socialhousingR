@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9031
+
+* README, worksheet and `?sh_load` say what a year given as a number means: the year the financial year begins in, so 2012 is 2012-13.
+* README examples filter on `year`, such as `year >= "1980-81"`, in place of `year_start`.
+
 # socialhousingR 0.0.0.9030
 
 * `sh_plot()` draws one place with several variables in the same unit as one chart with a line for each variable. It used to draw a panel for each.

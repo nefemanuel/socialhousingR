@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9030). Function
+> **Experimental.** This is a development version (0.0.0.9031). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -60,7 +60,7 @@ The examples further down use LAHS for Right to Buy sales and waiting lists, the
 
 ## Five minutes to a first result
 
-**1. Load the tables.** `sh_load()` puts whole tables in your workspace under plain names. In RStudio they show in the Environment pane and open with a click. Every loaded table has the same shape, a row for each place and year and a column for each variable. Tables by local authority give each one's region in a `region` column after its name. In `supply` the columns are named by activity, landlord and tenure, for example `completions_la_social_rent`, and in `sales` by landlord and scheme, for example `la_rtb_sales`. The first call downloads each file and says so. Later calls read the copy kept on your computer and work offline.
+**1. Load the tables.** `sh_load()` puts whole tables in your workspace under plain names. In RStudio they show in the Environment pane and open with a click. Every loaded table has the same shape, a row for each place and year and a column for each variable. Tables by local authority give each one's region in a `region` column after its name. Years are financial years, April to March. `year` is the label, such as `"2012-13"`. `year_start` is the same year as a number, the year it begins in, so 2012 means 2012-13. The same goes wherever a function takes years as numbers: `years = 2010:2024` is 2010-11 to 2024-25. In `supply` the columns are named by activity, landlord and tenure, for example `completions_la_social_rent`, and in `sales` by landlord and scheme, for example `la_rtb_sales`. The first call downloads each file and says so. Later calls read the copy kept on your computer and work offline.
 
 ```r
 library(socialhousingR)
@@ -143,7 +143,7 @@ sh_plot(england)
 
 # or by hand from the loaded table
 lahs %>%
-  filter(year_start >= 1980) %>%
+  filter(year >= "1980-81") %>%
   group_by(year) %>%
   summarise(rtb_sales = sum(rtb_sales, na.rm = TRUE)) %>%
   ggplot(aes(year, rtb_sales, group = 1)) +
@@ -164,7 +164,7 @@ lahs %>%
 
 <img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
 
-`england` has a row for every year. The table below shows six of them, picked with the lines under here. Every table also has `year_start` and `year_end` as numbers, for sorting and filtering.
+`england` has a row for every year. The table below shows six of them, picked with the lines under here. Years written like `"1982-83"` sort in order, so they can be filtered with `>=` and `<=` as well.
 
 ```r
 england %>%
@@ -189,7 +189,7 @@ sh_plot(regions)
 
 # or by hand from the loaded table, using its region column
 lahs %>%
-  filter(year_start >= 1986) %>%
+  filter(year >= "1986-87") %>%
   group_by(region, year) %>%
   summarise(waiting_list = sum(waiting_list, na.rm = TRUE)) %>%
   ggplot(aes(year, waiting_list, colour = region, group = region)) +
@@ -309,7 +309,7 @@ sh_plot(hbt, variable = tenures, years = 1969:2024, smooth = TRUE) +
 
 # or by hand from the loaded table, with the tenures stacked into one column
 hbt %>%
-  filter(year_start >= 1969) %>%
+  filter(year >= "1969-70") %>%
   select(year, "Owner occupied" = owner_occupied, "Private rented" = private_rented,
          "Local authority" = local_authority, "Housing association" = housing_association,
          "Other public sector" = other_public_sector) %>%
@@ -347,14 +347,14 @@ rents %>%
 
 ```r
 ta <- sh_totals(finance, variable = "ta_gross") %>%
-  filter(year_start <= 2024) %>%
+  filter(year <= "2024-25") %>%
   sh_deflate(value = "ta_gross")
 
 sh_plot(ta, value = "value_real")
 
 # or by hand from the loaded table
 finance %>%
-  filter(!is.na(ta_gross), year_start <= 2024) %>%
+  filter(!is.na(ta_gross), year <= "2024-25") %>%
   group_by(year) %>%
   summarise(ta_gross = sum(ta_gross)) %>%
   sh_deflate(value = "ta_gross") %>%
@@ -456,7 +456,7 @@ sales %>%
 
 ```r
 sales %>%
-  filter(year_start %in% 1980:2017) %>%
+  filter(year >= "1980-81", year <= "2017-18") %>%
   summarise(council_all = sum(la_rtb_sales, la_sitting_tenant_sales, la_lcho_sales, la_other_sales, na.rm = TRUE),
             council_right_to_buy = sum(la_rtb_sales, na.rm = TRUE),
             ha_all = sum(ha_sitting_tenant_sales, ha_lcho_sales, ha_other_sales, na.rm = TRUE),
@@ -469,7 +469,7 @@ sales %>%
 
 ```r
 rtb %>%
-  filter(year_start %in% 1980:2013) %>%
+  filter(year >= "1980-81", year <= "2013-14") %>%
   summarise(bought = sum(rtb_sales, na.rm = TRUE))
 #> 1,793,166
 
