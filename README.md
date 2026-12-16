@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9023). Function
+> **Experimental.** This is a development version (0.0.0.9024). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -149,7 +149,8 @@ lahs %>%
   ggplot(aes(year, rtb_sales, group = 1)) +
   geom_line(colour = "#0072B2", linewidth = 0.8) +
   geom_point(colour = "#0072B2", size = 1.6) +
-  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
+  scale_x_discrete(breaks = c("1980-81", "1985-86", "1990-91", "1995-96", "2000-01",
+                              "2005-06", "2010-11", "2015-16", "2020-21")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "RTB sales", x = "Financial year", y = "Homes",
        caption = "Source: MHCLG, Local Authority Housing Statistics (b2aa).") +
@@ -197,7 +198,8 @@ lahs %>%
   geom_point(size = 1.6) +
   scale_colour_manual(values = c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00",
                                  "#56B4E9", "#000000", "#F0E442", "#882255")) +
-  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
+  scale_x_discrete(breaks = c("1986-87", "1991-92", "1996-97", "2001-02",
+                              "2006-07", "2011-12", "2016-17", "2021-22")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "Waiting list", x = "Financial year", y = "Households", colour = NULL,
        caption = "Source: MHCLG, Local Authority Housing Statistics (cc1a).") +
@@ -265,10 +267,12 @@ built <- supply %>% group_by(year) %>% summarise(built = sum(across(starts_with(
 inner_join(sold, built, by = "year") %>%
   tidyr::pivot_longer(-year, names_to = "series", values_to = "homes") %>%
   ggplot(aes(year, homes / 1000, colour = series, group = series)) +
-  geom_line(linewidth = 1) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.6) +
   scale_colour_manual(values = c(built = "#0072B2", sold = "#D55E00"),
                       labels = c(built = "Completed by councils", sold = "Sold under Right to Buy")) +
-  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
+  scale_x_discrete(breaks = c("1991-92", "1996-97", "2001-02", "2006-07",
+                              "2011-12", "2016-17", "2021-22")) +
   labs(title = "Council homes sold and council homes built, England",
        x = "Financial year", y = "Thousand homes a year", colour = NULL,
        caption = "Source: MHCLG, Local Authority Housing Statistics and affordable housing supply.") +
@@ -334,7 +338,8 @@ finance %>%
   ggplot(aes(year, value_real, group = 1)) +
   geom_line(colour = "#0072B2", linewidth = 0.8) +
   geom_point(colour = "#0072B2", size = 1.6) +
-  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 2)]) +     # label every second year
+  scale_x_discrete(breaks = c("2008-09", "2010-11", "2012-13", "2014-15", "2016-17",
+                              "2018-19", "2020-21", "2022-23", "2024-25")) +
   scale_y_continuous(labels = scales::comma) +
   labs(title = "TA gross (real terms, 2025-26 prices)", x = "Financial year", y = "£ thousand",
        caption = "Source: MHCLG, Revenue outturn (RO4, RS) and capital outturn (COR).") +

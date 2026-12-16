@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9024
+
+* README: the chart of homes sold and built is drawn like the others, with points on the lines, and its figure uses the same typeface. The by-hand examples name the years to label on the axis.
+
 # socialhousingR 0.0.0.9023
 
 * README: the by-hand examples are shorter. They plot against the `year` column and write the styling out in full, with no helper objects. The chart of homes sold and built is drawn the same way.
