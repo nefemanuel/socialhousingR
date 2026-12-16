@@ -103,7 +103,7 @@ test_that("the loaded finance, rent and tenure tables have a column to a variabl
   suppressWarnings(sh_load(c("finance", "ha_homes", "hbt", "rents"), envir = e))
   for (t in ls(e)) wide_checks(e[[t]], t)
   expect_true(all(c("ta_gross", "hra_spend") %in% names(e$finance)))
-  expect_equal(names(e$rents)[10:11], c("council_rent", "ha_rent"))
+  expect_equal(utils::tail(names(e$rents), 2), c("council_rent", "ha_rent"))
   expect_true("ha_homes" %in% names(e$ha_homes))
   expect_true(all(c("owner_occupied", "local_authority") %in% names(e$hbt)))
   f <- suppressWarnings(sh_housing_finance("ta_gross", authorities = "all"))
@@ -172,4 +172,24 @@ test_that("a wide table still says where it came from after dplyr drops what it 
   expect_equal(guess_source(bare(completions_la_social_rent = 1)), "Affordable housing supply open data")
   expect_equal(guess_source(bare(la_rtb_sales = 1)), "Social housing sales and demolitions")
   expect_match(guess_source(bare(ta_gross = 1)), "Revenue outturn")
+})
+
+test_that("loaded tables by local authority have the region after the name", {
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  e <- new.env()
+  suppressMessages(sh_load(c("lahs", "sales", "supply"), envir = e))
+  for (t in ls(e)) {
+    x <- e[[t]]
+    expect_equal(match("region", names(x)), match("la_name", names(x)) + 1L, info = t)
+    expect_true(all(stats::na.omit(x$region) %in% sh_la_lookup()$region_name), info = t)
+    expect_false(is.null(attr(x, "sh_source")), info = t)
+  }
+  expect_false(anyNA(e$lahs$region))
+  lk <- sh_la_lookup()
+  expect_equal(e$lahs$region, lk$region_name[match(e$lahs$la_code, lk$la_code)])
+  # the region column does the work of sh_totals(by = "region")
+  by_hand <- tapply(e$lahs$council_stock, list(e$lahs$region, e$lahs$year), sum, na.rm = TRUE)
+  tot <- suppressMessages(sh_totals(e$lahs, measure = "council_stock", by = "region"))
+  one <- tot[!is.na(tot$council_stock), ][1, ]
+  expect_equal(unname(by_hand[one$la_name, one$year]), one$council_stock)
 })

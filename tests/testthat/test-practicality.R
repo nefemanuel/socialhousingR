@@ -267,3 +267,24 @@ test_that("the maintainer has a working address", {
   expect_match(who, "neftalem.emanuel@nuffield.ac.uk", fixed = TRUE)
   expect_false(grepl("noreply", who))
 })
+
+test_that("finance rows carry the authority's name, never its code or a nought", {
+  got <- finance_names(c("E07000223", "E07000223", "E47000007", "E47000007", "E47000007", "n/a", NA, "E99999998"),
+                       c("Adur DC", "E07000223", "West Midlands PTA", "0", "West Midlands Combined Authority",
+                         "A fire authority", "Somewhere", "0"))
+  expect_equal(got[1:2], c("Adur", "Adur"))                                  # the lookup's name
+  expect_equal(got[3:5], rep("West Midlands Combined Authority", 3))         # its latest name in the series
+  expect_equal(got[6:7], c("A fire authority", "Somewhere"))                 # no code to go by
+  expect_equal(got[8], "E99999998")                                          # nothing better is known
+  skip_on_cran()
+  dir <- sh_cache_dir()
+  have <- function(id) length(list.files(dir, pattern = paste0("^", id, "\\.(ods|xlsx|csv)$"))) > 0
+  skip_if(!have("revenue") || !have("capital"), "The finance files are not in the cache")
+  withr::local_options(rlib_message_verbosity = "quiet")
+  e <- new.env()
+  suppressWarnings(sh_load("finance", envir = e))
+  expect_false(any(e$finance$la_name == "0" | grepl("^E[0-9]{8}$", e$finance$la_name)))
+  coded <- e$finance[grepl("^E[0-9]{8}$", e$finance$la_code), ]
+  expect_false(anyDuplicated(coded[c("la_code", "year")]) > 0L)
+  expect_equal(nrow(unique(coded[c("la_code", "la_name")])), length(unique(coded$la_code)))
+})
