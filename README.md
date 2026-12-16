@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9022). Function
+> **Experimental.** This is a development version (0.0.0.9023). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -141,28 +141,24 @@ sh_load(c("lahs", "supply", "rsh", "ha_homes", "hbt", "rents", "finance"))   # s
 england <- sh_totals(lahs, measure = "rtb_sales")
 sh_plot(england)
 
-# or by hand from the loaded table, drawn the same way
-fy <- function(y) sprintf("%d-%02d", y, (y + 1) %% 100)        # 1980 becomes "1980-81"
-sh_look <- theme_minimal(base_size = 12) +
+# or by hand from the loaded table
+lahs %>%
+  filter(year_start >= 1980) %>%
+  group_by(year) %>%
+  summarise(rtb_sales = sum(rtb_sales, na.rm = TRUE)) %>%
+  ggplot(aes(year, rtb_sales, group = 1)) +
+  geom_line(colour = "#0072B2", linewidth = 0.8) +
+  geom_point(colour = "#0072B2", size = 1.6) +
+  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
+  scale_y_continuous(labels = scales::comma) +
+  labs(title = "RTB sales", x = "Financial year", y = "Homes",
+       caption = "Source: MHCLG, Local Authority Housing Statistics (b2aa).") +
+  theme_minimal(base_size = 12) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold", size = 14),
         plot.title.position = "plot", plot.caption.position = "plot",
         plot.background = element_rect(fill = "white", colour = NA),
-        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5, lineheight = 1.1))
-
-lahs %>%
-  filter(year_start >= 1980) %>%
-  group_by(year_start) %>%
-  summarise(rtb_sales = sum(rtb_sales, na.rm = TRUE)) %>%
-  ggplot(aes(year_start, rtb_sales, colour = "England")) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 1.6) +
-  scale_colour_manual(values = "#0072B2") +
-  scale_x_continuous(breaks = seq(1980, 2020, 5), labels = fy) +
-  scale_y_continuous(labels = scales::comma) +
-  labs(title = "RTB sales", x = "Financial year", y = "Homes", colour = NULL,
-       caption = "Right to Buy dwellings sold.\nSource: MHCLG, Local Authority Housing Statistics (b2aa).") +
-  sh_look
+        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5))
 ```
 
 <img src="man/figures/rtb-sales-england.svg" alt="Right to Buy sales in England by year, 1980-81 to 2024-25" width="680">
@@ -191,22 +187,26 @@ regions <- sh_totals(lahs, measure = "waiting_list", by = "region")
 sh_plot(regions)
 
 # or by hand from the loaded table, with each council's region looked up
-# (fy and sh_look are defined in the first example)
 lahs %>%
   filter(year_start >= 1986) %>%
-  left_join(select(sh_la_lookup(), la_code, region_name), by = "la_code") %>%
-  group_by(region_name, year_start) %>%
+  left_join(select(sh_la_lookup(), la_code, region = region_name), by = "la_code") %>%
+  group_by(region, year) %>%
   summarise(waiting_list = sum(waiting_list, na.rm = TRUE)) %>%
-  ggplot(aes(year_start, waiting_list, colour = region_name)) +
+  ggplot(aes(year, waiting_list, colour = region, group = region)) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 1.6) +
   scale_colour_manual(values = c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00",
                                  "#56B4E9", "#000000", "#F0E442", "#882255")) +
-  scale_x_continuous(breaks = seq(1990, 2020, 5), labels = fy) +
+  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
   scale_y_continuous(labels = scales::comma) +
   labs(title = "Waiting list", x = "Financial year", y = "Households", colour = NULL,
-       caption = "Households on housing register (or waiting list).\nSource: MHCLG, Local Authority Housing Statistics (cc1a).") +
-  sh_look
+       caption = "Source: MHCLG, Local Authority Housing Statistics (cc1a).") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 14),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5))
 ```
 
 <img src="man/figures/waiting-lists-regions.svg" alt="Households on council waiting lists by region, 1986-87 to 2024-25" width="680">
@@ -222,22 +222,16 @@ sh_boundaries() %>%
   ggplot() +
   geom_sf(aes(fill = ha_social_rent_net), colour = "grey55", linewidth = 0.15) +
   scale_fill_gradientn(colours = c("#2166AC", "#F7F7F7", "#B2182B"),
-                       labels = function(x) paste0("£", x), na.value = "grey85") +
-  coord_sf(datum = NA) +
+                       labels = scales::label_currency(prefix = "£")) +
   labs(title = "Housing association social rent, net", subtitle = "England, 2025-26",
        fill = "£ per week",
-       caption = paste("General needs social rent: average weekly net rent, at 31 March.",
-                       "Source: Regulator of Social Housing, Statistical Data Return.",
-                       "Boundaries: Office for National Statistics. Contains OS data © Crown copyright and database right.",
-                       sep = "\n")) +
+       caption = "Source: Regulator of Social Housing, Statistical Data Return.") +
   theme_void(base_size = 12) +
   theme(plot.background = element_rect(fill = "white", colour = NA),
-        plot.title = element_text(face = "bold", size = 14, margin = margin(b = 4)),
-        plot.subtitle = element_text(colour = "#4D4D4D", margin = margin(b = 8)),
+        plot.title = element_text(face = "bold", size = 14),
+        plot.subtitle = element_text(colour = "#4D4D4D"),
         plot.title.position = "plot", plot.caption.position = "plot",
-        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
-                                    lineheight = 1.1, margin = margin(t = 10)),
-        legend.title = element_text(size = 10),
+        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5),
         plot.margin = margin(10, 10, 10, 10))
 ```
 
@@ -263,30 +257,27 @@ sh_map(change, value = "change", region = "London") +
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 
 ```r
-# Council homes sold under Right to Buy, England, by year
-sold <- lahs %>%
-  group_by(year_start) %>%
-  summarise(homes = sum(rtb_sales, na.rm = TRUE)) %>%
-  mutate(series = "Sold under Right to Buy")
-
-# Affordable homes completed by councils, England, by year
-built <- supply %>%
-  group_by(year_start) %>%
-  summarise(homes = sum(across(starts_with("completions_la_")))) %>%
-  mutate(series = "Completed by councils")
+# Council homes sold under Right to Buy, and affordable homes councils completed, by year
+sold  <- lahs   %>% group_by(year) %>% summarise(sold = sum(rtb_sales, na.rm = TRUE))
+built <- supply %>% group_by(year) %>% summarise(built = sum(across(starts_with("completions_la_"))))
 
 # Both series on one chart
-chart <- bind_rows(sold, built) %>%
-  filter(year_start >= 1991) %>%
-  ggplot(aes(year_start, homes / 1000, colour = series)) +
+inner_join(sold, built, by = "year") %>%
+  tidyr::pivot_longer(-year, names_to = "series", values_to = "homes") %>%
+  ggplot(aes(year, homes / 1000, colour = series, group = series)) +
   geom_line(linewidth = 1) +
-  scale_colour_manual(values = c("Sold under Right to Buy" = "#D55E00", "Completed by councils" = "#0072B2")) +
+  scale_colour_manual(values = c(built = "#0072B2", sold = "#D55E00"),
+                      labels = c(built = "Completed by councils", sold = "Sold under Right to Buy")) +
+  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 5)]) +     # label every fifth year
   labs(title = "Council homes sold and council homes built, England",
-       x = "Financial year starting", y = "Thousand homes a year", colour = NULL,
+       x = "Financial year", y = "Thousand homes a year", colour = NULL,
        caption = "Source: MHCLG, Local Authority Housing Statistics and affordable housing supply.") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
-chart
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 14),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5))
 ```
 
 <img src="man/figures/rtb-sold-and-built.svg" alt="Line chart of council homes sold under Right to Buy and affordable homes completed by councils in England, 1991-92 to 2024-25" width="680">
@@ -334,22 +325,25 @@ ta <- sh_totals(finance, measure = "ta_gross") %>%
 
 sh_plot(ta, value = "value_real")
 
-# or by hand from the loaded table (fy and sh_look are defined in the first example)
+# or by hand from the loaded table
 finance %>%
   filter(!is.na(ta_gross), year_start <= 2024) %>%
-  group_by(year, year_start) %>%
+  group_by(year) %>%
   summarise(ta_gross = sum(ta_gross)) %>%
   sh_deflate(value = "ta_gross") %>%
-  ggplot(aes(year_start, value_real, colour = "England")) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 1.6) +
-  scale_colour_manual(values = "#0072B2") +
-  scale_x_continuous(breaks = seq(2008, 2024, 2), labels = fy) +
+  ggplot(aes(year, value_real, group = 1)) +
+  geom_line(colour = "#0072B2", linewidth = 0.8) +
+  geom_point(colour = "#0072B2", size = 1.6) +
+  scale_x_discrete(breaks = function(x) x[seq(1, length(x), 2)]) +     # label every second year
   scale_y_continuous(labels = scales::comma) +
   labs(title = "TA gross (real terms, 2025-26 prices)", x = "Financial year", y = "£ thousand",
-       colour = NULL,
-       caption = "Temporary accommodation: total (gross) expenditure.\nSource: MHCLG, Revenue outturn (RO4, RS) and capital outturn (COR).") +
-  sh_look
+       caption = "Source: MHCLG, Revenue outturn (RO4, RS) and capital outturn (COR).") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 14),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.caption = element_text(hjust = 0, colour = "#4D4D4D", size = 8.5))
 ```
 
 <img src="man/figures/ta-spend-england.svg" alt="Line chart of gross spending on temporary accommodation by councils in England, 2008-09 to 2024-25, in thousands of pounds at 2025-26 prices" width="680">
