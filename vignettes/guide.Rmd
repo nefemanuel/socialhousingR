@@ -113,7 +113,7 @@ authority, and a name that fits two (`"Newcastle"`) asks which.
 
 ```r
 sh_areas(stock, la = c("Hackney", "Islington"))
-sh_plot(stock, la = c("Hackney", "Islington"), measure = "council_stock")
+sh_plot(stock, la = c("Hackney", "Islington"), variable = "council_stock")
 #> i Source: LAHS (a1a)
 ```
 
@@ -334,7 +334,7 @@ history <- sh_rsh("social stock", level = "landlord", years = 2019:2025)
 peabody <- history[history$landlord_name == "Peabody Trust", ]
 aggregate(ha_social_stock ~ year, peabody, sum)
 ha <- sh_rsh(c("social stock", "rent net", "vacancy rate"))
-sh_plot(ha, la = c("Hackney", "Islington"), measure = "ha_social_rent_net")
+sh_plot(ha, la = c("Hackney", "Islington"), variable = "ha_social_rent_net")
 sh_rsh("ha_social_stock", level = "england")       # or "region"
 ```
 
