@@ -1,3 +1,12 @@
+# socialhousingR 0.0.0.9033
+
+* Every row of a loaded table by local authority now has a region. County councils that have been abolished, combined authorities, and the districts abolished in the 1990s that the supply file carries were without one.
+* The loaded `rents` table has one row a year for the Isles of Scilly. Live table 704 gives a rent of nought under their present code for the years before 2009, beside the real figure under the old code; a nought is a blank and is left out.
+* The loaded `rents` table no longer lists Bedford twice in 1996-97 and 1997-98. Live table 702 gives it under its old code and its new one with the same rent, and the code it had in those years is kept.
+* The loaded `rtb` table begins in 1980-81. The two earlier years had no figure in any column.
+* The loaded `finance` table puts the one North Yorkshire return for 2015-16 that is published under the code E10000022 with the county's own code, E10000023.
+* The loaded `core` table no longer has the `notes` column, which the published table leaves empty.
+
 # socialhousingR 0.0.0.9032
 
 * README says how much `sh_load("all")` downloads (approximately 99 MB) and where the files are kept.
