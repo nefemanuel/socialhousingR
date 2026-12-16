@@ -11,6 +11,26 @@
 #' read (no connection, say) is skipped and named in the console, and the
 #' rest are still loaded.
 #'
+#' Every table has the same shape: a row for each place and period, and
+#' a column for each variable. The year is in `year`, `year_start` and
+#' `year_end`, never spread across columns. The readers for supply, sales,
+#' finance and the live tables give one figure to a row, with what it is
+#' in other columns, and `sh_load()` turns those into columns:
+#'
+#' * `finance` has a column for each measure, such as `ta_gross`.
+#' * `supply` has a column for each activity, landlord and tenure, such as
+#'   `completions_la_social_rent`. Landlords are `la`, `ha`,
+#'   `non_registered` and `unknown`. The published file lists only what
+#'   was built, so every council and year has a row and a missing figure
+#'   is 0.
+#' * `sales` has a column for each landlord and scheme, such as
+#'   `la_rtb_sales` and `ha_demolitions`.
+#' * `rents` has `council_rent` and `ha_rent`, `ha_homes` has `ha_homes`,
+#'   and `hbt` has a column for each tenure.
+#'
+#' [sh_notes()] on a loaded table says what each column is. Flags and the
+#' published wording of each figure stay with the readers.
+#'
 #' The first use downloads each file, as the readers do. Everything
 #' together is about 60 MB on disk, and the full LAHS table has more than
 #' 600 columns. For analysis, ask for the measures you need with the
@@ -126,22 +146,49 @@ load_tables <- function() {
       reads = "sh_lahs()",
       read = function(years, geography) sh_lahs(years = years, geography = geography)),
     finance = list(
-      holds = "Council housing finance: every headline measure, for every authority and year",
+      holds = "Council housing finance: a column for each headline measure, for every authority and year",
       reads = "sh_housing_finance()",
       read = function(years, geography) {
         every <- sh_housing_finance()[[1]]
-        sh_housing_finance(every, authorities = "all", years = years, geography = geography)
+        x <- sh_housing_finance(every, authorities = "all", years = years, geography = geography)
+        load_wide(x, x$measure, attr(x, "sh_notes"))
       }),
     sales = list(
-      holds = "Sales and demolitions of social housing by scheme",
+      holds = "Sales and demolitions of social housing, a column for each landlord and scheme",
       reads = "sh_sales()",
-      read = function(years, geography) sh_sales(type = c("sale", "demolition"), years = years, geography = geography)),
+      read = function(years, geography) {
+        x <- sh_sales(type = c("sale", "demolition"), years = years, geography = geography)
+        who <- c(local_authority = "la", housing_association = "ha")[x$landlord]
+        what <- c("Right to Buy" = "rtb_sales", "LCHO sales" = "lcho_sales", "Other Sales" = "other_sales",
+                  "Other Sales to sitting tenants" = "sitting_tenant_sales",
+                  "Demolition" = "demolitions")[x$disposal_scheme]
+        col <- ifelse(is.na(who) | is.na(what), NA_character_, paste(who, what, sep = "_"))
+        owner <- c(local_authority = "council", housing_association = "housing association")[x$landlord]
+        meaning <- ifelse(x$disposal_type == "demolition",
+                          paste0("Social homes demolished, ", owner, "."),
+                          paste0("Social homes sold, ", owner, ": ", x$disposal_scheme, "."))
+        load_wide(x, col, load_notes(col, meaning))
+      }),
     supply = list(
-      holds = "New affordable homes started and completed, by tenure and landlord",
+      holds = "New affordable homes started and completed, a column for each landlord and tenure",
       reads = "sh_supply()",
-      read = function(years, geography) sh_supply(activity = c("completions", "starts"),
-                                                  by = c("tenure", "landlord"),
-                                                  years = years, geography = geography)),
+      read = function(years, geography) {
+        x <- sh_supply(activity = c("completions", "starts"), by = c("tenure", "landlord"),
+                       years = years, geography = geography)
+        who <- c(local_authority = "la", housing_association = "ha",
+                 non_registered = "non_registered", unknown = "unknown")[x$landlord]
+        col <- paste(x$activity, who, load_slug(x$tenure), sep = "_")
+        col[is.na(who) | is.na(x$tenure)] <- NA_character_
+        owner <- c(local_authority = "council", housing_association = "housing association",
+                   non_registered = "non-registered provider", unknown = "landlord not known")[x$landlord]
+        meaning <- paste0("Affordable homes ", ifelse(x$activity == "starts", "started", "completed"),
+                          ": ", x$tenure, ", ", owner, ".")
+        # The file lists only what was built, so a missing figure is none,
+        # and a council that built nothing in a year still gets its row.
+        out <- load_wide(x, col, load_notes(col, meaning), fill = 0)
+        every <- sh_supply(by = "none", years = years, geography = geography, complete = TRUE)
+        load_rows(out, every)
+      }),
     rtb = list(
       holds = "Right to Buy by council and year: annual figures with the quarters beside them",
       reads = "sh_rtb()",
@@ -153,15 +200,29 @@ load_tables <- function() {
     ha_homes = list(
       holds = "Housing association homes by area (live table 115)",
       reads = "sh_ha_homes()",
-      read = function(years, geography) sh_ha_homes(years = years, geography = geography)),
+      read = function(years, geography) {
+        x <- sh_ha_homes(years = years, geography = geography)
+        load_wide(x, rep("ha_homes", nrow(x)),
+                  load_notes("ha_homes", "Housing association homes at 1 April."))
+      }),
     hbt = list(
       holds = "Homes by tenure, England (live table 104)",
       reads = "sh_hbt()",
-      read = function(years, geography) sh_hbt(years = years)),
+      read = function(years, geography) {
+        x <- sh_hbt(years = years)
+        meaning <- paste0("Dwellings by tenure: ", gsub("_", " ", x$measure), ".")
+        load_wide(x, x$measure, load_notes(x$measure, meaning))
+      }),
     rents = list(
       holds = "Average weekly rents, council and housing association (live tables 702 and 704)",
       reads = "sh_rents()",
-      read = function(years, geography) sh_rents(years = years)),
+      read = function(years, geography) {
+        x <- sh_rents(years = years)
+        col <- c(local_authority = "council_rent", housing_association = "ha_rent")[x$landlord]
+        meaning <- c(council_rent = "Average weekly rent, council homes, in pounds per week.",
+                     ha_rent = "Average weekly rent, housing association homes, in pounds per week.")[col]
+        load_wide(x, unname(col), load_notes(unname(col), unname(meaning)))
+      }),
     core = list(
       holds = "CORE: new social lettings in England by letting type (table 1a)",
       reads = "sh_core(\"1a\")",
@@ -171,4 +232,67 @@ load_tables <- function() {
         x
       })
   )
+}
+
+# "Social Rent" -> "social_rent", for a column name.
+load_slug <- function(x) gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(x)))
+
+# What each column of a wide table is, as sh_notes() reports it.
+load_notes <- function(name, meaning) {
+  keep <- !is.na(name) & !duplicated(name)
+  out <- data.frame(name = name[keep], code = NA_character_, meaning = meaning[keep],
+                    stringsAsFactors = FALSE)
+  out[order(out$name), , drop = FALSE]
+}
+
+# Turn a table with one figure to a row into one with a column for each
+# variable, like the LAHS table: a row for each place and period, and
+# `col` naming the column each figure goes to. Figures that share a place,
+# period and column are added together. `fill` is what an absent figure
+# becomes.
+load_wide <- function(x, col, notes, fill = NA_real_) {
+  src <- attr(x, "sh_source")
+  ids <- intersect(c("nation", "la_code", "la_name", "year", "year_start", "year_end",
+                     "period_start", "period_end", "frequency"), names(x))
+  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  ok <- !is.na(col)
+  x <- x[ok, , drop = FALSE]; col <- col[ok]
+  key <- do.call(paste, c(lapply(x[ids], function(v) ifelse(is.na(v), "", as.character(v))), sep = "\r"))
+  first <- !duplicated(key)
+  out <- x[first, ids, drop = FALSE]
+  k <- key[first]
+  cell <- paste(key, col, sep = "\n")
+  total <- rowsum(ifelse(is.na(x$value), 0, x$value), cell)
+  seen <- rowsum(as.integer(!is.na(x$value)), cell)
+  total[seen == 0L] <- NA_real_
+  cols <- notes$name[notes$name %in% col]
+  for (cc in cols) {
+    at <- match(paste(k, cc, sep = "\n"), rownames(total))
+    v <- total[at, 1]
+    v[is.na(at)] <- fill
+    out[[cc]] <- unname(v)
+  }
+  ord <- order(out$la_name, if ("period_start" %in% names(out)) out$period_start else out$year_start)
+  out <- tibble::as_tibble(out[ord, , drop = FALSE])
+  attr(out, "sh_source") <- src
+  if (!inherits(out, "sh_tbl")) class(out) <- c("sh_tbl", class(out))
+  set_notes(out, notes[notes$name %in% cols, , drop = FALSE])
+}
+
+# Add a row of zeros for each place and year in `every` that `wide` lacks.
+load_rows <- function(wide, every) {
+  ids <- intersect(c("nation", "la_code", "la_name", "year", "year_start", "year_end",
+                     "period_start", "period_end", "frequency"), names(wide))
+  key <- function(d) paste(d$la_code, d$la_name, d$year_start, sep = "\r")
+  add <- as.data.frame(every, stringsAsFactors = FALSE)
+  add <- add[!key(add) %in% key(wide) & !duplicated(key(add)), ids, drop = FALSE]
+  if (!nrow(add)) return(wide)
+  keep <- attributes(wide)[c("sh_source", "sh_notes", "class")]
+  for (cc in setdiff(names(wide), ids)) add[[cc]] <- 0
+  out <- rbind(as.data.frame(wide, stringsAsFactors = FALSE), add[names(wide)])
+  out <- tibble::as_tibble(out[order(out$la_name, out$year_start), , drop = FALSE])
+  attr(out, "sh_source") <- keep$sh_source
+  attr(out, "sh_notes") <- keep$sh_notes
+  class(out) <- keep$class
+  out
 }

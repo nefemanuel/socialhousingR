@@ -496,11 +496,20 @@ guess_source <- function(data) {
   }
   if (all(c("disposal_scheme", "disposal_type") %in% nm)) return("Social housing sales and demolitions")
   if (all(c("activity", "tenure") %in% nm)) return("Affordable housing supply open data")
+  # The columns of the wide tables sh_load() makes.
+  wide <- c(
+    if ("ha_homes" %in% nm) "Live Table 115",
+    if ("council_rent" %in% nm) "Live Table 702",
+    if ("ha_rent" %in% nm) "Live Table 704",
+    if (all(c("owner_occupied", "private_rented") %in% nm)) "Live Table 104",
+    if (any(grepl("^(completions|starts)_(la|ha|non_registered|unknown)_", nm))) "Affordable housing supply open data",
+    if (any(grepl("^(la|ha)_(rtb_sales|lcho_sales|other_sales|sitting_tenant_sales|demolitions)$", nm))) "Social housing sales and demolitions"
+  )
   cat <- sh_extdata("measures.csv")
   held <- c(nm, if ("measure" %in% nm) unique(as.character(data$measure)))
   hit <- unique(cat$source[cat$name %in% held])
   hit <- hit[!is.na(hit)]
-  if (!length(hit)) return(NULL)
+  if (!length(hit)) return(if (length(wide)) paste(wide, collapse = ", "))
   label <- c(lahs = "LAHS", rsh = "Regulator of Social Housing SDR",
              finance = "Revenue outturn (RO4, RS) and capital outturn (COR)",
              supply = "Affordable housing supply open data",
@@ -510,5 +519,6 @@ guess_source <- function(data) {
     codes <- unique(cat$code[cat$source == "live_table" & cat$name %in% held])
     out <- c(out, sub("^live_table_", "Live Table ", codes))
   }
+  out <- unique(c(out, wide))
   if (length(out)) paste(out, collapse = ", ") else NULL
 }

@@ -259,7 +259,11 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
       }
       data <- data[hit, , drop = FALSE]
     }
-    data$.measure <- if (length(keys)) as.character(data[[keys[1]]]) else value
+    # A wide table holding one measure, deflated or put per person: the
+    # chart is named after the measure and not after the worked-out column.
+    known <- intersect(attr(original, "sh_notes")$name, names(data))
+    worked <- value %in% c("value_real", "per_person") && length(known) == 1L
+    data$.measure <- if (length(keys)) as.character(data[[keys[1]]]) else if (worked) known else value
     data$.value <- data[[value]]
   } else {
     if (!identical(value, "value")) {
