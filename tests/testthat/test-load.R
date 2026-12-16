@@ -88,7 +88,7 @@ test_that("the loaded sales and supply tables have a column to a variable", {
   expect_true("la_rtb_sales" %in% names(e$sales))
   long <- suppressMessages(sh_sales(type = c("sale", "demolition")))
   expect_equal(sum(e$sales[sh_notes(e$sales)$name], na.rm = TRUE), sum(long$value, na.rm = TRUE))
-  expect_s3_class(suppressMessages(sh_plot(suppressMessages(sh_totals(e$sales, measure = "la_rtb_sales")))), "ggplot")
+  expect_s3_class(suppressMessages(sh_plot(suppressMessages(sh_totals(e$sales, variable = "la_rtb_sales")))), "ggplot")
 })
 
 test_that("the loaded finance, rent and tenure tables have a column to a variable", {
@@ -112,22 +112,22 @@ test_that("the loaded finance, rent and tenure tables have a column to a variabl
   expect_false(any(grepl("Police|Fire|National Park|Waste", e$finance$la_name)))
   expect_equal(sum(e$ha_homes$ha_homes, na.rm = TRUE), sum(suppressWarnings(sh_ha_homes())$value, na.rm = TRUE))
   expect_equal(sum(e$rents$ha_rent, na.rm = TRUE), sum(suppressWarnings(sh_live_table(704))$value, na.rm = TRUE))
-  p <- sh_plot(sh_totals(e$finance, measure = "ta_gross"))
+  p <- sh_plot(sh_totals(e$finance, variable = "ta_gross"))
   expect_equal(p$labels$y, "\u00a3 thousand")
-  expect_equal(sh_plot(e$rents, measure = "ha_rent", la = "Hackney")$labels$y, "\u00a3 per week")
+  expect_equal(sh_plot(e$rents, variable = "ha_rent", la = "Hackney")$labels$y, "\u00a3 per week")
 })
 
 test_that("sh_totals() takes a measure, so the full LAHS table can be totalled", {
   withr::local_options(socialhousingR.use_samples = TRUE)
   lahs <- suppressMessages(sh_lahs())
-  one <- suppressMessages(sh_totals(lahs, measure = "rtb_sales"))
+  one <- suppressMessages(sh_totals(lahs, variable = "rtb_sales"))
   same <- suppressMessages(sh_totals(suppressMessages(sh_lahs("rtb_sales"))))
   expect_equal(one$rtb_sales, same$rtb_sales)
   expect_false("council_stock" %in% names(one))
-  expect_error(sh_totals(lahs, measure = "rtb_sale"), class = "socialhousingR_bad_argument")
+  expect_error(sh_totals(lahs, variable = "rtb_sale"), class = "socialhousingR_bad_argument")
   # A long table: rows are picked by measure
   s <- suppressMessages(sh_supply(by = "none"))
-  expect_equal(suppressMessages(sh_totals(s, measure = unique(s$measure)[1]))$value,
+  expect_equal(suppressMessages(sh_totals(s, variable = unique(s$measure)[1]))$value,
                suppressMessages(sh_totals(s))$value)
 })
 
@@ -191,7 +191,7 @@ test_that("loaded tables by local authority have the region after the name", {
   expect_equal(e$lahs$region, lk$region_name[match(e$lahs$la_code, lk$la_code)])
   # the region column does the work of sh_totals(by = "region")
   by_hand <- tapply(e$lahs$council_stock, list(e$lahs$region, e$lahs$year), sum, na.rm = TRUE)
-  tot <- suppressMessages(sh_totals(e$lahs, measure = "council_stock", by = "region"))
+  tot <- suppressMessages(sh_totals(e$lahs, variable = "council_stock", by = "region"))
   one <- tot[!is.na(tot$council_stock), ][1, ]
   expect_equal(unname(by_hand[one$la_name, one$year]), one$council_stock)
 })

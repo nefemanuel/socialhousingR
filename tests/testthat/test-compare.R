@@ -9,7 +9,7 @@ test_that("a wide table is compared by column", {
   expect_equal(cmp$Carlisle, c(NA, 100, 90))
   expect_equal(cmp$difference[2], 2400)
   expect_equal(cmp$ratio[2], 25)
-  expect_error(sh_compare(x, c("Adur", "Carlisle")), "one column name")
+  expect_error(sh_compare(x, c("Adur", "Carlisle")), "Say which column to compare")
   expect_error(sh_compare(x, c("Adur", "Carlisle"), "zzz"), "not in the table")
 })
 

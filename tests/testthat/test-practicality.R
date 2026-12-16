@@ -139,11 +139,11 @@ test_that("sh_compare() takes la, and still takes authorities", {
   withr::local_options(socialhousingR.use_samples = TRUE)
   x <- suppressMessages(sh_lahs("council_stock"))
   two <- unique(x$la_name)[1:2]
-  a <- suppressMessages(sh_compare(x, la = two, measure = "council_stock"))
-  b <- suppressMessages(sh_compare(x, authorities = two, measure = "council_stock"))
+  a <- suppressMessages(sh_compare(x, la = two, variable = "council_stock"))
+  b <- suppressMessages(sh_compare(x, authorities = two, variable = "council_stock"))
   expect_equal(a, b)
   expect_equal(names(formals(sh_compare))[2], "la")
-  expect_error(sh_compare(x, la = NA_character_, measure = "council_stock"), "`la`")
+  expect_error(sh_compare(x, la = NA_character_, variable = "council_stock"), "`la`")
 })
 
 # 8. The help says what a join does to the source line and the notes ----------

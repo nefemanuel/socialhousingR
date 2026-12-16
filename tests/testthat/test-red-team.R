@@ -186,13 +186,13 @@ test_that("sh_compare() matches whole words and does not read names as patterns"
     la_name = c("Kingston upon Hull", "Solihull", "Bristol, City of"),
     year = "2023-24", year_start = 2023L, council_stock = c(23000, 10000, 26000)
   )
-  out <- suppressMessages(sh_compare(x, c("Hull", "bristol"), measure = "council_stock"))
+  out <- suppressMessages(sh_compare(x, c("Hull", "bristol"), variable = "council_stock"))
   expect_true(all(c("Kingston upon Hull", "Bristol, City of") %in% names(out)))
   # Punctuation is ignored, so a stray bracket is not read as a pattern.
-  odd <- suppressMessages(sh_compare(x, c("Bristol (", "Hull"), measure = "council_stock"))
+  odd <- suppressMessages(sh_compare(x, c("Bristol (", "Hull"), variable = "council_stock"))
   expect_equal(names(odd)[3:4], c("Bristol, City of", "Kingston upon Hull"))
-  expect_equal(names(suppressMessages(sh_compare(x, "E08000029", measure = "council_stock")))[3], "Solihull")
-  expect_error(sh_compare(x, "Nowhere", measure = "council_stock"), class = "socialhousingR_bad_argument")
+  expect_equal(names(suppressMessages(sh_compare(x, "E08000029", variable = "council_stock")))[3], "Solihull")
+  expect_error(sh_compare(x, "Nowhere", variable = "council_stock"), class = "socialhousingR_bad_argument")
 })
 
 # 9. A download that is not a data file is not cached -------------------------

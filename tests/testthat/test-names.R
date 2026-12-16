@@ -150,7 +150,7 @@ test_that("tables, comparisons and plots say where they came from", {
   lt <- sh_live_table(115, file = fx("sample_live_table_115.ods"))
   expect_equal(source_line(lt), "Live Table 115")
   skip_if_not_installed("ggplot2")
-  expect_message(p <- sh_plot(x, la = la, measure = "council_stock"), "Source: LAHS \\(a1a\\)")
+  expect_message(p <- sh_plot(x, la = la, variable = "council_stock"), "Source: LAHS \\(a1a\\)")
   expect_equal(p$labels$title, "Council stock")
   expect_equal(p$labels$y, "Homes")
   expect_match(p$labels$caption, "\\(a1a\\)")

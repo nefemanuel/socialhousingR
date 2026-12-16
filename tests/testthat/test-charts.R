@@ -60,11 +60,11 @@ test_that("sh_plot takes wide tables and several measures", {
   w$value <- NULL
   w$measure <- NULL
   expect_error(sh_plot(w, la = "Hackney"), class = "socialhousingR_bad_argument")
-  p <- sh_plot(w, la = "Hackney", measure = c("a1a", "cc1a"))
+  p <- sh_plot(w, la = "Hackney", variable = c("a1a", "cc1a"))
   expect_equal(nrow(ggplot2::layer_data(p, 1)), 6)
-  expect_error(sh_plot(w, la = "Hackney", measure = "zzz"), class = "socialhousingR_bad_argument")
+  expect_error(sh_plot(w, la = "Hackney", variable = "zzz"), class = "socialhousingR_bad_argument")
   expect_error(sh_plot(toy(), la = "Hackney", years = 1950), class = "socialhousingR_no_data")
-  expect_error(sh_plot(toy(), la = "Hackney", measure = "nope"), class = "socialhousingR_bad_argument")
+  expect_error(sh_plot(toy(), la = "Hackney", variable = "nope"), class = "socialhousingR_bad_argument")
 })
 
 squares <- function(codes) {
@@ -104,7 +104,7 @@ test_that("sh_map reads a boundary file and explains bad boundaries", {
   expect_error(sh_map(toy(), boundaries = 1), class = "socialhousingR_bad_argument")
   expect_error(sh_map(toy(), year = 2000:2001, boundaries = shp), class = "socialhousingR_bad_argument")
   two <- rbind(toy(), transform(toy(), measure = "other"))
-  expect_error(sh_map(two, boundaries = shp), "one measure")
+  expect_error(sh_map(two, boundaries = shp), "one variable")
 })
 
 test_that("downloaded boundaries are tidied to the package's columns", {
@@ -274,9 +274,30 @@ test_that("a table of many columns asks which one to plot, in plain words", {
   err <- tryCatch(sh_plot(e$lahs, region = "London", la = -c("Hackney", "Islington")), error = function(e) e)
   expect_s3_class(err, "socialhousingR_bad_argument")
   msg <- paste(cli::ansi_strip(conditionMessage(err)), collapse = " ")
-  expect_match(msg, "Say which column to plot with")
+  expect_match(msg, "Say which column to plot with .variable")
   expect_match(msg, "columns of figures")
   expect_no_match(msg, "wide table|a1a")
-  expect_s3_class(suppressMessages(sh_plot(e$lahs, measure = "council_stock", region = "London",
+  expect_s3_class(suppressMessages(sh_plot(e$lahs, variable = "council_stock", region = "London",
                                            la = -c("Hackney", "Islington"))), "ggplot")
+})
+
+test_that("variable names the column, and the earlier name measure still works", {
+  skip_if_not_installed("ggplot2")
+  withr::local_options(socialhousingR.use_samples = TRUE)
+  e <- new.env()
+  suppressMessages(sh_load("lahs", envir = e))
+  for (f in list(sh_plot, sh_map, sh_totals, sh_compare)) {
+    expect_true(all(c("variable", "measure") %in% names(formals(f))))
+  }
+  new <- suppressMessages(sh_totals(e$lahs, variable = "council_stock"))
+  old <- suppressMessages(sh_totals(e$lahs, measure = "council_stock"))
+  expect_equal(new, old)
+  p1 <- suppressMessages(sh_plot(e$lahs, variable = "council_stock", la = "Hackney"))
+  p2 <- suppressMessages(sh_plot(e$lahs, measure = "council_stock", la = "Hackney"))
+  expect_equal(p1$data, p2$data)
+  expect_equal(use_variable("a", NULL), "a")
+  expect_equal(suppressMessages(use_variable(NULL, "b")), "b")
+  expect_equal(suppressMessages(use_variable("a", "b")), "a")
+  rlang::reset_message_verbosity("socialhousingR_measure_variable")
+  expect_message(use_variable(NULL, "b"), "is now .variable")
 })
