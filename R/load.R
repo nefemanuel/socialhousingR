@@ -33,7 +33,9 @@
 #' * `sales` has a column for each landlord and scheme, such as
 #'   `la_rtb_sales` and `ha_demolitions`.
 #' * `rents` has `council_rent` and `ha_rent`, `ha_homes` has `ha_homes`,
-#'   and `hbt` has a column for each tenure.
+#'   and `hbt` has a column for each tenure and one row a year. (For
+#'   1970-71, 1980-81 and 1990-91 the source has a December figure and a
+#'   census figure the next April; the later one is kept.)
 #'
 #' Tables by local authority have a `region` column after `la_name`, so
 #' they can be grouped or filtered by region. It is empty for bodies that
@@ -227,6 +229,10 @@ load_tables <- function() {
       reads = "sh_hbt()",
       read = function(years, geography) {
         x <- sh_hbt(years = years)
+        # Three years have a December figure and a census one the next
+        # April. One row a year: the later of the two.
+        x <- x[order(x$measure, x$year_start, x$period_end), , drop = FALSE]
+        x <- x[!duplicated(x[c("measure", "year_start")], fromLast = TRUE), , drop = FALSE]
         meaning <- paste0("Dwellings by tenure: ", gsub("_", " ", x$measure), ".")
         load_wide(x, x$measure, load_notes(x$measure, meaning))
       }),

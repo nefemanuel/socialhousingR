@@ -21,6 +21,9 @@
 #' @param years Financial years to show, by starting year.
 #' @param value The column that holds the figures. Use `"value_real"`
 #'   after [sh_deflate()] or `"per_person"` after [sh_per_person()].
+#' @param smooth `TRUE` draws each line as a smooth curve through its
+#'   figures, without the points. The curve passes through every figure
+#'   and does not overshoot between them.
 #' @param summarise What to do with the years, when you want one figure
 #'   for each place and not a line over time: `"total"` adds the years
 #'   together and `"average"` gives the yearly average. The chart is then
@@ -69,9 +72,10 @@
 sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL, cite = TRUE, measure = NULL,
-                    summarise = NULL) {
+                    summarise = NULL, smooth = FALSE) {
   measure <- use_variable(variable, measure)
   summarise <- check_summarise(summarise)
+  check_flag(smooth, "smooth")
   rlang::check_installed("ggplot2", reason = "to draw plots.")
   check_frame(data)
   check_flag(cite, "cite")
@@ -80,29 +84,49 @@ sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
   data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
   combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, years, value, county, combined_authority)
-  if (pl$left_out > 0L) d$where <- paste0(d$where, ", leaving out ", pl$left_out, if (pl$left_out == 1L) " authority" else " authorities")
+  d$caption <- paste(c(d$caption, left_caption(pl$left_names)), collapse = "\n")
   x <- d$data
   if (!is.null(summarise)) return(plot_period(d, summarise, cite))
   n_la <- length(unique(x$la_name))
   many <- n_la > 12L
   what <- if ("area_type" %in% names(data) && !all(data$area_type == "la")) "areas" else "authorities"
 
-  p <- ggplot2::ggplot(x, ggplot2::aes(x = .data$x, y = .data$value, group = .data$la_name))
+  # One place and several variables in the same unit: a line for each
+  # variable on one chart. Otherwise a line for each place, and a panel
+  # for each variable.
+  n_var <- length(unique(x$measure))
+  together <- n_la == 1L && n_var > 1L && n_var <= 12L && !is.null(d$units) &&
+    length(unique(d$units)) == 1L && !anyNA(d$units)
+  x$series <- if (together) x$measure else x$la_name
+  if (together) {
+    d$unit <- d$units[1]; d$ylab <- d$units[1]
+    # A line saying what each of many variables is would fill the page:
+    # keep the source.
+    if (n_var > 3L && !is.null(d$caption)) {
+      lines <- strsplit(d$caption, "\n", fixed = TRUE)[[1]]
+      from <- grep("^Source: ", lines)
+      if (length(from)) d$caption <- paste(lines[from[1]:length(lines)], collapse = "\n")
+    }
+  }
+  line <- if (smooth) smooth_series(x) else x
+  p <- ggplot2::ggplot(x, ggplot2::aes(x = .data$x, y = .data$value, group = .data$series))
   if (many) {
-    p <- p + ggplot2::geom_line(colour = "#4D4D4D", alpha = 0.5, linewidth = 0.4, na.rm = TRUE)
+    p <- p + ggplot2::geom_line(data = line, colour = "#4D4D4D", alpha = 0.5, linewidth = 0.4, na.rm = TRUE)
     cli::cli_inform(c("i" = "{n_la} {what}: lines share one colour and the legend is left out."))
   } else {
     p <- p +
-      ggplot2::geom_line(ggplot2::aes(colour = .data$la_name), linewidth = 0.8, na.rm = TRUE) +
-      ggplot2::geom_point(ggplot2::aes(colour = .data$la_name), size = 1.6, na.rm = TRUE) +
-      ggplot2::scale_colour_manual(values = chart_colours(n_la)) +
+      ggplot2::geom_line(data = line, ggplot2::aes(colour = .data$series), linewidth = 0.8, na.rm = TRUE) +
+      (if (!smooth) ggplot2::geom_point(ggplot2::aes(colour = .data$series), size = 1.6, na.rm = TRUE)) +
+      ggplot2::scale_colour_manual(values = chart_colours(length(unique(x$series)))) +
       ggplot2::labs(colour = NULL)
+    # A long legend is set in three columns so that it is not cut off.
+    if (sum(nchar(unique(x$series))) > 60L) p <- p + ggplot2::guides(colour = ggplot2::guide_legend(ncol = 3))
   }
   if (d$dated) {
     p <- p + ggplot2::scale_x_date() + ggplot2::labs(x = NULL)
   } else {
     yrs <- sort(unique(x$x))
-    panels <- length(unique(x$measure))
+    panels <- if (together) 1L else length(unique(x$measure))
     brk <- yrs[yrs %in% pretty(yrs, n = min(length(yrs), if (panels > 1L) 4L else 8L))]
     if (!length(brk)) brk <- yrs
     p <- p + ggplot2::scale_x_continuous(breaks = brk, labels = fy_label(brk)) +
@@ -121,7 +145,7 @@ sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
                    plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
                                                         lineheight = 1.1))
-  if (length(unique(x$measure)) > 1L) {
+  if (length(unique(x$measure)) > 1L && !together) {
     p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$measure), scales = "free_y",
                                  labeller = ggplot2::label_wrap_gen(width = 45))
   }
@@ -362,6 +386,10 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
   used <- if (is.null(notes)) NULL else notes[notes$name %in% unique(out$measure), , drop = FALSE]
   what <- chart_meaning(used)
   unit <- chart_unit(unique(out$measure), used, value)
+  units <- vapply(unique(out$measure), function(m) {
+    u <- chart_unit(m, if (is.null(used)) NULL else used[used$name == m, , drop = FALSE], value)
+    if (is.null(u)) NA_character_ else u
+  }, character(1))
   out$measure <- chart_title(out$measure)
   ms <- unique(out$measure)
   title <- if (length(ms) == 1L && !identical(ms, "Value")) ms else NULL
@@ -373,7 +401,7 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
   if (identical(value, "per_person") && !is.null(title)) title <- paste(title, "per person")
   if (!is.null(from)) cli::cli_inform(c("i" = "Source: {from}"))
   credit <- chart_source(from)
-  list(data = out, dated = dated, title = title, unit = unit,
+  list(data = out, dated = dated, title = title, unit = unit, units = unname(units),
        ylab = if (is.null(unit)) title else unit,
        where = chart_where(la, region, county, combined_authority, out),
        caption = if (length(c(what, credit))) paste(c(what, credit), collapse = "\n"))
@@ -497,4 +525,36 @@ plot_period <- function(d, how, cite) {
                    plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
                                                         lineheight = 1.1))
+}
+
+# A smooth curve through the figures of each series, for sh_plot(smooth =
+# TRUE): a shape-preserving spline, which passes through every point and
+# never overshoots between two of them.
+smooth_series <- function(x) {
+  key <- paste(x$series, x$measure, sep = "\r")
+  parts <- lapply(split(x, key), function(g) {
+    g <- g[!is.na(g$value) & !is.na(g$x), , drop = FALSE]
+    g <- g[order(g$x), , drop = FALSE]
+    xs <- as.numeric(g$x)
+    if (nrow(g) < 3L || anyDuplicated(xs)) return(g)
+    grid <- seq(min(xs), max(xs), length.out = max(200L, 4L * nrow(g)))
+    out <- g[rep(1L, length(grid)), , drop = FALSE]
+    out$x <- if (inherits(g$x, "Date")) as.Date(grid, origin = "1970-01-01") else grid
+    # The slope at each figure: nought at a peak or trough, otherwise the
+    # harmonic mean of the slopes either side (Fritsch and Butland), so
+    # the curve stays between neighbouring figures.
+    sec <- diff(g$value) / diff(xs)
+    n <- length(xs)
+    m <- numeric(n)
+    m[1] <- sec[1]; m[n] <- sec[n - 1L]
+    for (i in seq_len(n - 2L) + 1L) {
+      a <- sec[i - 1L]; b <- sec[i]
+      m[i] <- if (a * b <= 0) 0 else 2 * a * b / (a + b)
+    }
+    out$value <- stats::splinefunH(xs, g$value, m)(grid)
+    out
+  })
+  out <- do.call(rbind, parts)
+  rownames(out) <- NULL
+  out
 }

@@ -139,15 +139,29 @@ leave_places_out <- function(data, la, region, county, combined_authority) {
   set <- list(la = la, region = region, county = county, combined_authority = combined_authority)
   neg <- vapply(set, is_not, logical(1))
   left <- 0L
+  names_out <- character()
   if (any(neg)) {
-    before <- length(unique(data$la_code))
+    was <- unique(data[c("la_code", "la_name")])
     data <- sh_areas(data, la = if (neg[["la"]]) la, region = if (neg[["region"]]) region,
                      county = if (neg[["county"]]) county,
                      combined_authority = if (neg[["combined_authority"]]) combined_authority)
-    left <- before - length(unique(data$la_code))
+    gone <- was[!was$la_code %in% unique(data$la_code), , drop = FALSE]
+    left <- length(unique(gone$la_code))
+    names_out <- sort(unique(gone$la_name[!duplicated(gone$la_code, fromLast = TRUE)]))
     set[neg] <- list(NULL)
   }
-  c(list(data = data, left_out = left), set)
+  c(list(data = data, left_out = left, left_names = names_out), set)
+}
+
+# "Leaving out Hackney and Islington." A chart or map that leaves places
+# out names them in its caption.
+left_caption <- function(names) {
+  n <- length(names)
+  if (!n) return(NULL)
+  shown <- if (n > 8L) c(names[1:6], paste(n - 6L, "more")) else names
+  listed <- if (length(shown) == 1L) shown else
+    paste0(paste(shown[-length(shown)], collapse = ", "), " and ", shown[length(shown)])
+  paste(strwrap(paste0("Leaving out ", listed, "."), 105), collapse = "\n")
 }
 
 # The nine regions and how many of today's authorities each holds.

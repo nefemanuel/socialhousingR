@@ -113,6 +113,7 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
   data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
   combined_authority <- pl$combined_authority
   d <- tidy_for_chart(data, la, region, measure, year, value, county, combined_authority)
+  d$caption <- paste(c(d$caption, left_caption(pl$left_names)), collapse = "\n")
   x <- d$data
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
