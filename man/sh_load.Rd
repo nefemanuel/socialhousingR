@@ -85,6 +85,11 @@ they can be grouped or filtered by region. A county council or a
 combined authority has the region of its districts, and so do county
 councils and districts that no longer exist.
 
+\code{finance} also has a \code{class} column saying what kind of authority each
+row is: \code{"London Borough"}, \code{"Metropolitan District"}, \code{"Shire District"}, \code{"Unitary Authority"}, \code{"Shire County"}, \code{"Combined Authority"} or \code{"Greater London Authority"}. County councils are named
+as such, for example "Somerset County Council", so that they are not
+taken for the unitary council of the same name.
+
 \code{\link[=sh_notes]{sh_notes()}} on a loaded table says what each column is. Flags and the
 published wording of each figure stay with the readers.
 
