@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9034
+
+* README: worked examples 1 and 5 quote the line of the source they are matched to.
+
 # socialhousingR 0.0.0.9033
 
 * Every row of a loaded table by local authority now has a region. County councils that have been abolished, combined authorities, and the districts abolished in the 1990s that the supply file carries were without one.

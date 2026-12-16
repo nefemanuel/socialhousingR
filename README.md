@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9033). Function
+> **Experimental.** This is a development version (0.0.0.9034). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -433,7 +433,7 @@ calculation and each matched to its published figure, with the code:
 sh_load(c("lahs", "sales", "rtb", "hbt", "finance"))
 ```
 
-**1. 1.34 million households on council waiting lists at 31 March 2025 (MHCLG, 2025).**
+**1. "There were 1.34 million households on local authority housing registers" at 31 March 2025 (MHCLG, 2025).**
 
 ```r
 lahs %>%
@@ -480,7 +480,7 @@ hbt %>%
 #> 2013-14   1,668,772
 ```
 
-**5. 2.13 billion pounds spent on temporary accommodation in 2023-24 (National Audit Office, 2025).**
+**5. "£2.13 billion spent on temporary accommodation by local authorities in 2023-24" (National Audit Office, 2025).**
 
 ```r
 finance %>%
