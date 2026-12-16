@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9021
+
+* README: the by-hand version of each example now draws the same chart or map as the shortcut, with the same colours, labels and source line.
+
 # socialhousingR 0.0.0.9020
 
 * README: the real-terms example links to HM Treasury's GDP deflators and says how a figure is deflated.
