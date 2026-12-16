@@ -17,7 +17,14 @@
 #' finance and the live tables give one figure to a row, with what it is
 #' in other columns, and `sh_load()` turns those into columns:
 #'
-#' * `finance` has a column for each measure, such as `ta_gross`.
+#' * `finance` has a column for each measure, such as `ta_gross`. It
+#'   covers the bodies that spend on housing: every housing authority,
+#'   and the county councils, combined authorities and Greater London
+#'   Authority that have reported housing spending. Police, fire,
+#'   national park and waste bodies file the same returns with nothing
+#'   under housing and are left out, as is a county or combined authority
+#'   that has never reported any. `sh_housing_finance(authorities =
+#'   "all")` has them all.
 #' * `supply` has a column for each activity, landlord and tenure, such as
 #'   `completions_la_social_rent`. Landlords are `la`, `ha`,
 #'   `non_registered` and `unknown`. The published file lists only what
@@ -30,7 +37,8 @@
 #'
 #' Tables by local authority have a `region` column after `la_name`, so
 #' they can be grouped or filtered by region. It is empty for bodies that
-#' sit in no one region, such as combined authorities.
+#' sit in no one region, such as combined authorities. A county council
+#' has the region of its districts.
 #'
 #' [sh_notes()] on a loaded table says what each column is. Flags and the
 #' published wording of each figure stay with the readers.
@@ -115,6 +123,9 @@ sh_load <- function(tables = NULL, years = NULL, geography = "as_published",
     if (t == "rtb" && !"rtb_sales_q1" %in% names(got)) {
       cli::cli_inform(c("i" = "The quarterly Right to Buy tables could not be read, so {.field rtb} has the annual figures only."))
     }
+    if (all(c("la_code", "la_name") %in% names(got))) {
+      got$la_name <- finance_names(got$la_code, got$la_name)
+    }
     got <- load_region(got)
     object <- paste0(prefix, t)
     assign(object, got, envir = envir)
@@ -151,12 +162,13 @@ load_tables <- function() {
       reads = "sh_lahs()",
       read = function(years, geography) sh_lahs(years = years, geography = geography)),
     finance = list(
-      holds = "Council housing finance: a column for each headline measure, for every authority and year",
+      holds = "Council housing finance: a column for each headline measure, by council and year",
       reads = "sh_housing_finance()",
       read = function(years, geography) {
         every <- sh_housing_finance()[[1]]
         x <- sh_housing_finance(every, authorities = "all", years = years, geography = geography)
-        load_wide(x, x$measure, attr(x, "sh_notes"))
+        notes <- attr(x, "sh_notes")
+        load_wide(finance_spenders(x), x$measure[finance_spenders(x, rows = TRUE)], notes)
       }),
     sales = list(
       holds = "Sales and demolitions of social housing, a column for each landlord and scheme",
@@ -239,6 +251,22 @@ load_tables <- function() {
   )
 }
 
+# The bodies that spend on housing. Police, fire, national park and waste
+# bodies file the same returns with nothing under housing and are left
+# out. So is a county council or combined authority that has never
+# reported a housing figure other than nought. Housing authorities
+# (districts, unitaries, metropolitan districts and London boroughs) are
+# always kept.
+finance_spenders <- function(x, rows = FALSE) {
+  code <- x$la_code
+  coded <- !is.na(code) & grepl("^E[0-9]{8}$", code)
+  housing <- coded & grepl("^E0[6-9]", code)
+  other <- coded & grepl("^E(10|12|47)", code)
+  spent <- unique(code[other & !is.na(x$value) & x$value != 0])
+  keep <- housing | (other & code %in% spent)
+  if (rows) keep else x[keep, , drop = FALSE]
+}
+
 # "Social Rent" -> "social_rent", for a column name.
 load_slug <- function(x) gsub("^_|_$", "", gsub("[^a-z0-9]+", "_", tolower(x)))
 
@@ -262,6 +290,8 @@ load_wide <- function(x, col, notes, fill = NA_real_) {
   x <- as.data.frame(x, stringsAsFactors = FALSE)
   ok <- !is.na(col)
   x <- x[ok, , drop = FALSE]; col <- col[ok]
+  # One name to a code, or two spellings of a council would make two rows.
+  if (all(c("la_code", "la_name") %in% names(x))) x$la_name <- finance_names(x$la_code, x$la_name)
   key <- do.call(paste, c(lapply(x[ids], function(v) ifelse(is.na(v), "", as.character(v))), sep = "\r"))
   first <- !duplicated(key)
   out <- x[first, ids, drop = FALSE]
@@ -277,6 +307,9 @@ load_wide <- function(x, col, notes, fill = NA_real_) {
     v[is.na(at)] <- fill
     out[[cc]] <- unname(v)
   }
+  # A place and period with no figure at all, such as a council after it
+  # was abolished, is left out.
+  if (is.na(fill)) out <- out[rowSums(!is.na(out[cols])) > 0L, , drop = FALSE]
   ord <- order(out$la_name, if ("period_start" %in% names(out)) out$period_start else out$year_start)
   out <- tibble::as_tibble(out[ord, , drop = FALSE])
   attr(out, "sh_source") <- src
@@ -288,8 +321,11 @@ load_wide <- function(x, col, notes, fill = NA_real_) {
 load_rows <- function(wide, every) {
   ids <- intersect(c("nation", "la_code", "la_name", "year", "year_start", "year_end",
                      "period_start", "period_end", "frequency"), names(wide))
-  key <- function(d) paste(d$la_code, d$la_name, d$year_start, sep = "\r")
+  # Matched on the code where there is one, since names are spelled
+  # more than one way.
+  key <- function(d) paste(ifelse(is.na(d$la_code), d$la_name, d$la_code), d$year_start, sep = "\r")
   add <- as.data.frame(every, stringsAsFactors = FALSE)
+  add$la_name <- finance_names(add$la_code, add$la_name)
   add <- add[!key(add) %in% key(wide) & !duplicated(key(add)), ids, drop = FALSE]
   if (!nrow(add)) return(wide)
   keep <- attributes(wide)[c("sh_source", "sh_notes", "class")]
@@ -309,6 +345,11 @@ load_region <- function(x) {
   lk <- sh_extdata("la_lookup.csv")
   reg <- unique(lk[c("region_code", "region_name")])
   region <- reg$region_name[match(region_of(x$la_code), reg$region_code)]
+  # A county council takes the region of its districts, and the Greater
+  # London Authority has the code of the London region itself.
+  by_county <- lk$region_name[match(x$la_code, lk$county_code)]
+  region <- ifelse(is.na(region), by_county, region)
+  region <- ifelse(is.na(region), reg$region_name[match(x$la_code, reg$region_code)], region)
   if (all(is.na(region))) return(x)
   keep <- attributes(x)[c("sh_source", "sh_notes", "class")]
   out <- as.data.frame(x, stringsAsFactors = FALSE)

@@ -325,6 +325,16 @@ rtb_join <- function(annual, quarterly) {
   }
   out <- tibble::as_tibble(out)
   attr(out, "sh_source") <- src
+  months <- c("April to June", "July to September", "October to December", "January to March")
+  quarters <- data.frame(
+    name = c(paste0("rtb_sales_q", 1:4), paste0("rtb_receipts_q", 1:4)), code = NA_character_,
+    meaning = c(paste0("Right to Buy sales, ", months, " (live table 691)."),
+                paste0("Right to Buy receipts in thousands of pounds, ", months, " (live table 692).")),
+    stringsAsFactors = FALSE)
+  if (!is.null(notes)) {
+    for (extra in setdiff(names(notes), names(quarters))) quarters[[extra]] <- NA
+    notes <- rbind(notes, quarters[names(notes)])
+  }
   attr(out, "sh_notes") <- notes
   out
 }
