@@ -17,10 +17,13 @@
 #'   default is the latest year in the table. `years` can be several, such
 #'   as `2010:2024`, when `summarise` says what to do with them.
 #' @param summarise What to show for several `years`: `"total"` adds them
-#'   together and `"average"` gives the yearly average. Councils that have
-#'   since merged are counted together. A total needs a figure for every
-#'   year, and an average uses the years there are. A rent or a rate can
-#'   be averaged but not added.
+#'   together, `"average"` gives the yearly average and `"change"` gives
+#'   the percentage change from the first year to the last. Councils that
+#'   have since merged are counted together. A total needs a figure for
+#'   every year, an average uses the years there are, and a change needs
+#'   the first year and the last. A rent or a rate can be averaged but not
+#'   added. The change in a figure that is itself a percentage, such as a
+#'   vacancy rate, is given in percentage points.
 #' @param boundaries Where the shapes come from. Leave as `NULL` to use
 #'   [sh_boundaries()], which downloads current local authority
 #'   boundaries from the Office for National Statistics. Or give your own:
@@ -84,7 +87,7 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
   if (is.null(summarise) && length(year) > 1L) {
     cli::cli_abort(c(
       "A map shows one figure for each place, and {length(year)} years were given.",
-      "i" = "Add {.code summarise = \"total\"} to add them up, or {.code summarise = \"average\"} for the yearly average."
+      "i" = "Add {.code summarise = \"total\"} to add them up, {.code summarise = \"average\"} for the yearly average, or {.code summarise = \"change\"} for the change from the first to the last."
     ), class = "socialhousingR_bad_argument")
   }
   rlang::check_installed(c("ggplot2", "sf"), reason = "to draw maps.")
@@ -121,7 +124,7 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
       "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
     ), class = "socialhousingR_bad_argument")
   }
-  when <- NULL; told <- NULL
+  when <- NULL; told <- NULL; change <- NULL
   if (!is.null(summarise)) {
     if (summarise == "total" && !period_addable(d$unit)) {
       cli::cli_abort(c(
@@ -129,10 +132,12 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
         "i" = "Use {.code summarise = \"average\"}."
       ), class = "socialhousingR_bad_argument")
     }
-    s <- summarise_period(x, summarise, period_addable(d$unit))
+    points <- change_points(d$unit)
+    s <- summarise_period(x, summarise, period_addable(d$unit), points)
     period_notes(s, summarise)
     when <- period_label(summarise, attr(s, "span"))
-    told <- period_caption(summarise, attr(s, "span"), attr(s, "n_years"))
+    told <- period_caption(summarise, attr(s, "span"), attr(s, "n_years"), points)
+    if (summarise == "change") change <- change_unit(d$unit)
     year <- attr(s, "span")[2]
     x <- data.frame(la_code = s$la_code, la_name = s$la_name, value = s$value, measure = x$measure[1],
                     stringsAsFactors = FALSE)
@@ -187,22 +192,24 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
     told,
     d$caption,
     if (anyNA(shp$value)) if (is.null(when)) "Grey areas have no figure for this year." else
-      if (identical(summarise, "total")) "Grey areas have no figure for one or more of the years." else "Grey areas have no figure for these years.",
+      if (identical(summarise, "total")) "Grey areas have no figure for one or more of the years." else
+        if (identical(summarise, "change")) "Grey areas have no figure for the first or the last year." else "Grey areas have no figure for these years.",
     if (!own) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
   )
+  fill_labels <- if (is.null(change)) chart_labels(d$unit) else function(v) format(v, big.mark = ",", trim = TRUE)
   ggplot2::ggplot(shp) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$value),
                      colour = if (viridis) "white" else "grey55", linewidth = 0.15) +
     (if (viridis) {
-      ggplot2::scale_fill_viridis_c(labels = chart_labels(d$unit), na.value = "grey85",
+      ggplot2::scale_fill_viridis_c(labels = fill_labels, na.value = "grey85",
                                     option = "viridis", direction = -1)
     } else {
       ggplot2::scale_fill_gradientn(colours = colours, values = map_midpoint(shp$value, colours),
-                                    labels = chart_labels(d$unit), na.value = "grey85")
+                                    labels = fill_labels, na.value = "grey85")
     }) +
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(title = d$title, subtitle = paste0(d$where, ", ", if (is.null(when)) fy_label(year) else when),
-                  fill = d$unit, caption = if (cite) paste(credit, collapse = "\n")) +
+                  fill = if (is.null(change)) d$unit else change, caption = if (cite) paste(credit, collapse = "\n")) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.title = ggplot2::element_text(face = "bold", size = 14,

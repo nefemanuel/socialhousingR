@@ -26,10 +26,13 @@
 #'   and does not overshoot between them.
 #' @param summarise What to do with the years, when you want one figure
 #'   for each place and not a line over time: `"total"` adds the years
-#'   together and `"average"` gives the yearly average. The chart is then
-#'   a bar for each place. Councils that have since merged are counted
-#'   together. A total needs a figure for every year; an average uses the
-#'   years there are. A rent or a rate can be averaged but not added.
+#'   together, `"average"` gives the yearly average and `"change"` gives
+#'   the percentage change from the first year to the last. The chart is
+#'   then a bar for each place. Councils that have since merged are counted
+#'   together. A total needs a figure for every year, an average uses the
+#'   years there are, and a change needs the first year and the last. A
+#'   rent or a rate can be averaged but not added. The change in a figure
+#'   that is itself a percentage is given in percentage points.
 #' @param cite `TRUE` (the default) puts the source under the chart, with
 #'   what the figure measures. `FALSE` leaves the caption off, for when
 #'   you want to write your own with `+ ggplot2::labs(caption = ...)`.
@@ -411,13 +414,15 @@ tidy_for_chart <- function(data, la, region, measure, years, value,
 check_summarise <- function(summarise, call = rlang::caller_env()) {
   if (is.null(summarise)) return(NULL)
   words <- c(total = "total", sum = "total", cumulative = "total", add = "total",
-             average = "average", mean = "average", avg = "average")
+             average = "average", mean = "average", avg = "average",
+             change = "change", difference = "change")
   ok <- is.character(summarise) && length(summarise) == 1L && !is.na(summarise) &&
     tolower(summarise) %in% names(words)
   if (!ok) {
     cli::cli_abort(c(
-      "{.arg summarise} must be {.val total} or {.val average}.",
-      "i" = "{.val total} adds the years together. {.val average} gives the yearly average."
+      "{.arg summarise} must be {.val total}, {.val average} or {.val change}.",
+      "i" = "{.val total} adds the years together. {.val average} gives the yearly average.",
+      "i" = "{.val change} gives the change from the first year to the last."
     ), class = "socialhousingR_bad_argument", call = call)
   }
   unname(words[tolower(summarise)])
@@ -428,7 +433,10 @@ check_summarise <- function(summarise, call = rlang::caller_env()) {
 # since merged are first added together on today's code, year by year,
 # unless `additive` is FALSE (a rent or a rate cannot be added). A total
 # needs a figure for every year, and an average uses the years there are.
-summarise_period <- function(x, how, additive = TRUE) {
+# A change is from the first year to the last and needs a figure for both:
+# a percentage, or the difference in percentage points when `points` is
+# TRUE (for a figure that is itself a percentage).
+summarise_period <- function(x, how, additive = TRUE, points = FALSE) {
   cur <- current_codes(x$la_code, x$la_name)
   if (additive) {
     x$la_code <- cur$code; x$la_name <- cur$name
@@ -449,13 +457,19 @@ summarise_period <- function(x, how, additive = TRUE) {
   places$years <- as.integer(have)
   places$value <- if (how == "total") {
     ifelse(have == length(years), as.numeric(total), NA_real_)
-  } else {
+  } else if (how == "average") {
     ifelse(have > 0L, as.numeric(total) / have, NA_real_)
+  } else {
+    at <- function(y) by_year$value[match(paste(places$key, y, sep = "\r"),
+                                          paste(by_year$key, by_year$year_start, sep = "\r"))]
+    first <- at(min(years)); last <- at(max(years))
+    if (points) last - first else ifelse(!is.na(first) & first > 0, 100 * (last / first - 1), NA_real_)
   }
   places$key <- NULL
   attr(places, "span") <- range(years)
   attr(places, "n_years") <- length(years)
-  attr(places, "partial") <- sum(have > 0L & have < length(years))
+  attr(places, "partial") <- if (how == "change") sum(have > 0L & is.na(places$value)) else
+    sum(have > 0L & have < length(years))
   rownames(places) <- NULL
   places
 }
@@ -467,11 +481,21 @@ period_label <- function(how, span) {
 }
 
 # "Total of the 15 years 2010-11 to 2024-25." for a caption.
-period_caption <- function(how, span, n) {
+# "Percentage change between 2009-10 and 2024-25." for a change.
+period_caption <- function(how, span, n, points = FALSE) {
   if (span[1] == span[2]) return(NULL)
+  if (how == "change") {
+    return(paste0(if (points) "Change in percentage points" else "Percentage change", " between ",
+                  fy_label(span[1]), " and ", fy_label(span[2]), "."))
+  }
   years <- paste0(n, " years ", fy_label(span[1]), " to ", fy_label(span[2]))
   if (how == "total") paste0("Total of the ", years, ".") else paste0("Yearly average over the ", years, ".")
 }
+
+# The unit a change is in: a percentage, or percentage points for a figure
+# that is itself a percentage.
+change_points <- function(unit) isTRUE(grepl("^%$", unit))
+change_unit <- function(unit) if (change_points(unit)) "percentage points" else "% change"
 
 # A rent or a rate cannot be added across councils or years.
 period_addable <- function(unit) is.null(unit) || !isTRUE(grepl("^%$|per week$", unit))
@@ -481,6 +505,9 @@ period_notes <- function(s, how) {
   partial <- attr(s, "partial")
   if (partial > 0L && how == "total") {
     cli::cli_inform(c("i" = "{partial} place{?s} {?has/have} no figure for one or more of the years, so {?it has/they have} no total."))
+  }
+  if (partial > 0L && how == "change") {
+    cli::cli_inform(c("i" = "{partial} place{?s} {?has/have} no figure for the first or the last year, so {?it has/they have} no change."))
   }
   if (partial > 0L && how == "average") {
     cli::cli_inform(c("i" = "{partial} place{?s} {?has/have} a figure for only some of the years; {?its/their} average is of the years {?it has/they have}."))
@@ -492,7 +519,7 @@ plot_period <- function(d, how, cite) {
   x <- d$data
   if (length(unique(x$measure)) > 1L) {
     cli::cli_abort(c(
-      "A total or average is drawn for one variable.",
+      "A total, average or change is drawn for one variable.",
       "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
     ), class = "socialhousingR_bad_argument")
   }
@@ -502,19 +529,25 @@ plot_period <- function(d, how, cite) {
       "i" = "Use {.code summarise = \"average\"}."
     ), class = "socialhousingR_bad_argument")
   }
-  s <- summarise_period(x, how, period_addable(d$unit))
+  points <- change_points(d$unit)
+  s <- summarise_period(x, how, period_addable(d$unit), points)
   period_notes(s, how)
+  if (how == "change") {
+    d$unit <- "%"
+    d$ylab <- if (points) "Change, percentage points" else "% change"
+  }
   s <- s[!is.na(s$value), , drop = FALSE]
   if (!nrow(s)) cli::cli_abort("No place has a figure to show for these years.", class = "socialhousingR_no_data")
   if (nrow(s) > 40L) cli::cli_inform(c("i" = "{nrow(s)} places make a long chart. A region or a list of places with {.arg la} is easier to read."))
   s$la_name <- factor(s$la_name, levels = s$la_name[order(s$value)])
   ggplot2::ggplot(s, ggplot2::aes(x = .data$value, y = .data$la_name)) +
     ggplot2::geom_col(fill = chart_colours(1), width = 0.7) +
-    ggplot2::scale_x_continuous(labels = chart_labels(d$unit), expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::scale_x_continuous(labels = if (how == "change") function(v) format(v, big.mark = ",", trim = TRUE) else chart_labels(d$unit),
+                                expand = ggplot2::expansion(mult = c(if (any(s$value < 0)) 0.05 else 0, 0.05))) +
     ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
                   subtitle = paste0(d$where, ", ", period_label(how, attr(s, "span"))),
                   x = d$ylab, y = NULL,
-                  caption = if (cite) paste(c(period_caption(how, attr(s, "span"), attr(s, "n_years")), d$caption),
+                  caption = if (cite) paste(c(period_caption(how, attr(s, "span"), attr(s, "n_years"), points), d$caption),
                                             collapse = "\n")) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
