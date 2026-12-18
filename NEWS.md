@@ -1,3 +1,8 @@
+# socialhousingR 0.0.0.9036
+
+* `sh_map()` and `sh_plot()` take `summarise = "change"`, beside `"total"` and `"average"`. It gives the percentage change from the first of the `years` to the last, and the caption says so. A figure that is itself a percentage, such as a vacancy rate, changes in percentage points. A place needs a figure for both years.
+* README: the total, average and change examples are one section, and the map of change in London's housing association homes is drawn with `summarise = "change"`. The worked examples are shorter.
+
 # socialhousingR 0.0.0.9035
 
 * The loaded `finance` table has a `class` column after `region` saying what kind of authority each row is: London Borough, Metropolitan District, Shire District, Unitary Authority, Shire County, Combined Authority or Greater London Authority. It is read from the code, since the outturn files spell the classes more than one way.
