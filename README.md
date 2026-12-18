@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9036). Function
+> **Experimental.** This is a development version (0.0.0.9037). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -439,19 +439,19 @@ calculation and each matched to its published figure, with the code:
 sh_load(c("lahs", "sales", "rtb", "hbt", "finance"))
 ```
 
-`count(wt = x)` adds up column `x` and leaves out the blanks.
+`sh_totals()` adds up every council for each year, and `variable` is the column to add up.
 
 **1. "There were 1.34 million households on local authority housing registers" at 31 March 2025 (MHCLG, 2025).**
 
 ```r
-lahs %>% filter(year == "2024-25") %>% count(wt = waiting_list)
+sh_totals(lahs, variable = "waiting_list") %>% filter(year == "2024-25")
 #> 1,340,527
 ```
 
 **2. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall, 2020).**
 
 ```r
-sales %>% count(year, wt = la_rtb_sales, sort = TRUE) %>% head(1)
+sh_totals(sales, variable = "la_rtb_sales") %>% slice_max(la_rtb_sales)
 #> 1982-83   167,123
 ```
 
@@ -476,7 +476,9 @@ sold$ha_sitting_tenant_sales                    # to sitting tenants
 **4. "1.8 million properties in England were purchased under RTB between 1980/81 and 2013/14. The number of dwellings owned by local authorities in England declined from 5.1 million in 1980 to 1.7 million in 2014." (Cole et al., 2015).**
 
 ```r
-rtb %>% filter(year >= "1980-81", year <= "2013-14") %>% count(wt = rtb_sales)
+sh_totals(rtb, variable = "rtb_sales") %>%
+  filter(year >= "1980-81", year <= "2013-14") %>%
+  summarise(sum(rtb_sales))
 #> 1,793,166
 
 hbt %>% filter(year %in% c("1980-81", "2013-14")) %>% select(year, local_authority)
@@ -487,7 +489,7 @@ hbt %>% filter(year %in% c("1980-81", "2013-14")) %>% select(year, local_authori
 **5. "£2.13 billion spent on temporary accommodation by local authorities in 2023-24" (National Audit Office, 2025).**
 
 ```r
-finance %>% filter(year == "2023-24") %>% count(wt = ta_gross)   # in thousands of pounds
+sh_totals(finance, variable = "ta_gross") %>% filter(year == "2023-24")   # in thousands of pounds
 #> 2,127,183
 ```
 

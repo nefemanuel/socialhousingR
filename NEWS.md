@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9037
+
+* README: the worked examples add up with `sh_totals(variable = )`, the package's own way, in place of `dplyr::count(wt = )`.
+
 # socialhousingR 0.0.0.9036
 
 * `sh_map()` and `sh_plot()` take `summarise = "change"`, beside `"total"` and `"average"`. It gives the percentage change from the first of the `years` to the last, and the caption says so. A figure that is itself a percentage, such as a vacancy rate, changes in percentage points. A place needs a figure for both years.
