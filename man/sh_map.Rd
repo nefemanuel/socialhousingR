@@ -71,10 +71,13 @@ National Statistics and Ordnance Survey when it is published.
 \item{measure}{The earlier name of \code{variable}. Still accepted.}
 
 \item{summarise}{What to show for several \code{years}: \code{"total"} adds them
-together and \code{"average"} gives the yearly average. Councils that have
-since merged are counted together. A total needs a figure for every
-year, and an average uses the years there are. A rent or a rate can
-be averaged but not added.}
+together, \code{"average"} gives the yearly average and \code{"change"} gives
+the percentage change from the first year to the last. Councils that
+have since merged are counted together. A total needs a figure for
+every year, an average uses the years there are, and a change needs
+the first year and the last. A rent or a rate can be averaged but not
+added. The change in a figure that is itself a percentage, such as a
+vacancy rate, is given in percentage points.}
 }
 \value{
 A \code{ggplot} object.

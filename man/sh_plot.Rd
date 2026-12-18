@@ -52,10 +52,13 @@ you want to write your own with \code{+ ggplot2::labs(caption = ...)}.
 
 \item{summarise}{What to do with the years, when you want one figure
 for each place and not a line over time: \code{"total"} adds the years
-together and \code{"average"} gives the yearly average. The chart is then
-a bar for each place. Councils that have since merged are counted
-together. A total needs a figure for every year; an average uses the
-years there are. A rent or a rate can be averaged but not added.}
+together, \code{"average"} gives the yearly average and \code{"change"} gives
+the percentage change from the first year to the last. The chart is
+then a bar for each place. Councils that have since merged are counted
+together. A total needs a figure for every year, an average uses the
+years there are, and a change needs the first year and the last. A
+rent or a rate can be averaged but not added. The change in a figure
+that is itself a percentage is given in percentage points.}
 
 \item{smooth}{\code{TRUE} draws each line as a smooth curve through its
 figures, without the points. The curve passes through every figure
