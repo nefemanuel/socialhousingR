@@ -425,3 +425,44 @@ test_that("a chart or map that leaves places out names them in its caption", {
   expect_match(b$labels$caption, "Leaving out Leeds\\.")
   expect_no_match(paste(suppressMessages(sh_plot(toy(), region = "London"))$labels$caption, ""), "Leaving out")
 })
+
+test_that("summarise = \"change\" gives the change from the first year to the last", {
+  x <- toy()
+  ch <- summarise_period(x, "change")
+  expect_equal(ch$value[match(c("Hackney", "Leeds"), ch$la_name)], 100 * c(610 / 410 - 1, 990 / 900 - 1))
+  # the years in between do not matter, and a place without the first or last year has no change
+  expect_equal(summarise_period(x[x$year_start != 2001, ], "change")$value, ch$value)
+  gap <- x[!(x$la_name == "Leeds" & x$year_start == 2002), ]
+  g <- summarise_period(gap, "change")
+  expect_true(is.na(g$value[g$la_name == "Leeds"]))
+  expect_equal(attr(g, "partial"), 1L)
+  # a figure that is itself a percentage changes in percentage points
+  pts <- summarise_period(x, "change", additive = FALSE, points = TRUE)
+  expect_equal(pts$value[pts$la_name == "Hackney"], 610 - 410)
+  expect_true(change_points("%")); expect_false(change_points("Homes")); expect_false(change_points(NULL))
+  expect_equal(check_summarise("change"), "change")
+  expect_equal(period_caption("change", c(2009L, 2024L), 16L), "Percentage change between 2009-10 and 2024-25.")
+  expect_equal(period_caption("change", c(2009L, 2024L), 16L, TRUE), "Change in percentage points between 2009-10 and 2024-25.")
+  # merged councils are added together in each year before the change is worked out
+  old <- data.frame(la_code = c("E07000026", "E07000028", "E06000063"), la_name = c("Allerdale", "Carlisle", "Cumberland"),
+                    year_start = c(2022L, 2022L, 2023L), measure = "stock", value = c(10, 30, 50))
+  m <- summarise_period(old, "change")
+  expect_equal(m$value[m$la_code == "E06000063"], 25)
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  shp <- squares(c("E09000012", "E09000019", "E08000035", "E07000084"))
+  p <- suppressMessages(sh_map(x, years = 2000:2002, summarise = "change", boundaries = shp))
+  expect_equal(p$data$value[match("E09000012", p$data$la_code)], 100 * (610 / 410 - 1))
+  expect_equal(p$labels$fill, "% change")
+  expect_match(p$labels$subtitle, "change 2000-01 to 2002-03")
+  expect_match(p$labels$caption, "^Percentage change between 2000-01 and 2002-03\\.")
+  # the first and last year alone give the same map
+  expect_equal(suppressMessages(sh_map(x, years = c(2000, 2002), summarise = "change", boundaries = shp))$data$value, p$data$value)
+  b <- suppressMessages(sh_plot(x, years = 2000:2002, summarise = "change"))
+  expect_equal(b$labels$x, "% change")
+  expect_equal(b$data$value[b$data$la_name == "Leeds"], 10)
+  # a rent can change, though it cannot be added
+  rent <- transform(x, measure = "ha_rent")
+  attr(rent, "sh_notes") <- data.frame(name = "ha_rent", code = NA, meaning = "Average weekly rent, in pounds per week.")
+  expect_s3_class(suppressMessages(sh_map(rent, years = 2000:2002, summarise = "change", boundaries = shp)), "ggplot")
+})
