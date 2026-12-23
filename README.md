@@ -19,7 +19,7 @@ The package finds the current file on GOV.UK, downloads it once, and
 returns a tidy table: one row per local authority per year, with ONS
 area codes and plain names in place of the publishers' codes.
 
-> **Experimental.** This is a development version (0.0.0.9037). Function
+> **Experimental.** This is a development version (0.0.0.9038). Function
 > names and outputs may still change, and figures should be checked
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
@@ -451,7 +451,7 @@ sh_totals(lahs, variable = "waiting_list") %>% filter(year == "2024-25")
 **2. Right to Buy sales "peaked at 167,000 in 1982/83" (Tunstall, 2020).**
 
 ```r
-sh_totals(sales, variable = "la_rtb_sales") %>% slice_max(la_rtb_sales)
+sh_totals(sales, variable = "la_rtb_sales") %>% arrange(desc(la_rtb_sales))   # highest year first
 #> 1982-83   167,123
 ```
 

@@ -1,3 +1,7 @@
+# socialhousingR 0.0.0.9038
+
+* README: worked example 2 sorts the years to find the peak.
+
 # socialhousingR 0.0.0.9037
 
 * README: the worked examples add up with `sh_totals(variable = )`, the package's own way, in place of `dplyr::count(wt = )`.
