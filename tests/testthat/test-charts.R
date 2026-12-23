@@ -216,8 +216,10 @@ test_that("a chart still names its source after dplyr has dropped it", {
   # A table of the user's own has no source to give
   expect_null(source_line(data.frame(a = 1)))
   # A grouped change, as in the README, keeps a source
-  g <- dplyr::ungroup(dplyr::mutate(dplyr::group_by(x, la_code), change = council_stock - council_stock[1]))
-  expect_equal(source_line(g), "LAHS")
+  if (requireNamespace("dplyr", quietly = TRUE)) {
+    g <- dplyr::ungroup(dplyr::mutate(dplyr::group_by(x, la_code), change = council_stock - council_stock[1]))
+    expect_equal(source_line(g), "LAHS")
+  }
 })
 
 test_that("a table joined from two files names both", {
