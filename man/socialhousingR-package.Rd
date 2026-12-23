@@ -28,6 +28,7 @@ providers), \code{"other_provider"}, \code{"private_sector"}, \code{"area"}
 Useful links:
 \itemize{
   \item \url{https://github.com/nefemanuel/socialhousingR}
+  \item \url{https://nefemanuel.github.io/r-package/}
   \item Report bugs at \url{https://github.com/nefemanuel/socialhousingR/issues}
 }
 
