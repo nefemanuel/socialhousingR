@@ -4,8 +4,7 @@ This is a new submission.
 
 ## Test environments
 
-* GitHub Actions: Windows Server (R release), Ubuntu (R devel and R release), macOS (R release)
-* win-builder: R devel and R release
+* GitHub Actions: Windows Server (R release and R devel), Ubuntu (R release and R devel), macOS (R release)
 * Local: Ubuntu 24.04, R 4.3.3
 
 ## R CMD check results
