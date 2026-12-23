@@ -26,6 +26,7 @@ jobs:
         config:
           # macOS is checked by its own workflow, macos-check.yaml.
           - {os: windows-latest, r: 'release'}
+          - {os: windows-latest, r: 'devel'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest, r: 'release'}
     env:
