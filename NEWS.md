@@ -1,6 +1,7 @@
 # socialhousingR 0.1.0
 
 * First release. The entries below are the development versions that led to it.
+* The case study worksheet and `sh_worksheet()` are left out of this release.
 
 # socialhousingR 0.0.0.9038
 

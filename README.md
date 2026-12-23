@@ -426,7 +426,6 @@ Also in the package:
 | | |
 |---|---|
 | A walk-through | [Getting started](vignettes/socialhousingR.Rmd) |
-| A case study worksheet: loading, describing, plotting, correlation tests, fixed effects and multilevel models | [Read it with its output](https://nefemanuel.github.io/files/socialhousingR-worksheet.html), or `sh_worksheet("a/folder")` to copy the file and run it |
 | The full guide: sources, names, boundaries, aggregates, limits | [The full guide](vignettes/guide.Rmd) |
 | Published figures reproduced, with the code | `?sh_worked_examples` |
 | Help on any function, with examples | `?sh_lahs`, `?sh_rsh`, ... |
