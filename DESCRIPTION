@@ -1,23 +1,23 @@
 Package: socialhousingR
 Title: Access and Harmonise Official Social Housing Data
-Version: 0.0.0.9038
+Version: 0.1.0
 Date: 2026-12-23
 Authors@R:
     person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ac.uk",
            role = c("aut", "cre", "cph"))
 Description: Downloads official statistics on social housing in England
     and returns tidy tables with one row per local authority per period.
-    Covers the Local Authority Housing Statistics ('LAHS') open data,
+    Covers the Local Authority Housing Statistics ('LAHS') open data
+    <https://www.gov.uk/government/statistical-data-sets/local-authority-housing-statistics-open-data>,
     revenue and capital outturn for housing, the housing live tables,
     social housing sales and affordable housing supply, published by the
     Ministry of Housing, Communities and Local Government, and housing
     association returns published by the Regulator of Social Housing.
-    Tables carry a nation column, 'ONS' area codes, explicit reporting periods, a label saying whose housing
-    each figure describes and the publisher's missing-value markers, and
-    can be aggregated to current local authority boundaries. Includes a
-    joined housing finance series (capital from 2000-01, spending from
-    2007-08), a GDP deflator and a
-    glossary giving the statutory basis of common terms.
+    Tables carry 'ONS' area codes, explicit reporting periods and the
+    publisher's missing-value markers, and can be put on current local
+    authority boundaries. Includes a joined housing finance series, a GDP
+    deflator, charts and maps, and a glossary giving the statutory basis
+    of common terms.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
@@ -36,6 +36,7 @@ Imports:
     utils
 Suggests:
     data.table,
+    dplyr,
     ggplot2,
     knitr,
     rmarkdown,
@@ -45,5 +46,6 @@ Suggests:
     withr
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-URL: https://github.com/nefemanuel/socialhousingR
+URL: https://github.com/nefemanuel/socialhousingR,
+    https://nefemanuel.github.io/r-package/
 BugReports: https://github.com/nefemanuel/socialhousingR/issues

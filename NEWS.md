@@ -1,3 +1,7 @@
+# socialhousingR 0.1.0
+
+* First release. The entries below are the development versions that led to it.
+
 # socialhousingR 0.0.0.9038
 
 * README: worked example 2 sorts the years to find the peak.
