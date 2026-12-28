@@ -24,6 +24,10 @@ area codes and plain names in place of the publishers' codes.
 > against the published source before you rely on them. Please
 > [report anything that looks wrong](https://github.com/nefemanuel/socialhousingR/issues).
 
+## What's new
+
+**28 December 2026.** `sh_map()` can draw a hexagon of the same size for each council with `shape = "hex"`, and can leave grey the places whose figure rests on very few homes with `min_base`. `sh_plot()` can put every council in a row from lowest to highest with `rank = TRUE`. There is an example of each under [Examples](#examples), and every change is listed in [NEWS.md](NEWS.md).
+
 ## Install
 
 ```r
@@ -274,6 +278,29 @@ sh_map(change, value = "change", region = "London") +
 ```
 
 <img src="man/figures/ha-homes-change-london.svg" alt="Map of London boroughs shaded by the percentage change in housing association homes between 1 April 2010 and 1 April 2025" width="620">
+
+**A hexagon for each council.** A map drawn by land area hands most of the page to Northumberland and Cornwall, while five of the ten longest waiting lists are in London boroughs you can barely see. `shape = "hex"` gives every council a hexagon of the same size, close to where it sits on the map. The layout comes with the package and was made with [hexmap](https://github.com/mitchelloharawild/hexmap), by Mitchell O'Hara-Wild and Emi Tanaka.
+
+```r
+sh_map(lahs, variable = "waiting_list", shape = "hex")
+```
+
+<img src="man/figures/waiting-list-hex.svg" alt="Map of households on council waiting lists in England in 2024-25, with a hexagon of the same size for each council" width="560">
+
+**Greying out a rate that rests on very little.** Pendle council owns one home and it is empty, so its vacancy rate is 100%. `min_base` takes the name of a column and the least it may be, and leaves every place under it grey. Here that is the 136 councils with fewer than 1,000 homes.
+
+```r
+empty <- sh_lahs(c("vacancy rate", "council stock"))
+sh_map(empty, variable = "vacancy_rate", shape = "hex", min_base = c(council_stock = 1000))
+```
+
+<img src="man/figures/empty-homes-hex.svg" alt="Hexagon map of the vacancy rate of council homes in England in 2024-25, with councils that own fewer than 1,000 homes in grey" width="560">
+
+**Every council in a row.** `rank = TRUE` draws one year as a dot for each council, from the lowest figure to the highest, and names the three highest. It shows how far the ends are from the middle.
+
+```r
+sh_plot(empty, variable = "vacancy_rate", years = 2024, rank = TRUE, min_base = c(council_stock = 1000))
+```
 
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
 

@@ -2,6 +2,10 @@
 
 * First release. The entries below are the development versions that led to it.
 * The case study worksheet and `sh_worksheet()` are left out of this release.
+* `sh_map()` takes `shape = "hex"`, which draws a hexagon of the same size for each local authority, close to where it sits on the map, so that a London borough shows as clearly as a large rural district. The layout comes with the package and needs no download. It was made with the hexmap package by Mitchell O'Hara-Wild and Emi Tanaka.
+* `sh_map()` takes `min_base`, one named number such as `c(council_stock = 1000)`. Places where that column is under the number are left grey and the caption says how many. It stops a rate on a handful of homes, such as a council whose one home is empty, from standing out.
+* `sh_plot()` takes `rank = TRUE`, which draws one year as a dot for each place from the lowest figure to the highest, with the three highest named. With 30 places or fewer every place is named. `min_base` leaves places out of it in the same way.
+* README: a "What's new" section near the top.
 
 # socialhousingR 0.0.0.9038
 
