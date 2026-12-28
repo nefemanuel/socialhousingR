@@ -468,3 +468,89 @@ test_that("summarise = \"change\" gives the change from the first year to the la
   attr(rent, "sh_notes") <- data.frame(name = "ha_rent", code = NA, meaning = "Average weekly rent, in pounds per week.")
   expect_s3_class(suppressMessages(sh_map(rent, years = 2000:2002, summarise = "change", boundaries = shp)), "ggplot")
 })
+
+wide_toy <- function() {
+  data.frame(
+    la_code = c("E09000012", "E09000019", "E08000035", "E07000084", "E08000016"),
+    la_name = c("Hackney", "Islington", "Leeds", "Basingstoke and Deane", "Barnsley"),
+    year_start = 2024L,
+    vacancy_rate = c(2, 3, 1.5, 100, 4),
+    council_stock = c(20000, 25000, 50000, 1, 18000),
+    stringsAsFactors = FALSE
+  )
+}
+
+test_that("sh_map draws a hexagon for each local authority", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  hx <- hex_layout()
+  expect_equal(nrow(hx), 296L)
+  expect_false(anyDuplicated(hx$la_code) > 0L)
+  expect_false(anyNA(hx$la_name))
+  # every hexagon is the same size, and no two sit in the same place
+  area <- as.numeric(sf::st_area(hx))
+  expect_lt(diff(range(area)) / mean(area), 1e-6)
+  expect_equal(nrow(unique(sh_extdata("hex_la.csv")[c("x", "y")])), 296L)
+  # the layout has the councils of the boundaries, on the same codes
+  expect_setequal(hx$la_code, unique(sh_la_lookup()$current_code[sh_la_lookup()$last_year == max(sh_la_lookup()$last_year)]))
+
+  p <- suppressMessages(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex"))
+  expect_s3_class(p, "ggplot")
+  expect_equal(nrow(p$data), 296L)
+  # Barnsley is found on its new code though the table has the old one
+  expect_equal(p$data$value[p$data$la_name == "Barnsley"], 4)
+  expect_match(p$labels$caption, "One hexagon for each local authority", fixed = TRUE)
+  expect_no_match(p$labels$caption, "Boundaries: Office", fixed = TRUE)
+  london <- suppressMessages(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex", region = "London"))
+  expect_equal(nrow(london$data), 33L)
+  expect_error(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex",
+                      boundaries = test_path("fixtures", "sample_boundaries.geojson")),
+               class = "socialhousingR_bad_argument")
+  expect_error(sh_map(wide_toy(), variable = "vacancy_rate", shape = "round"))
+})
+
+test_that("min_base greys the places whose figure rests on very little", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  p <- suppressMessages(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex",
+                               min_base = c(council_stock = 1000)))
+  v <- stats::setNames(p$data$value, p$data$la_name)
+  expect_true(is.na(v[["Basingstoke and Deane"]]))
+  expect_equal(v[["Hackney"]], 2)
+  expect_match(p$labels$caption, "Grey: council stock under 1,000 (1 place).", fixed = TRUE)
+  # without it the rate of 100 per cent on one home is drawn
+  q <- suppressMessages(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex"))
+  expect_equal(q$data$value[q$data$la_name == "Basingstoke and Deane"], 100)
+  expect_error(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex", min_base = 1000),
+               class = "socialhousingR_bad_argument")
+  expect_error(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex", min_base = c(homes = 1000)),
+               class = "socialhousingR_bad_argument")
+  expect_error(suppressMessages(sh_map(wide_toy(), variable = "vacancy_rate", shape = "hex",
+                                       min_base = c(council_stock = 1e6))),
+               class = "socialhousingR_no_data")
+})
+
+test_that("sh_plot(rank = TRUE) puts one year in order", {
+  skip_if_not_installed("ggplot2")
+  p <- suppressMessages(sh_plot(wide_toy(), variable = "vacancy_rate", rank = TRUE))
+  expect_s3_class(p, "ggplot")
+  d <- ggplot2::layer_data(p, 1)
+  expect_equal(d$x, sort(wide_toy()$vacancy_rate))
+  expect_equal(levels(p$data$la_name)[5], "Basingstoke and Deane")
+  q <- suppressMessages(sh_plot(wide_toy(), variable = "vacancy_rate", rank = TRUE,
+                                min_base = c(council_stock = 1000)))
+  expect_equal(nrow(q$data), 4L)
+  expect_match(q$labels$caption, "Left out: council stock under 1,000 (1 place).", fixed = TRUE)
+  # many places: a dot each, in order, with the three highest named
+  many <- data.frame(la_code = sprintf("X%03d", 1:40), la_name = sprintf("Place %02d", 1:40),
+                     year_start = 2024L, measure = "rtb_sales", value = c(40:1), stringsAsFactors = FALSE)
+  m <- suppressMessages(sh_plot(many, rank = TRUE))
+  expect_equal(ggplot2::layer_data(m, 1)$y, 1:40)
+  expect_equal(ggplot2::layer_data(m, 2)$label, c("Place 03", "Place 02", "Place 01"))
+  # the latest year is taken when several are in the table
+  expect_message(r <- sh_plot(toy(), rank = TRUE), "2002-03")
+  expect_equal(sort(ggplot2::layer_data(r, 1)$x), c(80, 500, 610, 990))
+  expect_error(sh_plot(toy(), rank = TRUE, summarise = "total"), class = "socialhousingR_bad_argument")
+  expect_error(sh_plot(toy(), min_base = c(council_stock = 10)), class = "socialhousingR_bad_argument")
+  expect_error(sh_plot(toy(), rank = NA), class = "socialhousingR_bad_argument")
+})
