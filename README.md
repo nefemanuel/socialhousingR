@@ -291,15 +291,21 @@ sh_map(lahs, variable = "waiting_list", shape = "hex")
 
 ```r
 empty <- sh_lahs(c("vacancy rate", "council stock"))
-sh_map(empty, variable = "vacancy_rate", shape = "hex", min_base = c(council_stock = 1000))
+sh_map(empty, variable = "vacancy_rate", min_base = c(council_stock = 1000))
 ```
 
-<img src="man/figures/empty-homes-hex.svg" alt="Hexagon map of the vacancy rate of council homes in England in 2024-25, with councils that own fewer than 1,000 homes in grey" width="560">
+<img src="man/figures/empty-homes-map.svg" alt="Map of the vacancy rate of council homes in England in 2024-25, with councils that own fewer than 1,000 homes in grey" width="620">
 
 **Every council in a row.** `rank = TRUE` draws one year as a dot for each council, from the lowest figure to the highest, and names the three highest. It shows how far the ends are from the middle.
 
 ```r
 sh_plot(empty, variable = "vacancy_rate", years = 2024, rank = TRUE, min_base = c(council_stock = 1000))
+```
+
+With 30 places or fewer every place is named.
+
+```r
+sh_plot(lahs, variable = "evictions", region = "London", years = 2024, rank = TRUE)
 ```
 
 **Two tables on one chart.** The loaded tables are ordinary tables, so they go straight into `dplyr` and `ggplot2`. This sets council homes sold under Right to Buy against the affordable homes councils completed, from 1991-92, the first year of the supply figures. Completed homes include acquisitions as well as new build.
