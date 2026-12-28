@@ -16,7 +16,9 @@ sh_plot(
   cite = TRUE,
   measure = NULL,
   summarise = NULL,
-  smooth = FALSE
+  smooth = FALSE,
+  rank = FALSE,
+  min_base = NULL
 )
 }
 \arguments{
@@ -63,6 +65,17 @@ that is itself a percentage is given in percentage points.}
 \item{smooth}{\code{TRUE} draws each line as a smooth curve through its
 figures, without the points. The curve passes through every figure
 and does not overshoot between them.}
+
+\item{rank}{\code{TRUE} draws one year as a dot for each place, in order
+from the lowest figure to the highest, with the three highest named.
+It shows how far the ends are from the middle. The year is the one
+given in \code{years}, or the latest in the table. With 30 places or
+fewer, every place is named.}
+
+\item{min_base}{With \code{rank = TRUE}, leaves out places whose figure
+rests on very little: one named number, the name being a column of
+\code{data} and the number the least it may be, such as
+\code{min_base = c(council_stock = 1000)}.}
 }
 \value{
 A \code{ggplot} object.
@@ -98,6 +111,10 @@ sh_plot(x, county = "Kent", variable = "waiting_list")
 
 # 4. Several measures get a panel each
 sh_plot(x, la = "Southwark", variable = c("council_stock", "rtb_sales"))
+
+# 5. Every council in a row, lowest to highest, for one year
+sh_plot(x, variable = "vacancy_rate", years = 2024, rank = TRUE,
+        min_base = c(council_stock = 1000))
 
 # It is a ggplot, so change anything you like
 sh_plot(x, la = c("Hackney", "Islington"), variable = "vacancy_rate") +

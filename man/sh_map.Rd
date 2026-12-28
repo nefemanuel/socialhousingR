@@ -19,7 +19,9 @@ sh_map(
   cite = TRUE,
   measure = NULL,
   years = NULL,
-  summarise = NULL
+  summarise = NULL,
+  shape = c("map", "hex"),
+  min_base = NULL
 )
 }
 \arguments{
@@ -78,6 +80,19 @@ every year, an average uses the years there are, and a change needs
 the first year and the last. A rent or a rate can be averaged but not
 added. The change in a figure that is itself a percentage, such as a
 vacancy rate, is given in percentage points.}
+
+\item{shape}{\code{"map"} (the default) draws each local authority as it
+lies on the ground. \code{"hex"} draws a hexagon of the same size for each
+one, close to where it sits on the map, so that a London borough
+shows as clearly as a large rural district. The layout comes with the
+package and needs no download.}
+
+\item{min_base}{Leaves a place grey when the figure rests on very
+little: one named number, the name being a column of \code{data} and the
+number the least it may be. \code{min_base = c(council_stock = 1000)}
+greys every place with fewer than 1,000 council homes, which stops a
+council whose one home is empty from showing as a vacancy rate of
+100 per cent. The column is read for the year mapped.}
 }
 \value{
 A \code{ggplot} object.
@@ -92,6 +107,11 @@ councils that no longer exist, which cannot be placed; a message says
 how many. Ask for the data with \code{geography = "latest"} to avoid this.
 
 Authorities with no figure are drawn in grey.
+
+The hexagons of \code{shape = "hex"} were placed with the 'hexmap' package
+by Mitchell O'Hara-Wild and Emi Tanaka
+(\url{https://github.com/mitchelloharawild/hexmap}), from the Office for
+National Statistics boundaries of May 2024.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -111,6 +131,13 @@ sh_map(x, variable = "waiting_list", year = 2024, combined_authority = "Greater 
 # 3. A few authorities, and a title of your own
 sh_map(x, variable = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
   ggplot2::labs(title = "Council homes in three boroughs")
+
+# 4. A hexagon for each council, so that small urban councils can be seen
+sh_map(x, variable = "waiting_list", year = 2024, shape = "hex")
+
+# 5. Empty homes, leaving grey the councils with too few homes for a rate
+sh_map(x, variable = "vacancy_rate", year = 2024, shape = "hex",
+       min_base = c(council_stock = 1000))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
