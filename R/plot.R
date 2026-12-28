@@ -33,6 +33,15 @@
 #'   years there are, and a change needs the first year and the last. A
 #'   rent or a rate can be averaged but not added. The change in a figure
 #'   that is itself a percentage is given in percentage points.
+#' @param rank `TRUE` draws one year as a dot for each place, in order
+#'   from the lowest figure to the highest, with the three highest named.
+#'   It shows how far the ends are from the middle. The year is the one
+#'   given in `years`, or the latest in the table. With 30 places or
+#'   fewer, every place is named.
+#' @param min_base With `rank = TRUE`, leaves out places whose figure
+#'   rests on very little: one named number, the name being a column of
+#'   `data` and the number the least it may be, such as
+#'   `min_base = c(council_stock = 1000)`.
 #' @param cite `TRUE` (the default) puts the source under the chart, with
 #'   what the figure measures. `FALSE` leaves the caption off, for when
 #'   you want to write your own with `+ ggplot2::labs(caption = ...)`.
@@ -67,6 +76,10 @@
 #' # 4. Several measures get a panel each
 #' sh_plot(x, la = "Southwark", variable = c("council_stock", "rtb_sales"))
 #'
+#' # 5. Every council in a row, lowest to highest, for one year
+#' sh_plot(x, variable = "vacancy_rate", years = 2024, rank = TRUE,
+#'         min_base = c(council_stock = 1000))
+#'
 #' # It is a ggplot, so change anything you like
 #' sh_plot(x, la = c("Hackney", "Islington"), variable = "vacancy_rate") +
 #'   ggplot2::labs(title = "Empty council homes", y = "Per cent of stock") +
@@ -75,13 +88,24 @@
 sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
                     years = NULL, value = "value", county = NULL,
                     combined_authority = NULL, cite = TRUE, measure = NULL,
-                    summarise = NULL, smooth = FALSE) {
+                    summarise = NULL, smooth = FALSE, rank = FALSE, min_base = NULL) {
   measure <- use_variable(variable, measure)
   summarise <- check_summarise(summarise)
   check_flag(smooth, "smooth")
+  check_flag(rank, "rank")
+  if (rank && !is.null(summarise)) {
+    cli::cli_abort(c(
+      "Give {.arg rank} or {.arg summarise}, not both.",
+      "i" = "{.arg summarise} already draws the places in order, as bars."
+    ), class = "socialhousingR_bad_argument")
+  }
+  if (!rank && !is.null(min_base)) {
+    cli::cli_abort("{.arg min_base} is used with {.code rank = TRUE}.", class = "socialhousingR_bad_argument")
+  }
   rlang::check_installed("ggplot2", reason = "to draw plots.")
   check_frame(data)
   check_flag(cite, "cite")
+  whole <- data
   pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
                          place_arg(rlang::enquo(county)), place_arg(rlang::enquo(combined_authority)))
   data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
@@ -90,6 +114,7 @@ sh_plot <- function(data, la = NULL, region = NULL, variable = NULL,
   d$caption <- paste(c(d$caption, left_caption(pl$left_names)), collapse = "\n")
   x <- d$data
   if (!is.null(summarise)) return(plot_period(d, summarise, cite))
+  if (rank) return(plot_rank(d, whole, min_base, cite))
   n_la <- length(unique(x$la_name))
   many <- n_la > 12L
   what <- if ("area_type" %in% names(data) && !all(data$area_type == "la")) "areas" else "authorities"
@@ -558,6 +583,75 @@ plot_period <- function(d, how, cite) {
                    plot.background = ggplot2::element_rect(fill = "white", colour = NA),
                    plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
                                                         lineheight = 1.1))
+}
+
+# sh_plot(rank = TRUE): one year, a dot for each place, lowest to highest.
+plot_rank <- function(d, whole, min_base, cite, call = rlang::caller_env()) {
+  x <- d$data
+  if (length(unique(x$measure)) > 1L) {
+    cli::cli_abort(c(
+      "Places are put in order by one variable.",
+      "i" = "Choose one with {.arg variable}: {.val {utils::head(unique(x$measure), 6)}}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  if (d$dated) {
+    cli::cli_abort("{.code rank = TRUE} needs a table by financial year.",
+                   class = "socialhousingR_bad_argument", call = call)
+  }
+  given <- unique(x$year_start)
+  year <- max(x$year_start[!is.na(x$value)])
+  if (length(given) > 1L) {
+    cli::cli_inform(c("i" = "{.code rank = TRUE} shows one year: {fy_label(year)}, the latest. Choose another with {.arg years}."))
+  }
+  x <- x[x$year_start == year & !is.na(x$value), , drop = FALSE]
+  x$la_code <- recoded(x$la_code)
+  small <- base_small(whole, min_base, year, call)
+  left <- 0L
+  if (!is.null(small)) {
+    hit <- x$la_code %in% small$codes
+    left <- sum(hit)
+    x <- x[!hit, , drop = FALSE]
+  }
+  if (!nrow(x)) {
+    cli::cli_abort("No place has a figure to show for {fy_label(year)}.",
+                   class = "socialhousingR_no_data", call = call)
+  }
+  x <- x[order(x$value, x$la_name), , drop = FALSE]
+  x$place <- seq_len(nrow(x))
+  few <- nrow(x) <= 30L
+  told <- c(
+    paste0(nrow(x), if (nrow(x) == 1L) " place" else " places", " with a figure, lowest to highest."),
+    if (left > 0L) paste0("Left out: ", small$label, " under ", chart_number(small$min), " (", left,
+                          if (left == 1L) " place)." else " places).")
+  )
+  look <- ggplot2::theme_minimal(base_size = 12) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
+                   plot.title = ggplot2::element_text(face = "bold", size = 14),
+                   plot.title.position = "plot", plot.caption.position = "plot",
+                   plot.subtitle = ggplot2::element_text(colour = "#4D4D4D"),
+                   plot.background = ggplot2::element_rect(fill = "white", colour = NA),
+                   plot.caption = ggplot2::element_text(hjust = 0, colour = "#4D4D4D", size = 8.5,
+                                                        lineheight = 1.1))
+  words <- ggplot2::labs(title = if (is.null(d$title)) d$where else d$title,
+                         subtitle = paste0(d$where, ", ", fy_label(year)),
+                         caption = if (cite) paste(c(d$caption, told), collapse = "\n"))
+  if (few) {
+    x$la_name <- factor(x$la_name, levels = x$la_name)
+    return(ggplot2::ggplot(x, ggplot2::aes(x = .data$value, y = .data$la_name)) +
+      ggplot2::geom_point(colour = chart_colours(1), size = 2.2) +
+      ggplot2::scale_x_continuous(labels = chart_labels(d$unit)) +
+      words + ggplot2::labs(x = d$ylab, y = NULL) + look +
+      ggplot2::theme(panel.grid.major.y = ggplot2::element_line(colour = "grey92")))
+  }
+  top <- utils::tail(x, 3L)
+  ggplot2::ggplot(x, ggplot2::aes(x = .data$place, y = .data$value)) +
+    ggplot2::geom_point(colour = chart_colours(1), size = 1.6) +
+    ggplot2::geom_text(data = top, ggplot2::aes(label = .data$la_name), hjust = 1,
+                       nudge_x = -0.018 * nrow(x), size = 3.4, colour = "#4D4D4D") +
+    ggplot2::scale_y_continuous(labels = chart_labels(d$unit)) +
+    words + ggplot2::labs(x = "Places, lowest to highest", y = d$ylab) + look +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(),
+                   axis.text.x = ggplot2::element_blank())
 }
 
 # A smooth curve through the figures of each series, for sh_plot(smooth =

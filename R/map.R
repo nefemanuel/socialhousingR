@@ -30,6 +30,17 @@
 #'   an `sf` object, or the path to a shapefile, GeoPackage or GeoJSON
 #'   file. One of its columns must hold ONS area codes.
 #' @param refresh Download the boundaries again even if a copy is cached.
+#' @param shape `"map"` (the default) draws each local authority as it
+#'   lies on the ground. `"hex"` draws a hexagon of the same size for each
+#'   one, close to where it sits on the map, so that a London borough
+#'   shows as clearly as a large rural district. The layout comes with the
+#'   package and needs no download.
+#' @param min_base Leaves a place grey when the figure rests on very
+#'   little: one named number, the name being a column of `data` and the
+#'   number the least it may be. `min_base = c(council_stock = 1000)`
+#'   greys every place with fewer than 1,000 council homes, which stops a
+#'   council whose one home is empty from showing as a vacancy rate of
+#'   100 per cent. The column is read for the year mapped.
 #' @param colours Colours for the scale, from the lowest value to the
 #'   highest, for example `c("blue", "red")` or
 #'   `c("navy", "gold")`. Left as `NULL`, the scale runs from blue for
@@ -52,6 +63,11 @@
 #'
 #' Authorities with no figure are drawn in grey.
 #'
+#' The hexagons of `shape = "hex"` were placed with the 'hexmap' package
+#' by Mitchell O'Hara-Wild and Emi Tanaka
+#' (<https://github.com/mitchelloharawild/hexmap>), from the Office for
+#' National Statistics boundaries of May 2024.
+#'
 #' @return A `ggplot` object.
 #' @seealso [sh_plot()] for change over time.
 #' @examplesIf interactive()
@@ -71,13 +87,29 @@
 #' # 3. A few authorities, and a title of your own
 #' sh_map(x, variable = "council_stock", year = 2023, la = c("Hackney", "Islington", "Camden")) +
 #'   ggplot2::labs(title = "Council homes in three boroughs")
+#'
+#' # 4. A hexagon for each council, so that small urban councils can be seen
+#' sh_map(x, variable = "waiting_list", year = 2024, shape = "hex")
+#'
+#' # 5. Empty homes, leaving grey the councils with too few homes for a rate
+#' sh_map(x, variable = "vacancy_rate", year = 2024, shape = "hex",
+#'        min_base = c(council_stock = 1000))
 #' @export
 sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
                    value = "value", boundaries = NULL, refresh = FALSE,
                    county = NULL, combined_authority = NULL, colours = NULL, cite = TRUE,
-                   measure = NULL, years = NULL, summarise = NULL) {
+                   measure = NULL, years = NULL, summarise = NULL,
+                   shape = c("map", "hex"), min_base = NULL) {
   measure <- use_variable(variable, measure)
   summarise <- check_summarise(summarise)
+  shape <- arg_match(shape)
+  hex <- shape == "hex"
+  if (hex && !is.null(boundaries)) {
+    cli::cli_abort(c(
+      "{.code shape = \"hex\"} uses the package's own layout of hexagons.",
+      "i" = "Leave {.arg boundaries} out, or draw your own shapes with {.code shape = \"map\"}."
+    ), class = "socialhousingR_bad_argument")
+  }
   # `years` is one year or, with `summarise`, several. `year` is the
   # earlier name for one.
   if (!is.null(years) && !is.null(year)) {
@@ -111,6 +143,7 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
     year <- max(data$year_start[!is.na(v)], na.rm = TRUE)
   }
   check_frame(data)
+  whole <- data
   pl <- leave_places_out(data, place_arg(rlang::enquo(la)), place_arg(rlang::enquo(region)),
                          place_arg(rlang::enquo(county)), place_arg(rlang::enquo(combined_authority)))
   data <- pl$data; la <- pl$la; region <- pl$region; county <- pl$county
@@ -152,8 +185,9 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
     cli::cli_inform(c("i" = "Periods within {fy_label(year)} were added together."))
   }
 
+  small <- base_small(whole, min_base, year)
   own <- !is.null(boundaries)
-  shp <- map_boundaries(boundaries, refresh, x$la_code)
+  shp <- if (hex) hex_layout() else map_boundaries(boundaries, refresh, x$la_code)
   # Draw every authority in the chosen grouping, with or without a figure.
   grouped <- !is.null(region) || !is.null(county) || !is.null(combined_authority)
   if (grouped) {
@@ -188,18 +222,38 @@ sh_map <- function(data, variable = NULL, year = NULL, la = NULL, region = NULL,
     ), class = "socialhousingR_no_data")
   }
 
+  no_figure <- anyNA(shp$value)
+  under <- 0L
+  if (!is.null(small)) {
+    hit <- shp$la_code %in% small$codes
+    under <- sum(hit)
+    no_figure <- anyNA(shp$value[!hit])
+    shp$value[hit] <- NA
+    if (all(is.na(shp$value))) {
+      cli::cli_abort(c(
+        "Every place on the map has {small$label} under {chart_number(small$min)}.",
+        "i" = "Lower {.arg min_base}, or leave it out."
+      ), class = "socialhousingR_no_data")
+    }
+  }
+
   credit <- c(
     told,
     d$caption,
-    if (anyNA(shp$value)) if (is.null(when)) "Grey areas have no figure for this year." else
+    if (under > 0L) paste0("Grey: ", small$label, " under ", chart_number(small$min), " (", under,
+                           if (under == 1L) " place)." else " places)."),
+    if (no_figure) if (is.null(when)) "Grey areas have no figure for this year." else
       if (identical(summarise, "total")) "Grey areas have no figure for one or more of the years." else
         if (identical(summarise, "change")) "Grey areas have no figure for the first or the last year." else "Grey areas have no figure for these years.",
-    if (!own) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
+    if (hex) "One hexagon for each local authority. Layout made with the hexmap package from ONS boundaries.",
+    if (hex) "Contains OS data \u00a9 Crown copyright and database right.",
+    if (!own && !hex) "Boundaries: Office for National Statistics. Contains OS data \u00a9 Crown copyright and database right."
   )
   fill_labels <- if (is.null(change)) chart_labels(d$unit) else function(v) format(v, big.mark = ",", trim = TRUE)
   ggplot2::ggplot(shp) +
     ggplot2::geom_sf(ggplot2::aes(fill = .data$value),
-                     colour = if (viridis) "white" else "grey55", linewidth = 0.15) +
+                     colour = if (viridis || hex) "white" else "grey55",
+                     linewidth = if (hex) 0.3 else 0.15) +
     (if (viridis) {
       ggplot2::scale_fill_viridis_c(labels = fill_labels, na.value = "grey85",
                                     option = "viridis", direction = -1)
@@ -362,4 +416,52 @@ map_midpoint <- function(value, colours) {
   r <- range(value, na.rm = TRUE)
   if ( !all(is.finite(r)) || r[1] >= 0 || r[2] <= 0) return(NULL)
   c(0, (0 - r[1]) / (r[2] - r[1]), 1)
+}
+
+# sh_map(shape = "hex"): a hexagon of the same size for each local
+# authority of May 2024. The centres were worked out once with the hexmap
+# package (data-raw/hex_la.R) and are kept in inst/extdata/hex_la.csv, in
+# metres on a Lambert equal-area projection centred on England.
+hex_layout <- function() {
+  at <- sh_extdata("hex_la.csv")
+  x <- as.numeric(at$x); y <- as.numeric(at$y)
+  r <- 13174.79
+  turn <- (c(90, 30, -30, -90, -150, 150, 90)) * pi / 180
+  cells <- lapply(seq_along(x), function(i) {
+    sf::st_polygon(list(cbind(x[i] + r * cos(turn), y[i] + r * sin(turn))))
+  })
+  lk <- sh_extdata("la_lookup.csv")
+  sf::st_sf(data.frame(la_code = at$la_code,
+                       la_name = lk$current_name[match(at$la_code, lk$current_code)],
+                       stringsAsFactors = FALSE),
+            geometry = sf::st_sfc(cells, crs = "+proj=laea +lat_0=52.85 +lon_0=-2.3"))
+}
+
+# sh_map(min_base =) and sh_plot(min_base =): the places whose base, a
+# column of the table, is under the least allowed in the year shown.
+# Returns NULL when `min_base` is not given.
+base_small <- function(data, min_base, year, call = rlang::caller_env()) {
+  if (is.null(min_base)) return(NULL)
+  ok <- is.numeric(min_base) && length(min_base) == 1L && !is.na(min_base) &&
+    !is.null(names(min_base)) && nzchar(names(min_base))
+  if (!ok) {
+    cli::cli_abort(c(
+      "{.arg min_base} must be one named number.",
+      "i" = "For example {.code min_base = c(council_stock = 1000)}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  col <- names(min_base)
+  if (!col %in% names(data) || !is.numeric(data[[col]])) {
+    cli::cli_abort(c(
+      "{.arg min_base} names {.val {col}}, which is not a column of figures in this table.",
+      "i" = "Read it alongside the figure to map, for example {.code sh_lahs(c(\"vacancy rate\", \"council stock\"))}."
+    ), class = "socialhousingR_bad_argument", call = call)
+  }
+  d <- as.data.frame(data, stringsAsFactors = FALSE)
+  d <- d[d$year_start %in% max(year), , drop = FALSE]
+  code <- recoded(d$la_code)
+  keep <- !is.na(code)
+  tot <- tapply(d[[col]][keep], code[keep], sum)
+  list(codes = names(tot)[!is.na(tot) & tot < min_base], label = tolower(chart_title(col)),
+       min = unname(min_base))
 }
