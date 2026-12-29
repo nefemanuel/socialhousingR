@@ -264,7 +264,7 @@ test_that("the maintainer has a working address", {
   d <- utils::packageDescription("socialhousingR")
   # An installed package has Maintainer; a source tree has only Authors@R.
   who <- paste(c(d$Maintainer, d[["Authors@R"]]), collapse = " ")
-  expect_match(who, "neftalem.emanuel@nuffield.ac.uk", fixed = TRUE)
+  expect_match(who, "neftalem.emanuel@nuffield.ox.ac.uk", fixed = TRUE)
   expect_false(grepl("noreply", who))
 })
 
