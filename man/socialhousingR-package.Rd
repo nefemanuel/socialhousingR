@@ -34,7 +34,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Neftalem Emanuel \email{neftalem.emanuel@nuffield.ac.uk} [copyright holder]
+\strong{Maintainer}: Neftalem Emanuel \email{neftalem.emanuel@nuffield.ox.ac.uk} [copyright holder]
 
 }
 \keyword{internal}
