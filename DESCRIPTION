@@ -3,7 +3,7 @@ Title: Access and Harmonise Official Social Housing Data
 Version: 0.1.0
 Date: 2026-12-28
 Authors@R:
-    person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ac.uk",
+    person("Neftalem", "Emanuel", email = "neftalem.emanuel@nuffield.ox.ac.uk",
            role = c("aut", "cre", "cph"))
 Description: Downloads official statistics on social housing in England
     and returns tidy tables with one row per local authority per period.
